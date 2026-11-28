@@ -10,8 +10,6 @@ preprints to their published versions, and decides authorship from ORCID, DBLP a
 affiliation evidence. Every decision and every request is recorded, each request with the
 member it was made for, and no member's lookups go past 25 requests in a run.
 
-Built and maintained by the [MAPS Lab](https://mapslab.tech/) at Dalhousie University.
-
 ## Install
 
 Python 3.14 and [uv](https://docs.astral.sh/uv/).
@@ -157,7 +155,6 @@ Tests never open a socket. HTTP replies come from recorded responses under
   title     = {CiteForge: Trust-Based Metadata Aggregation for Scholarly Publications},
   year      = {2026},
   version   = {1.0.0},
-  publisher = {MAPS Lab, Dalhousie University},
   url       = {https://github.com/gabrielspadon/CiteForge},
   license   = {AGPL-3.0-or-later}
 }
