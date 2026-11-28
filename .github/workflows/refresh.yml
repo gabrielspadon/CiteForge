@@ -47,7 +47,11 @@ jobs:
         if: always()
         with:
           name: run-${{ github.run_id }}
-          path: run/
+          # the output and state too, so a dry or partial run can be checked without a pull request
+          path: |
+            run/
+            output/
+            state/
           retention-days: 90
 
       - name: Open the data pull request
