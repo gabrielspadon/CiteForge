@@ -160,6 +160,7 @@ def test_enrich_routes_misses(monkeypatch: pytest.MonkeyPatch) -> None:
                 "doi:10.1234/ra",
                 "doi:10.5072/t",
                 "doi:10.1234/lag",
+                "doi:10.1234/alias",
             ],
             ["doi:10.1234/down"],
         ),
@@ -177,6 +178,7 @@ def test_enrich_routes_misses(monkeypatch: pytest.MonkeyPatch) -> None:
                 "doi:10.1234/ra",
                 "doi:10.5072/t",
                 "doi:10.1234/lag",
+                "doi:10.1234/alias",
             ],
         ),
     )
@@ -186,6 +188,7 @@ def test_enrich_routes_misses(monkeypatch: pytest.MonkeyPatch) -> None:
         "doi:10.1234/ra": "KISTI",
         "doi:10.5072/t": "DataCite",
         "doi:10.1234/lag": "Crossref",
+        "doi:10.1234/alias": "Crossref",
     }
     monkeypatch.setattr(enr.doiorg, "agency", lambda http, ids: Result(Fetch.OK, agencies))
     monkeypatch.setattr(
@@ -194,6 +197,9 @@ def test_enrich_routes_misses(monkeypatch: pytest.MonkeyPatch) -> None:
         lambda http, i: (
             Result(Fetch.FAILED, None, "redirect_blocked")
             if i == "doi:10.1234/ra"
+            # Crossref's CSL transform answers 404 for a DOI its API has not indexed yet
+            else Result(Fetch.FAILED, None, "not_found")
+            if i == "doi:10.1234/lag"
             else Result(Fetch.OK, record(i, source=Source.CSL))
         ),
     )
@@ -208,16 +214,19 @@ def test_enrich_routes_misses(monkeypatch: pytest.MonkeyPatch) -> None:
         "doi:10.1234/ra",
         "doi:10.5072/t",
         "doi:10.1234/lag",
+        "doi:10.1234/alias",
         "arxiv:2101.00001",
         "arxiv:2101.99999",
         "doi:10.1234/cr",
     ]
     have = {"doi:10.1234/cr": record("doi:10.1234/cr", source=Source.OPENALEX)}
     r = enr.fetch(ids, None, have)  # type: ignore[arg-type]
-    assert set(r.found) == {"doi:10.1234/cr", "doi:10.1234/dc", "doi:10.1234/me", "arxiv:2101.00001"}
-    assert r.found["doi:10.1234/me"].source is Source.CSL
+    assert set(r.found) == {
+        "doi:10.1234/cr", "doi:10.1234/dc", "doi:10.1234/me", "doi:10.1234/alias", "arxiv:2101.00001",
+    }  # fmt: skip
+    assert r.found["doi:10.1234/me"].source is Source.CSL and r.found["doi:10.1234/alias"].source is Source.CSL
     assert r.dead == {"doi:10.1234/dead", "arxiv:2101.99999"}
-    # DataCite's API omits a DOI that is not findable, so its absence is final; Crossref's only lags
+    # DataCite omits a DOI that is not findable, so its absence is final; Crossref's lags unless doi.org resolves it
     assert r.failed == {"doi:10.1234/down", "doi:10.1234/lag"}
     assert r.unlisted == {"doi:10.5072/t"}
     assert "doi:10.1234/cr" not in calls["openalex"] and "doi:10.1234/dead" not in calls["openalex"]

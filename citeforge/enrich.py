@@ -32,15 +32,16 @@ def _by_doi(http: Http, dois: Sequence[str]) -> tuple[dict[str, Record], set[str
                 elif agency.strip().lower() == "datacite":
                     # the DataCite API serves findable DOIs only, so a registered or draft one stays absent
                     unlisted.add(work_id)
-                elif agency.strip().lower() in REGISTERED or not agency:
+                elif not agency:
                     failed.add(work_id)
                 else:
+                    # a Crossref DOI its API leaves out is an alias doi.org redirects to its primary DOI, or lag
                     res = doiorg.csl(http, work_id)
                     if res.value is not None:
                         found[work_id] = res.value
                     elif res.fetch is Fetch.NOT_FOUND:
                         dead.add(work_id)
-                    elif res.reason != REDIRECT_BLOCKED:
+                    elif res.reason != REDIRECT_BLOCKED or agency.strip().lower() in REGISTERED:
                         # an agency whose CSL host is off the allow-list fails the same way on every run
                         failed.add(work_id)
     return found, dead, failed, unlisted
