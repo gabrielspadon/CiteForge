@@ -252,7 +252,10 @@ def _full_byline(
 def list_works(
     http: Http, author_ids: Sequence[str], since_year: int, known: frozenset[str] = frozenset()
 ) -> Result[tuple[Claim, ...]]:
-    """Cursor-page every work of the authors from since_year; each Claim carries its Record.
+    """Cursor-page every work of the authors from since_year.
+
+    A Claim has a Record when full work parsing succeeds. Otherwise, usable identifiers
+    and a title keep the Claim without a Record.
 
     known holds the doi: ids the member's ORCID and DBLP listings claim.
     """
