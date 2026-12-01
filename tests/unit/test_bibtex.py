@@ -4,8 +4,7 @@ from pathlib import Path
 
 import bibtexparser
 import pytest
-from bibtexparser.bparser import BibTexParser
-from bibtexparser.customization import splitname
+from bibtexparser.middlewares.names import parse_single_name_into_parts
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from pylatexenc.latex2text import LatexNodes2Text
@@ -26,10 +25,10 @@ _latex = LatexNodes2Text()
 
 
 def parse(text: str) -> dict[str, str]:
-    parser = BibTexParser(common_strings=True)
-    parser.ignore_nonstandard_types = False
-    (entry,) = bibtexparser.loads(text, parser=parser).entries
-    return entry
+    library = bibtexparser.parse_string(text)
+    assert not library.failed_blocks
+    (entry,) = library.entries
+    return {"ENTRYTYPE": entry.entry_type, "ID": entry.key, **{field.key: field.value for field in entry.fields}}
 
 
 def split_authors(value: str) -> list[str]:
@@ -134,9 +133,9 @@ def test_every_author_slot_reads_back_as_the_given_and_family_names(
     text = render(work(record("doi:10.1234/a", authors=(Author(given, family), other))), Names("A2023-A", "A2023:A"))
     names = split_authors(parse(text)["author"])
     assert len(names) == 2
-    parts = splitname(names[0])
-    assert not parts["von"] and not parts["jr"]
-    assert " ".join(parts["first"]).strip("{}") == first and " ".join(parts["last"]).strip("{}") == last
+    parts = parse_single_name_into_parts(names[0])
+    assert not parts.von and not parts.jr
+    assert " ".join(parts.first).strip("{}") == first and " ".join(parts.last).strip("{}") == last
     # BibTeX splits on hyphens too, so a hyphenated family with a lowercase part must be one brace group
     if "-" in family and any(w[:1].islower() for w in re.split(r"[ -]", family)):
         assert f"{{{family}}}" in names[0]
