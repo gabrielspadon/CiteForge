@@ -47,7 +47,7 @@ def feed(*ids: str) -> bytes:
 
 
 def echo(request: httpx.Request) -> httpx.Response:
-    """A well-behaved API: every listed id exists."""
+    """Every listed id exists."""
     return atom(feed(*request.url.params["id_list"].split(",")))
 
 

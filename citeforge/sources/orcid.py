@@ -139,7 +139,6 @@ def _status_reason(reply: Reply) -> str:
 
 
 def record(http: Http, orcid: str) -> Result[OrcidRecord]:
-    """Fetch /v3.0/{orcid}/record."""
     oid = norm_orcid(orcid)
     if oid is None:
         return Result(Fetch.NOT_FOUND, None, "invalid_orcid")
