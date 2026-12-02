@@ -1,7 +1,7 @@
 {
   "coverage": {
     "claimed": 1513,
-    "emitted": 1332,
+    "emitted": 1355,
     "items": [
       {
         "id": "doi:10.1093/nar/gkz935",
@@ -214,9 +214,9 @@
         "title": "ABSTRACT SensorWiki.org: A Collaborative Resource for Researchers and Interface Designers"
       },
       {
-        "id": "arxiv:2405.00159",
+        "id": "doi:10.1371/journal.pone.0314288",
         "member": "Mattheisen (uhlDFm4AAAAJ)",
-        "reason": "kind:other",
+        "reason": "reject:not_named",
         "title": "Heterogeneity analysis provides evidence for a genetically homogeneous subtype of bipolar-disorder"
       },
       {
@@ -288,7 +288,7 @@
       {
         "id": "",
         "member": "Matwin (rCoJeuYAAAAJ)",
-        "reason": "unmatched",
+        "reason": "search_missed",
         "title": "A SEMI-SUPERVISED GEOMETRIC-DRIVEN METHODOLOGY FOR SUPERVISED FISHING ACTIVITY DETECTION ON MULTI-SOURCE AIS TRACKING MESSAGES"
       },
       {
@@ -308,12 +308,6 @@
         "member": "Matwin (rCoJeuYAAAAJ)",
         "reason": "no_identifier",
         "title": "Implicit Class-Conditioned Domain Alignment for Unsupervised Domain Adaptation"
-      },
-      {
-        "id": "",
-        "member": "Matwin (rCoJeuYAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Black Box Explanation by Learning Image Exemplars in the Latent Feature Space"
       },
       {
         "id": "",
@@ -480,14 +474,8 @@
       {
         "id": "",
         "member": "Orji (-1cHtBQAAAAJ)",
-        "reason": "unmatched",
+        "reason": "search_missed",
         "title": "Health, psychosocial, and social issues emanating from COVID-19 pandemic based on social media comments using natural language processing"
-      },
-      {
-        "id": "",
-        "member": "Orji (-1cHtBQAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Deep sentiment classification and topic discovery on novel coronavirus or COVID-19 online discussions: NLP using LSTM recurrent neural network approach"
       },
       {
         "id": "",
@@ -660,18 +648,6 @@
       {
         "id": "",
         "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "no_identifier",
-        "title": "BENDR: using transformers and a contrastive self-supervised learning task to learn from massive amounts of EEG data"
-      },
-      {
-        "id": "",
-        "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "no_identifier",
-        "title": "TorontoCL at CMCL 2021 shared task: RoBERTa with multi-stage fine-tuning for eye-tracking prediction"
-      },
-      {
-        "id": "",
-        "member": "Rudzicz (elXOB1sAAAAJ)",
         "reason": "search_missed",
         "title": "Hierarchical cnn-transformer based machine learning"
       },
@@ -726,7 +702,7 @@
       {
         "id": "",
         "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "search_deferred",
+        "reason": "search_missed",
         "title": "ETHICS INTELLIGENCE OF ARTIFICIAL"
       },
       {
@@ -740,18 +716,6 @@
         "member": "Rudzicz (elXOB1sAAAAJ)",
         "reason": "no_identifier",
         "title": "An information theoretic view on selecting linguistic probes"
-      },
-      {
-        "id": "",
-        "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Predicting fine-tuning performance with probing"
-      },
-      {
-        "id": "",
-        "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "no_identifier",
-        "title": "MeSHup: A Corpus for Full Text Biomedical Document Indexing"
       },
       {
         "id": "",
@@ -774,7 +738,7 @@
       {
         "id": "",
         "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "search_deferred",
+        "reason": "search_missed",
         "title": "MACHINE 3 FOR LEARNING MEDICINE"
       },
       {
@@ -800,18 +764,6 @@
         "member": "Rudzicz (elXOB1sAAAAJ)",
         "reason": "review:orcid_affil_contra",
         "title": "Deep Learning Model for Automated Trainee Assessment During High-Fidelity Simulation"
-      },
-      {
-        "id": "",
-        "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "search_deferred",
-        "title": "Machine Learning Forecast of Growth in COVID-19 Confirmed Infection Cases with Non-Pharmaceutical Interventions and Cultural Dimensions: Algorithm Development and Validation"
-      },
-      {
-        "id": "",
-        "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "no_identifier",
-        "title": "On the data requirements of probing"
       },
       {
         "id": "",
@@ -859,12 +811,6 @@
         "id": "",
         "member": "Rudzicz (elXOB1sAAAAJ)",
         "reason": "no_identifier",
-        "title": "Neural reality of argument structure constructions"
-      },
-      {
-        "id": "",
-        "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "no_identifier",
         "title": "An unsupervised framework for tracing textual sources of moral change (preprint)"
       },
       {
@@ -882,7 +828,7 @@
       {
         "id": "",
         "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "search_deferred",
+        "reason": "search_missed",
         "title": "System, method, and computer program for cognitive training"
       },
       {
@@ -929,24 +875,6 @@
       },
       {
         "id": "",
-        "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "no_identifier",
-        "title": "How is BERT surprised? Layerwise detection of linguistic anomalies"
-      },
-      {
-        "id": "",
-        "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "no_identifier",
-        "title": "An unsupervised framework for tracing textual sources of moral change"
-      },
-      {
-        "id": "",
-        "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Detoxifying Language Models with a Toxic Corpus"
-      },
-      {
-        "id": "",
         "member": "Sajjad (t3BH6NkAAAAJ)",
         "reason": "no_identifier",
         "title": "DISCOVERING LATENT CONCEPTS LEARNED IN BERT"
@@ -961,31 +889,7 @@
         "id": "",
         "member": "Sajjad (t3BH6NkAAAAJ)",
         "reason": "no_identifier",
-        "title": "Neuron-level interpretation of deep NLP models: A survey"
-      },
-      {
-        "id": "",
-        "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "no_identifier",
-        "title": "How transfer learning impacts linguistic knowledge in deep NLP models?"
-      },
-      {
-        "id": "",
-        "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Fine-grained interpretation and causation analysis in deep NLP models"
-      },
-      {
-        "id": "",
-        "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "no_identifier",
         "title": "Effect of Post-processing on Contextualized Word Representations"
-      },
-      {
-        "id": "",
-        "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Fine-grained Interpretation and Causation Analysis in Deep NLP Models"
       },
       {
         "id": "",
@@ -996,31 +900,7 @@
       {
         "id": "",
         "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Fighting the COVID-19 Infodemic: Modeling the Perspective of Journalists, Fact-Checkers, Social Media Platforms, Policy Makers, and the Society"
-      },
-      {
-        "id": "",
-        "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "no_identifier",
-        "title": "How transfer learning impacts linguistic knowledge in deep NLP models?"
-      },
-      {
-        "id": "",
-        "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Analyzing individual neurons in pre-trained language models"
-      },
-      {
-        "id": "",
-        "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Fighting the COVID-19 infodemic: Modeling the perspective of journalists, fact-checkers, social media platforms, policy makers, and the society"
-      },
-      {
-        "id": "",
-        "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "unmatched",
+        "reason": "search_missed",
         "title": "Exploiting Redundancy in Pre-trained Language Models for Efficient Transfer Learning"
       },
       {
@@ -1028,24 +908,6 @@
         "member": "Sajjad (t3BH6NkAAAAJ)",
         "reason": "no_identifier",
         "title": "A Clustering framework for lexical normalization of roman Urdu"
-      },
-      {
-        "id": "",
-        "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Analyzing individual neurons in pre-trained language models"
-      },
-      {
-        "id": "",
-        "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Analyzing redundancy in pretrained transformer models"
-      },
-      {
-        "id": "",
-        "member": "Sajjad (t3BH6NkAAAAJ)",
-        "reason": "no_identifier",
-        "title": "Similarity analysis of contextual word representation models"
       },
       {
         "id": "",
@@ -1090,7 +952,7 @@
         "title": "Guest Editorial: Special Issue on Data Analytics and Machine Learning for Network and Service Management—Part II"
       }
     ],
-    "unexplained": 3
+    "unexplained": 0
   },
   "events": {
     "counts": {
@@ -1100,15 +962,14 @@
       "doi_dead": 3,
       "doi_detached": 53,
       "doi_review": 8,
-      "fuzzy_link": 380,
+      "fuzzy_link": 337,
       "group_author": 14,
-      "link_proposal": 58,
-      "link_refused": 3,
-      "pending": 57,
-      "search_deferred": 51,
-      "search_linked": 307,
-      "search_missed": 264,
-      "search_review": 41
+      "link_proposal": 50,
+      "link_refused": 4,
+      "search_deferred": 34,
+      "search_linked": 305,
+      "search_missed": 280,
+      "search_review": 44
     },
     "items": [
       [
@@ -10463,7 +10324,7 @@
         "fuzzy_link",
         null,
         "arxiv:1802.05906",
-        "doi:10.4230/lipics.cpm.2018.7"
+        "doi:10.1016/j.tcs.2019.08.005"
       ],
       [
         "fuzzy_link",
@@ -10474,8 +10335,8 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:1802.10164",
-        "doi:10.1007/978-3-319-89656-4_24"
+        "arxiv:1802.10347",
+        "doi:10.1109/dcc47342.2020.00022"
       ],
       [
         "fuzzy_link",
@@ -10486,68 +10347,20 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:1803.02677",
-        "doi:10.1109/wcnc.2017.7925934"
+        "arxiv:1803.11245",
+        "doi:10.1186/s13015-019-0148-5"
       ],
       [
         "fuzzy_link",
         null,
-        "arxiv:1803.04474",
-        "doi:10.1007/978-3-319-89656-4_42"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:1803.09136",
-        "doi:10.1007/978-3-319-93698-7_22"
+        "arxiv:1804.09540",
+        "doi:10.26615/978-954-452-056-4_114"
       ],
       [
         "fuzzy_link",
         null,
         "arxiv:1806.03661",
         "doi:10.18653/v1/n18-2079"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:1806.07952",
-        "doi:10.1007/978-3-319-93698-7_21"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:1807.01851",
-        "doi:10.1109/msr.2017.39"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:1807.02953",
-        "doi:10.1109/saner.2016.80"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:1807.02964",
-        "doi:10.1145/2970276.2970362"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:1807.02965",
-        "doi:10.1145/2889160.2889244"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:1807.04130",
-        "doi:10.1145/2970276.2970283"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:1807.07676",
-        "doi:10.1145/3183440.3195003"
       ],
       [
         "fuzzy_link",
@@ -10594,8 +10407,8 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:1809.02792",
-        "doi:10.1145/3375890"
+        "arxiv:1809.07320",
+        "doi:10.4230/lipics.wabi.2021.13"
       ],
       [
         "fuzzy_link",
@@ -10648,26 +10461,8 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:1901.09470",
-        "doi:10.1109/lra.2019.2897342"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:1902.02375",
         "doi:10.1109/icassp.2019.8683393"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:1902.04980",
-        "doi:10.1109/icassp.2019.8682901"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:1902.11278",
-        "doi:10.1109/tse.2019.2909033"
       ],
       [
         "fuzzy_link",
@@ -10720,12 +10515,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:1907.07638",
-        "doi:10.1162/tacl_a_00274"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:1907.08474",
         "doi:10.1007/s00453-021-00914-8"
       ],
@@ -10734,12 +10523,6 @@
         null,
         "arxiv:1907.08579",
         "doi:10.4230/lipics.isaac.2019.57"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:1907.10412",
-        "doi:10.1177/0278364920910802"
       ],
       [
         "fuzzy_link",
@@ -10756,12 +10539,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:1908.03512",
-        "doi:10.1038/s41598-019-48295-x"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:1909.04607",
         "dblp:conf/nips/VeeriahHXRLOHSS19"
       ],
@@ -10770,6 +10547,12 @@
         null,
         "arxiv:1910.00065",
         "doi:10.18653/v1/d19-5556"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:1910.07145",
+        "doi:10.1007/978-3-030-59212-7_16"
       ],
       [
         "fuzzy_link",
@@ -10786,12 +10569,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:1911.08971",
-        "doi:10.1007/978-3-030-32686-9_30"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:1912.05031",
         "doi:10.3390/e22040417"
       ],
@@ -10800,12 +10577,6 @@
         null,
         "arxiv:1912.07045",
         "doi:10.1609/aaai.v34i04.5995"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2001.09127",
-        "doi:10.1121/10.0001132"
       ],
       [
         "fuzzy_link",
@@ -10828,12 +10599,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2002.11985",
-        "doi:10.1162/tacl_a_00413"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2003.01018",
         "dblp:conf/lrec/RiadBRD20"
       ],
@@ -10852,14 +10617,26 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2004.00088",
-        "doi:10.1017/s1351324920000285"
+        "arxiv:2003.13488",
+        "doi:10.1109/mnet.011.2000539"
       ],
       [
         "fuzzy_link",
         null,
         "arxiv:2004.03722",
         "doi:10.1007/978-3-030-47358-7_41"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:2004.04010",
+        "doi:10.18653/v1/2020.emnlp-main.398"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:2004.06774",
+        "doi:10.1609/icwsm.v15i1.18115"
       ],
       [
         "fuzzy_link",
@@ -10872,12 +10649,6 @@
         null,
         "arxiv:2005.00033",
         "doi:10.18653/v1/2021.findings-emnlp.56"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2005.01127",
-        "doi:10.1007/s10664-020-09875-y"
       ],
       [
         "fuzzy_link",
@@ -10908,6 +10679,12 @@
         null,
         "arxiv:2006.07516",
         "doi:10.1007/978-3-030-71704-9_29"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:2007.01379",
+        "doi:10.1016/j.eswa.2022.118257"
       ],
       [
         "fuzzy_link",
@@ -10944,18 +10721,6 @@
         null,
         "arxiv:2008.03519",
         "dblp:conf/nips/TianEK020"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2008.10022",
-        "doi:10.1007/s41666-021-00111-w"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2008.12833",
-        "doi:10.1109/tpami.2021.3076155"
       ],
       [
         "fuzzy_link",
@@ -11026,12 +10791,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2102.03634",
-        "doi:10.21437/interspeech.2020-1950"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2102.13195",
         "dblp:conf/icml/BrooksRLS21"
       ],
@@ -11050,12 +10809,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2104.02604",
-        "doi:10.1093/bib/bbab365"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2104.07244",
         "doi:10.18653/v1/2021.cmcl-1.9"
       ],
@@ -11064,6 +10817,12 @@
         null,
         "arxiv:2104.07456",
         "dblp:conf/coling/SajjadADD22"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:2105.04965",
+        "dblp:conf/cccg/GagieW21"
       ],
       [
         "fuzzy_link",
@@ -11082,12 +10841,6 @@
         null,
         "arxiv:2105.10798",
         "doi:10.1007/978-3-030-85165-1_6"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2105.14372",
-        "doi:10.1371/journal.pcbi.1009803"
       ],
       [
         "fuzzy_link",
@@ -11128,12 +10881,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2108.05316",
-        "doi:10.1109/icsme46990.2020.00063"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2108.05341",
         "doi:10.1007/s10664-021-10022-4"
       ],
@@ -11154,12 +10901,6 @@
         null,
         "arxiv:2109.00608",
         "doi:10.18653/v1/2021.findings-emnlp.105"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2109.02997",
-        "doi:10.1109/dcc52660.2022.00064"
       ],
       [
         "fuzzy_link",
@@ -11188,6 +10929,12 @@
       [
         "fuzzy_link",
         null,
+        "arxiv:2110.11940",
+        "doi:10.52202/068431-2156"
+      ],
+      [
+        "fuzzy_link",
+        null,
         "arxiv:2110.12301",
         "dblp:conf/iclr/SharmaCKTF22"
       ],
@@ -11200,26 +10947,8 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2112.08000",
-        "doi:10.1109/lra.2021.3135928"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2201.02192",
-        "doi:10.1016/j.robot.2020.103536"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2201.02215",
         "doi:10.1145/3379597.3387467"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2201.08058",
-        "doi:10.1145/3510003.3510100"
       ],
       [
         "fuzzy_link",
@@ -11230,14 +10959,14 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2202.07519",
-        "doi:10.1145/3510003.3510076"
+        "arxiv:2202.05085",
+        "doi:10.4230/lipics.cpm.2023.26"
       ],
       [
         "fuzzy_link",
         null,
-        "arxiv:2202.09648",
-        "doi:10.3389/fmars.2022.867857"
+        "arxiv:2202.07519",
+        "doi:10.1145/3510003.3510076"
       ],
       [
         "fuzzy_link",
@@ -11284,12 +11013,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2203.15950",
-        "doi:10.1145/3524842.3528032"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2203.16070",
         "doi:10.23919/ecc55457.2022.9838199"
       ],
@@ -11298,6 +11021,12 @@
         null,
         "arxiv:2204.06201",
         "doi:10.18653/v1/2022.findings-emnlp.502"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:2204.07916",
+        "doi:10.1007/978-3-031-20643-6_18"
       ],
       [
         "fuzzy_link",
@@ -11326,12 +11055,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2204.13170",
-        "doi:10.1007/978-3-031-20050-2_41"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2204.13604",
         "doi:10.63317/5azbw39rw322"
       ],
@@ -11340,18 +11063,6 @@
         null,
         "arxiv:2205.00320",
         "doi:10.18653/v1/2022.ltedi-1.6"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2205.01163",
-        "doi:10.1145/3540250.3560877"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2205.03295",
-        "doi:10.1145/3531146.3533179"
       ],
       [
         "fuzzy_link",
@@ -11368,14 +11079,14 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2206.01823",
-        "doi:10.18653/v1/2022.nlp4convai-1.14"
+        "arxiv:2206.06053",
+        "doi:10.1007/978-3-031-20643-6_14"
       ],
       [
         "fuzzy_link",
         null,
-        "arxiv:2206.06053",
-        "doi:10.1007/978-3-031-20643-6_14"
+        "arxiv:2206.13288",
+        "dblp:journals/jmlr/DurraniD023"
       ],
       [
         "fuzzy_link",
@@ -11458,12 +11169,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2211.15621",
-        "doi:10.1007/978-3-031-29573-7_9"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2211.16752",
         "doi:10.2312/eurova.20241110"
       ],
@@ -11472,18 +11177,6 @@
         null,
         "arxiv:2212.02327",
         "doi:10.1007/978-3-031-55598-5_10"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2212.04584",
-        "doi:10.1109/icse48619.2023.00063"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2212.04584",
-        "doi:10.5281/zenodo.7549217"
       ],
       [
         "fuzzy_link",
@@ -11502,12 +11195,6 @@
         null,
         "arxiv:2301.05379",
         "doi:10.1109/icse-seis58686.2023.00011"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2301.11129",
-        "doi:10.1109/icse48619.2023.00169"
       ],
       [
         "fuzzy_link",
@@ -11536,32 +11223,20 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2303.01584",
-        "doi:10.54364/aaiml.2023.1167"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2303.03019",
         "doi:10.18653/v1/2023.eacl-demo.10"
       ],
       [
         "fuzzy_link",
         null,
-        "arxiv:2303.04738",
-        "doi:10.1109/msr59073.2023.00085"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2303.04738",
-        "doi:10.5281/zenodo.7570821"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2303.06215",
         "doi:10.1109/chase58964.2023.00009"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:2303.08690",
+        "dblp:conf/collas/Rahimi-Kalahroudi23"
       ],
       [
         "fuzzy_link",
@@ -11596,6 +11271,18 @@
       [
         "fuzzy_link",
         null,
+        "arxiv:2304.12494",
+        "doi:10.1016/j.jss.2025.112636"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:2304.12494",
+        "doi:10.2139/ssrn.5000516"
+      ],
+      [
+        "fuzzy_link",
+        null,
         "arxiv:2305.03240",
         "doi:10.1007/978-3-031-49190-0_14"
       ],
@@ -11620,6 +11307,12 @@
       [
         "fuzzy_link",
         null,
+        "arxiv:2306.09192",
+        "doi:10.52202/079017-0654"
+      ],
+      [
+        "fuzzy_link",
+        null,
         "arxiv:2306.11832",
         "doi:10.1007/978-3-031-41682-8_7"
       ],
@@ -11628,12 +11321,6 @@
         null,
         "arxiv:2307.03734",
         "doi:10.18653/v1/2023.acl-short.64"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2307.03984",
-        "doi:10.1109/lra.2023.3295251"
       ],
       [
         "fuzzy_link",
@@ -11664,6 +11351,12 @@
         null,
         "arxiv:2308.10284",
         "dblp:conf/collas/NekoeiZRLC23"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:2308.12264",
+        "doi:10.1145/3680470"
       ],
       [
         "fuzzy_link",
@@ -11706,12 +11399,6 @@
         null,
         "arxiv:2311.14519",
         "doi:10.1007/s10922-024-09831-x"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2312.04690",
-        "doi:10.1145/3640543.3645158"
       ],
       [
         "fuzzy_link",
@@ -11872,8 +11559,14 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2405.05241",
-        "doi:10.1038/s41597-025-04491-1"
+        "arxiv:2405.14577",
+        "doi:10.52202/079017-0402"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:2405.17130",
+        "dblp:conf/icml/AltinisikMS0C25"
       ],
       [
         "fuzzy_link",
@@ -11944,14 +11637,8 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2407.08082",
-        "doi:10.1016/j.softx.2024.101952"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2407.09571",
-        "doi:10.1145/3748777.3748792"
+        "arxiv:2408.04537",
+        "doi:10.4230/oasics.grossi.10"
       ],
       [
         "fuzzy_link",
@@ -11962,32 +11649,20 @@
       [
         "fuzzy_link",
         null,
+        "arxiv:2408.10411",
+        "dblp:conf/icml/RizwanRW025"
+      ],
+      [
+        "fuzzy_link",
+        null,
         "arxiv:2408.10769",
         "doi:10.1016/j.jcss.2026.103879"
       ],
       [
         "fuzzy_link",
         null,
-        "arxiv:2409.00577",
-        "doi:10.1109/icdcs57875.2023.00034"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2409.03957",
         "doi:10.1109/scam63643.2024.00024"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2409.06612",
-        "doi:10.1109/ccece49351.2022.9918377"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2409.06618",
-        "doi:10.1109/ijcnn60899.2024.10650176"
       ],
       [
         "fuzzy_link",
@@ -12024,12 +11699,6 @@
         null,
         "arxiv:2410.10850",
         "doi:10.21203/rs.3.rs-5258646/v1"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2410.13480",
-        "doi:10.1109/icsme58944.2024.00044"
       ],
       [
         "fuzzy_link",
@@ -12076,8 +11745,14 @@
       [
         "fuzzy_link",
         null,
+        "arxiv:2502.20338",
+        "doi:10.1007/978-3-032-05228-5_2"
+      ],
+      [
+        "fuzzy_link",
+        null,
         "arxiv:2503.08542",
-        "doi:10.32388/b69sky"
+        "doi:10.18653/v1/2025.findings-ijcnlp.93"
       ],
       [
         "fuzzy_link",
@@ -12088,8 +11763,8 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2504.17935",
-        "doi:10.1109/ijcnn64981.2025.11227847"
+        "arxiv:2504.07385",
+        "doi:10.18653/v1/2026.acl-long.66"
       ],
       [
         "fuzzy_link",
@@ -12102,12 +11777,6 @@
         null,
         "arxiv:2505.01689",
         "doi:10.1109/globecom59602.2025.11432594"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2505.05326",
-        "doi:10.1145/3696630.3728591"
       ],
       [
         "fuzzy_link",
@@ -12136,18 +11805,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2505.22619",
-        "doi:10.1109/vcc63113.2024.10914418"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2506.02727",
-        "doi:10.1145/3654802"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2506.03294",
         "doi:10.1007/978-3-032-05228-5_6"
       ],
@@ -12160,20 +11817,8 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2506.03877",
-        "doi:10.1016/j.bcra.2025.100285"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2506.07871",
         "doi:10.1145/3696630.3728522"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2506.12029",
-        "doi:10.1145/3748777.3748779"
       ],
       [
         "fuzzy_link",
@@ -12192,12 +11837,6 @@
         null,
         "arxiv:2506.20040",
         "dblp:journals/tmlr/GargYSK26"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2506.20978",
-        "doi:10.1145/3726302.3730244"
       ],
       [
         "fuzzy_link",
@@ -12222,18 +11861,6 @@
         null,
         "arxiv:2508.16785",
         "doi:10.18653/v1/2025.ijcnlp-long.123"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2509.01838",
-        "doi:10.1109/bigdata66926.2025.11402252"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2509.01845",
-        "doi:10.1145/3764924.3770892"
       ],
       [
         "fuzzy_link",
@@ -12280,26 +11907,8 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2512.00855",
-        "doi:10.1145/3744916.3773106"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2512.00869",
-        "doi:10.1145/3744916.3773124"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2512.01088",
         "doi:10.1109/mswim67937.2025.11308886"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2512.11571",
-        "doi:10.1109/lra.2026.3685463"
       ],
       [
         "fuzzy_link",
@@ -12312,12 +11921,6 @@
         null,
         "arxiv:2512.14998",
         "doi:10.5281/zenodo.18418182"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2601.12522",
-        "doi:10.1145/3794763.3794818"
       ],
       [
         "fuzzy_link",
@@ -12358,12 +11961,6 @@
       [
         "fuzzy_link",
         null,
-        "arxiv:2603.16012",
-        "doi:10.1109/mc.2026.3666634"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "arxiv:2603.17162",
         "doi:10.1145/3803437.3805591"
       ],
@@ -12384,6 +11981,12 @@
         null,
         "arxiv:2603.29391",
         "doi:10.1109/icra57385.2026.11697522"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:2604.04809",
+        "doi:10.1109/icsme67971.2026.00029"
       ],
       [
         "fuzzy_link",
@@ -12420,12 +12023,6 @@
         null,
         "arxiv:2604.16307",
         "doi:10.3389/fvets.2026.1796102"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "arxiv:2604.16315",
-        "doi:10.1145/3793657.3793895"
       ],
       [
         "fuzzy_link",
@@ -12610,12 +12207,6 @@
       [
         "fuzzy_link",
         null,
-        "doi:10.2139/ssrn.5000516",
-        "doi:10.1016/j.jss.2025.112636"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "doi:10.2139/ssrn.5280045",
         "doi:10.1016/j.aei.2026.104645"
       ],
@@ -12702,6 +12293,18 @@
         null,
         "doi:10.5281/zenodo.6340674",
         "dblp:conf/edbt/RovinelliMPRSSR21"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "doi:10.5281/zenodo.7549217",
+        "doi:10.1109/icse48619.2023.00063"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "doi:10.5281/zenodo.7570821",
+        "doi:10.1109/msr59073.2023.00085"
       ],
       [
         "fuzzy_link",
@@ -12821,13 +12424,7 @@
         "link_proposal",
         null,
         "arxiv:1803.11245",
-        "doi:10.4230/lipics.wabi.2018.2 ratio=1.00"
-      ],
-      [
-        "link_proposal",
-        null,
-        "arxiv:1807.02964",
-        "doi:10.1007/s10664-018-9671-0 ratio=0.84"
+        "doi:10.1186/s13015-019-0148-5 doi:10.4230/lipics.wabi.2018.2"
       ],
       [
         "link_proposal",
@@ -12868,26 +12465,8 @@
       [
         "link_proposal",
         null,
-        "arxiv:2004.06774",
-        "doi:10.1609/icwsm.v15i1.18115 ratio=0.90"
-      ],
-      [
-        "link_proposal",
-        null,
-        "arxiv:2007.01379",
-        "doi:10.1016/j.eswa.2022.118257 ratio=0.81"
-      ],
-      [
-        "link_proposal",
-        null,
         "arxiv:2007.02366",
         "doi:10.1109/infoteh53737.2022.9751309 ratio=0.81"
-      ],
-      [
-        "link_proposal",
-        null,
-        "arxiv:2007.12144",
-        "doi:10.2196/22734 ratio=0.83"
       ],
       [
         "link_proposal",
@@ -12911,19 +12490,19 @@
         "link_proposal",
         null,
         "arxiv:2109.02997",
-        "doi:10.1109/dcc52660.2022.00064 doi:10.4230/lipics.esa.2022.57"
+        "doi:10.1109/dcc52660.2022.00064 ratio=0.84"
+      ],
+      [
+        "link_proposal",
+        null,
+        "arxiv:2109.02997",
+        "doi:10.4230/lipics.esa.2022.57 ratio=0.84"
       ],
       [
         "link_proposal",
         null,
         "arxiv:2110.09610",
         "doi:10.1016/j.jss.2023.111934 ratio=0.84"
-      ],
-      [
-        "link_proposal",
-        null,
-        "arxiv:2110.11940",
-        "doi:10.52202/068431-2156 ratio=0.91"
       ],
       [
         "link_proposal",
@@ -12958,18 +12537,6 @@
       [
         "link_proposal",
         null,
-        "arxiv:2301.11129",
-        "doi:10.6084/m9.figshare.20731855 ratio=0.88"
-      ],
-      [
-        "link_proposal",
-        null,
-        "arxiv:2303.08690",
-        "dblp:conf/collas/Rahimi-Kalahroudi23 ratio=0.85"
-      ],
-      [
-        "link_proposal",
-        null,
         "arxiv:2305.02474",
         "doi:10.1109/access.2024.3521279 ratio=0.91"
       ],
@@ -12988,20 +12555,8 @@
       [
         "link_proposal",
         null,
-        "arxiv:2407.04147",
-        "doi:10.1145/3715773 ratio=0.91"
-      ],
-      [
-        "link_proposal",
-        null,
         "arxiv:2507.14423",
         "doi:10.1109/saner67736.2026.00066 ratio=0.82"
-      ],
-      [
-        "link_proposal",
-        null,
-        "arxiv:2508.04925",
-        "doi:10.1145/3744916.3773118 ratio=0.83"
       ],
       [
         "link_proposal",
@@ -13168,6 +12723,12 @@
       [
         "link_refused",
         null,
+        "arxiv:2005.07644",
+        "doi:10.4230/lipics.isaac.2020.57"
+      ],
+      [
+        "link_refused",
+        null,
         "doi:10.1097/00000658-900000000-95490",
         "doi:10.1097/sla.0000000000002877"
       ],
@@ -13184,387 +12745,9 @@
         "doi:10.60692/spkyy-jzb28"
       ],
       [
-        "pending",
-        "Gagie (aFCoq2YAAAAJ)",
-        "arxiv:1802.10347",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Gagie (aFCoq2YAAAAJ)",
-        "arxiv:1803.11245",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Gagie (aFCoq2YAAAAJ)",
-        "arxiv:1809.07320",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Gagie (aFCoq2YAAAAJ)",
-        "arxiv:1910.07145",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Gagie (aFCoq2YAAAAJ)",
-        "arxiv:2105.04965",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Gagie (aFCoq2YAAAAJ)",
-        "arxiv:2202.05085",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Gagie (aFCoq2YAAAAJ)",
-        "arxiv:2204.07916",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Gagie (aFCoq2YAAAAJ)",
-        "arxiv:2408.04537",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Gagie (aFCoq2YAAAAJ)",
-        "arxiv:2502.20338",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Kryven (5ogGlooAAAAJ)",
-        "arxiv:2103.07104",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Mattheisen (uhlDFm4AAAAJ)",
-        "arxiv:2405.00159",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Matwin (rCoJeuYAAAAJ)",
-        "arxiv:2202.13867",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Matwin (rCoJeuYAAAAJ)",
-        "arxiv:2207.05514",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Matwin (rCoJeuYAAAAJ)",
-        "arxiv:2310.18948",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Matwin (rCoJeuYAAAAJ)",
-        "arxiv:2401.13098",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Milios (ME8aQywAAAAJ)",
-        "arxiv:2007.01379",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Oore (cI0dYX4AAAAJ)",
-        "arxiv:2110.11940",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Oore (cI0dYX4AAAAJ)",
-        "arxiv:2306.09192",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Orji (-1cHtBQAAAAJ)",
-        "arxiv:2007.12144",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Orji (-1cHtBQAAAAJ)",
-        "arxiv:2204.01348",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Oyebode (-6DsTnMAAAAJ)",
-        "arxiv:2007.12144",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rahman (9SrqOewAAAAJ)",
-        "arxiv:1807.01850",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rahman (9SrqOewAAAAJ)",
-        "arxiv:1807.01853",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rahman (9SrqOewAAAAJ)",
-        "arxiv:1807.01857",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rahman (9SrqOewAAAAJ)",
-        "arxiv:1807.02255",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rahman (9SrqOewAAAAJ)",
-        "arxiv:1807.02256",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rahman (9SrqOewAAAAJ)",
-        "arxiv:1807.02261",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rahman (9SrqOewAAAAJ)",
-        "arxiv:1807.02263",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rahman (9SrqOewAAAAJ)",
-        "arxiv:1807.02278",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rahman (9SrqOewAAAAJ)",
-        "arxiv:2304.12494",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rahman (9SrqOewAAAAJ)",
-        "arxiv:2508.04925",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rajendran (-novlhIAAAAJ)",
-        "arxiv:1804.09540",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rajendran (-novlhIAAAAJ)",
-        "arxiv:2303.08690",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "arxiv:2405.14577",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "arxiv:2004.03844",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "arxiv:2004.04010",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "arxiv:2004.06774",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "arxiv:2206.13288",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "arxiv:2405.14577",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "arxiv:2405.17130",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "arxiv:2408.10411",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "arxiv:2504.07385",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sharma (VHjAIe8AAAAJ)",
-        "arxiv:1904.03031",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sharma (VHjAIe8AAAAJ)",
-        "arxiv:2308.12264",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sharma (VHjAIe8AAAAJ)",
-        "arxiv:2407.04147",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sharma (VHjAIe8AAAAJ)",
-        "arxiv:2508.04925",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Sharma (VHjAIe8AAAAJ)",
-        "arxiv:2604.04809",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Spadon (bfdGsGUAAAAJ)",
-        "arxiv:2009.00453",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Spadon (bfdGsGUAAAAJ)",
-        "arxiv:2202.13867",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Spadon (bfdGsGUAAAAJ)",
-        "arxiv:2206.01176",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Spadon (bfdGsGUAAAAJ)",
-        "arxiv:2207.05514",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Spadon (bfdGsGUAAAAJ)",
-        "arxiv:2310.18948",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Spadon (bfdGsGUAAAAJ)",
-        "arxiv:2401.13098",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Spadon (bfdGsGUAAAAJ)",
-        "arxiv:2506.00025",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Trappenberg (EwkaTYEAAAAJ)",
-        "arxiv:2110.11940",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Wu (IdBlVPUAAAAJ)",
-        "arxiv:2408.10411",
-        "pending:registry"
-      ],
-      [
-        "pending",
-        "Ye (4OQaVGUAAAAJ)",
-        "arxiv:2003.13488",
-        "pending:registry"
-      ],
-      [
-        "search_deferred",
-        "Orji (-1cHtBQAAAAJ)",
-        "orcidwork:0000-0001-6152-8034/102947310",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Orji (-1cHtBQAAAAJ)",
-        "orcidwork:0000-0001-6152-8034/102947311",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Orji (-1cHtBQAAAAJ)",
-        "orcidwork:0000-0001-6152-8034/102947312",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Orji (-1cHtBQAAAAJ)",
-        "orcidwork:0000-0001-6152-8034/102947314",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Orji (-1cHtBQAAAAJ)",
-        "orcidwork:0000-0001-6152-8034/102947316",
-        "member request cap reached"
-      ],
-      [
         "search_deferred",
         "Rudzicz (elXOB1sAAAAJ)",
         "dblp:conf/aaai/RudziczPJ19",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "dblp:conf/lrec/RiadBRD20",
         "member request cap reached"
       ],
       [
@@ -13583,12 +12766,6 @@
         "search_deferred",
         "Rudzicz (elXOB1sAAAAJ)",
         "openalex:W2918865870",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "openalex:W3035260089",
         "member request cap reached"
       ],
       [
@@ -13720,12 +12897,6 @@
       [
         "search_deferred",
         "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771285",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771292",
         "member request cap reached"
       ],
@@ -13744,18 +12915,6 @@
       [
         "search_deferred",
         "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771310",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771318",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771338",
         "member request cap reached"
       ],
@@ -13768,37 +12927,7 @@
       [
         "search_deferred",
         "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771350",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771358",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771366",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771376",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771378",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771381",
         "member request cap reached"
       ],
       [
@@ -13817,18 +12946,6 @@
         "search_deferred",
         "Rudzicz (elXOB1sAAAAJ)",
         "pmid:31438207",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "orcidwork:0000-0002-8584-6595/142363917",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "orcidwork:0000-0002-8584-6595/142363918",
         "member request cap reached"
       ],
       [
@@ -14244,18 +13361,6 @@
         "Matwin (rCoJeuYAAAAJ)",
         "orcidwork:0000-0001-6629-8434/209426027",
         "doi:10.1007/978-3-031-28469-4_12"
-      ],
-      [
-        "search_linked",
-        "Matwin (rCoJeuYAAAAJ)",
-        "orcidwork:0000-0001-6629-8434/209426033",
-        "listed arxiv:2008.10022"
-      ],
-      [
-        "search_linked",
-        "Matwin (rCoJeuYAAAAJ)",
-        "orcidwork:0000-0001-6629-8434/209426042",
-        "listed arxiv:2207.05514"
       ],
       [
         "search_linked",
@@ -14694,18 +13799,6 @@
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/102947301",
         "doi:10.1101/2021.01.16.21249943"
-      ],
-      [
-        "search_linked",
-        "Orji (-1cHtBQAAAAJ)",
-        "orcidwork:0000-0001-6152-8034/102947303",
-        "listed arxiv:2008.10022"
-      ],
-      [
-        "search_linked",
-        "Orji (-1cHtBQAAAAJ)",
-        "orcidwork:0000-0001-6152-8034/102947304",
-        "listed arxiv:2007.12144"
       ],
       [
         "search_linked",
@@ -15190,6 +14283,12 @@
       [
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771318",
+        "doi:10.1101/2021.01.04.21249235"
+      ],
+      [
+        "search_linked",
+        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771319",
         "listed arxiv:2308.13073"
       ],
@@ -15394,6 +14493,12 @@
       [
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771378",
+        "doi:10.18653/v1/2021.acl-long.325"
+      ],
+      [
+        "search_linked",
+        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771379",
         "listed arxiv:2007.09028"
       ],
@@ -15402,6 +14507,12 @@
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771380",
         "listed arxiv:2308.14115"
+      ],
+      [
+        "search_linked",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771381",
+        "doi:10.18653/v1/2021.findings-emnlp.105"
       ],
       [
         "search_linked",
@@ -15556,18 +14667,6 @@
       [
         "search_linked",
         "Sajjad (t3BH6NkAAAAJ)",
-        "orcidwork:0000-0002-8584-6595/142363901",
-        "listed arxiv:2004.04010"
-      ],
-      [
-        "search_linked",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "orcidwork:0000-0002-8584-6595/142363902",
-        "listed arxiv:2004.00088"
-      ],
-      [
-        "search_linked",
-        "Sajjad (t3BH6NkAAAAJ)",
         "orcidwork:0000-0002-8584-6595/142363903",
         "doi:10.1162/tacl_a_00413"
       ],
@@ -15593,7 +14692,7 @@
         "search_linked",
         "Sajjad (t3BH6NkAAAAJ)",
         "orcidwork:0000-0002-8584-6595/142363907",
-        "listed doi:10.18653/v1/2020.emnlp-main.398"
+        "doi:10.18653/v1/2020.emnlp-main.398"
       ],
       [
         "search_linked",
@@ -15633,6 +14732,18 @@
       ],
       [
         "search_linked",
+        "Sajjad (t3BH6NkAAAAJ)",
+        "orcidwork:0000-0002-8584-6595/142363917",
+        "doi:10.1609/aaai.v33i01.33019851"
+      ],
+      [
+        "search_linked",
+        "Sajjad (t3BH6NkAAAAJ)",
+        "orcidwork:0000-0002-8584-6595/142363918",
+        "doi:10.1609/aaai.v33i01.33016309"
+      ],
+      [
+        "search_linked",
         "Sampangi (x_Cy69EAAAAJ)",
         "orcidwork:0000-0002-7919-8843/15293006",
         "doi:10.7763/ijimt.2012.v3.287"
@@ -15654,12 +14765,6 @@
         "Sharma (VHjAIe8AAAAJ)",
         "orcidwork:0000-0002-0538-052X/142210427",
         "listed arxiv:2012.12324"
-      ],
-      [
-        "search_linked",
-        "Sharma (VHjAIe8AAAAJ)",
-        "orcidwork:0000-0002-0538-052X/142210428",
-        "listed arxiv:1904.03031"
       ],
       [
         "search_linked",
@@ -16192,6 +15297,18 @@
       [
         "search_missed",
         "Matwin (rCoJeuYAAAAJ)",
+        "orcidwork:0000-0001-6629-8434/209426033",
+        ""
+      ],
+      [
+        "search_missed",
+        "Matwin (rCoJeuYAAAAJ)",
+        "orcidwork:0000-0001-6629-8434/209426042",
+        ""
+      ],
+      [
+        "search_missed",
+        "Matwin (rCoJeuYAAAAJ)",
         "orcidwork:0000-0001-6629-8434/209426053",
         ""
       ],
@@ -16684,6 +15801,18 @@
       [
         "search_missed",
         "Orji (-1cHtBQAAAAJ)",
+        "orcidwork:0000-0001-6152-8034/102947303",
+        ""
+      ],
+      [
+        "search_missed",
+        "Orji (-1cHtBQAAAAJ)",
+        "orcidwork:0000-0001-6152-8034/102947304",
+        ""
+      ],
+      [
+        "search_missed",
+        "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/102947306",
         ""
       ],
@@ -16708,7 +15837,31 @@
       [
         "search_missed",
         "Orji (-1cHtBQAAAAJ)",
+        "orcidwork:0000-0001-6152-8034/102947310",
+        ""
+      ],
+      [
+        "search_missed",
+        "Orji (-1cHtBQAAAAJ)",
+        "orcidwork:0000-0001-6152-8034/102947311",
+        ""
+      ],
+      [
+        "search_missed",
+        "Orji (-1cHtBQAAAAJ)",
+        "orcidwork:0000-0001-6152-8034/102947312",
+        ""
+      ],
+      [
+        "search_missed",
+        "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/102947313",
+        ""
+      ],
+      [
+        "search_missed",
+        "Orji (-1cHtBQAAAAJ)",
+        "orcidwork:0000-0001-6152-8034/102947314",
         ""
       ],
       [
@@ -16870,6 +16023,12 @@
       [
         "search_missed",
         "Rudzicz (elXOB1sAAAAJ)",
+        "dblp:conf/lrec/RiadBRD20",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
         "dblp:conf/mlhc/WeiRFGT21",
         ""
       ],
@@ -16877,6 +16036,12 @@
         "search_missed",
         "Rudzicz (elXOB1sAAAAJ)",
         "dblp:conf/nips/WangWRB21",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "openalex:W3035260089",
         ""
       ],
       [
@@ -16918,6 +16083,12 @@
       [
         "search_missed",
         "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771285",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771305",
         ""
       ],
@@ -16925,6 +16096,12 @@
         "search_missed",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771306",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771310",
         ""
       ],
       [
@@ -16949,6 +16126,18 @@
         "search_missed",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771357",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771358",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771376",
         ""
       ],
       [
@@ -17050,6 +16239,12 @@
       [
         "search_missed",
         "Sajjad (t3BH6NkAAAAJ)",
+        "orcidwork:0000-0002-8584-6595/142363901",
+        ""
+      ],
+      [
+        "search_missed",
+        "Sajjad (t3BH6NkAAAAJ)",
         "orcidwork:0000-0002-8584-6595/142363915",
         ""
       ],
@@ -17069,6 +16264,12 @@
         "search_missed",
         "Sharma (VHjAIe8AAAAJ)",
         "openalex:W7219584825",
+        ""
+      ],
+      [
+        "search_missed",
+        "Sharma (VHjAIe8AAAAJ)",
+        "orcidwork:0000-0002-0538-052X/142210428",
         ""
       ],
       [
@@ -17409,6 +16610,12 @@
       ],
       [
         "search_review",
+        "Orji (-1cHtBQAAAAJ)",
+        "orcidwork:0000-0001-6152-8034/102947316",
+        "doi:10.1145/3314183.3323848 ratio=0.93"
+      ],
+      [
+        "search_review",
         "Rahman (9SrqOewAAAAJ)",
         "openalex:W2978610230",
         "doi:10.1109/icse-companion.2019.00088 ratio=0.86"
@@ -17440,6 +16647,12 @@
       [
         "search_review",
         "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771350",
+        "doi:10.18653/v1/2021.findings-emnlp.105 ratio=0.94"
+      ],
+      [
+        "search_review",
+        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771360",
         "doi:10.1007/s41884-022-00089-3 ratio=1.00"
       ],
@@ -17448,6 +16661,12 @@
         "Sajjad (t3BH6NkAAAAJ)",
         "orcidwork:0000-0002-8584-6595/142363895",
         "doi:10.1007/978-3-030-95373-7_1 ratio=1.00"
+      ],
+      [
+        "search_review",
+        "Sajjad (t3BH6NkAAAAJ)",
+        "orcidwork:0000-0002-8584-6595/142363902",
+        "doi:10.1017/s1351324920000285 ratio=1.00"
       ],
       [
         "search_review",
@@ -17513,7 +16732,7 @@
     "kind:editorial": 22,
     "kind:front_matter": 36,
     "kind:notice": 17,
-    "kind:other": 253,
+    "kind:other": 255,
     "kind:peer_review": 2,
     "kind:proceedings": 15,
     "kind:software": 9
@@ -17810,7 +17029,7 @@
         "member": null
       },
       {
-        "detail": "doi:10.4230/lipics.cpm.2018.7",
+        "detail": "doi:10.1016/j.tcs.2019.08.005",
         "id": "arxiv:1802.05906",
         "member": null
       },
@@ -17820,8 +17039,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.1007/978-3-319-89656-4_24",
-        "id": "arxiv:1802.10164",
+        "detail": "doi:10.1109/dcc47342.2020.00022",
+        "id": "arxiv:1802.10347",
         "member": null
       },
       {
@@ -17830,58 +17049,18 @@
         "member": null
       },
       {
-        "detail": "doi:10.1109/wcnc.2017.7925934",
-        "id": "arxiv:1803.02677",
+        "detail": "doi:10.1186/s13015-019-0148-5",
+        "id": "arxiv:1803.11245",
         "member": null
       },
       {
-        "detail": "doi:10.1007/978-3-319-89656-4_42",
-        "id": "arxiv:1803.04474",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1007/978-3-319-93698-7_22",
-        "id": "arxiv:1803.09136",
+        "detail": "doi:10.26615/978-954-452-056-4_114",
+        "id": "arxiv:1804.09540",
         "member": null
       },
       {
         "detail": "doi:10.18653/v1/n18-2079",
         "id": "arxiv:1806.03661",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1007/978-3-319-93698-7_21",
-        "id": "arxiv:1806.07952",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/msr.2017.39",
-        "id": "arxiv:1807.01851",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/saner.2016.80",
-        "id": "arxiv:1807.02953",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/2970276.2970362",
-        "id": "arxiv:1807.02964",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/2889160.2889244",
-        "id": "arxiv:1807.02965",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/2970276.2970283",
-        "id": "arxiv:1807.04130",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3183440.3195003",
-        "id": "arxiv:1807.07676",
         "member": null
       },
       {
@@ -17920,8 +17099,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.1145/3375890",
-        "id": "arxiv:1809.02792",
+        "detail": "doi:10.4230/lipics.wabi.2021.13",
+        "id": "arxiv:1809.07320",
         "member": null
       },
       {
@@ -17965,23 +17144,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.1109/lra.2019.2897342",
-        "id": "arxiv:1901.09470",
-        "member": null
-      },
-      {
         "detail": "doi:10.1109/icassp.2019.8683393",
         "id": "arxiv:1902.02375",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/icassp.2019.8682901",
-        "id": "arxiv:1902.04980",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/tse.2019.2909033",
-        "id": "arxiv:1902.11278",
         "member": null
       },
       {
@@ -18025,11 +17189,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1162/tacl_a_00274",
-        "id": "arxiv:1907.07638",
-        "member": null
-      },
-      {
         "detail": "doi:10.1007/s00453-021-00914-8",
         "id": "arxiv:1907.08474",
         "member": null
@@ -18037,11 +17196,6 @@
       {
         "detail": "doi:10.4230/lipics.isaac.2019.57",
         "id": "arxiv:1907.08579",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1177/0278364920910802",
-        "id": "arxiv:1907.10412",
         "member": null
       },
       {
@@ -18055,11 +17209,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1038/s41598-019-48295-x",
-        "id": "arxiv:1908.03512",
-        "member": null
-      },
-      {
         "detail": "dblp:conf/nips/VeeriahHXRLOHSS19",
         "id": "arxiv:1909.04607",
         "member": null
@@ -18067,6 +17216,11 @@
       {
         "detail": "doi:10.18653/v1/d19-5556",
         "id": "arxiv:1910.00065",
+        "member": null
+      },
+      {
+        "detail": "doi:10.1007/978-3-030-59212-7_16",
+        "id": "arxiv:1910.07145",
         "member": null
       },
       {
@@ -18080,11 +17234,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1007/978-3-030-32686-9_30",
-        "id": "arxiv:1911.08971",
-        "member": null
-      },
-      {
         "detail": "doi:10.3390/e22040417",
         "id": "arxiv:1912.05031",
         "member": null
@@ -18092,11 +17241,6 @@
       {
         "detail": "doi:10.1609/aaai.v34i04.5995",
         "id": "arxiv:1912.07045",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1121/10.0001132",
-        "id": "arxiv:2001.09127",
         "member": null
       },
       {
@@ -18115,11 +17259,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1162/tacl_a_00413",
-        "id": "arxiv:2002.11985",
-        "member": null
-      },
-      {
         "detail": "dblp:conf/lrec/RiadBRD20",
         "id": "arxiv:2003.01018",
         "member": null
@@ -18135,13 +17274,23 @@
         "member": null
       },
       {
-        "detail": "doi:10.1017/s1351324920000285",
-        "id": "arxiv:2004.00088",
+        "detail": "doi:10.1109/mnet.011.2000539",
+        "id": "arxiv:2003.13488",
         "member": null
       },
       {
         "detail": "doi:10.1007/978-3-030-47358-7_41",
         "id": "arxiv:2004.03722",
+        "member": null
+      },
+      {
+        "detail": "doi:10.18653/v1/2020.emnlp-main.398",
+        "id": "arxiv:2004.04010",
+        "member": null
+      },
+      {
+        "detail": "doi:10.1609/icwsm.v15i1.18115",
+        "id": "arxiv:2004.06774",
         "member": null
       },
       {
@@ -18152,11 +17301,6 @@
       {
         "detail": "doi:10.18653/v1/2021.findings-emnlp.56",
         "id": "arxiv:2005.00033",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1007/s10664-020-09875-y",
-        "id": "arxiv:2005.01127",
         "member": null
       },
       {
@@ -18182,6 +17326,11 @@
       {
         "detail": "doi:10.1007/978-3-030-71704-9_29",
         "id": "arxiv:2006.07516",
+        "member": null
+      },
+      {
+        "detail": "doi:10.1016/j.eswa.2022.118257",
+        "id": "arxiv:2007.01379",
         "member": null
       },
       {
@@ -18212,16 +17361,6 @@
       {
         "detail": "dblp:conf/nips/TianEK020",
         "id": "arxiv:2008.03519",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1007/s41666-021-00111-w",
-        "id": "arxiv:2008.10022",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/tpami.2021.3076155",
-        "id": "arxiv:2008.12833",
         "member": null
       },
       {
@@ -18280,11 +17419,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.21437/interspeech.2020-1950",
-        "id": "arxiv:2102.03634",
-        "member": null
-      },
-      {
         "detail": "dblp:conf/icml/BrooksRLS21",
         "id": "arxiv:2102.13195",
         "member": null
@@ -18300,11 +17434,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1093/bib/bbab365",
-        "id": "arxiv:2104.02604",
-        "member": null
-      },
-      {
         "detail": "doi:10.18653/v1/2021.cmcl-1.9",
         "id": "arxiv:2104.07244",
         "member": null
@@ -18312,6 +17441,11 @@
       {
         "detail": "dblp:conf/coling/SajjadADD22",
         "id": "arxiv:2104.07456",
+        "member": null
+      },
+      {
+        "detail": "dblp:conf/cccg/GagieW21",
+        "id": "arxiv:2105.04965",
         "member": null
       },
       {
@@ -18327,11 +17461,6 @@
       {
         "detail": "doi:10.1007/978-3-030-85165-1_6",
         "id": "arxiv:2105.10798",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1371/journal.pcbi.1009803",
-        "id": "arxiv:2105.14372",
         "member": null
       },
       {
@@ -18365,11 +17494,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1109/icsme46990.2020.00063",
-        "id": "arxiv:2108.05316",
-        "member": null
-      },
-      {
         "detail": "doi:10.1007/s10664-021-10022-4",
         "id": "arxiv:2108.05341",
         "member": null
@@ -18387,11 +17511,6 @@
       {
         "detail": "doi:10.18653/v1/2021.findings-emnlp.105",
         "id": "arxiv:2109.00608",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/dcc52660.2022.00064",
-        "id": "arxiv:2109.02997",
         "member": null
       },
       {
@@ -18415,6 +17534,11 @@
         "member": null
       },
       {
+        "detail": "doi:10.52202/068431-2156",
+        "id": "arxiv:2110.11940",
+        "member": null
+      },
+      {
         "detail": "dblp:conf/iclr/SharmaCKTF22",
         "id": "arxiv:2110.12301",
         "member": null
@@ -18425,23 +17549,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.1109/lra.2021.3135928",
-        "id": "arxiv:2112.08000",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1016/j.robot.2020.103536",
-        "id": "arxiv:2201.02192",
-        "member": null
-      },
-      {
         "detail": "doi:10.1145/3379597.3387467",
         "id": "arxiv:2201.02215",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3510003.3510100",
-        "id": "arxiv:2201.08058",
         "member": null
       },
       {
@@ -18450,13 +17559,13 @@
         "member": null
       },
       {
-        "detail": "doi:10.1145/3510003.3510076",
-        "id": "arxiv:2202.07519",
+        "detail": "doi:10.4230/lipics.cpm.2023.26",
+        "id": "arxiv:2202.05085",
         "member": null
       },
       {
-        "detail": "doi:10.3389/fmars.2022.867857",
-        "id": "arxiv:2202.09648",
+        "detail": "doi:10.1145/3510003.3510076",
+        "id": "arxiv:2202.07519",
         "member": null
       },
       {
@@ -18495,11 +17604,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1145/3524842.3528032",
-        "id": "arxiv:2203.15950",
-        "member": null
-      },
-      {
         "detail": "doi:10.23919/ecc55457.2022.9838199",
         "id": "arxiv:2203.16070",
         "member": null
@@ -18507,6 +17611,11 @@
       {
         "detail": "doi:10.18653/v1/2022.findings-emnlp.502",
         "id": "arxiv:2204.06201",
+        "member": null
+      },
+      {
+        "detail": "doi:10.1007/978-3-031-20643-6_18",
+        "id": "arxiv:2204.07916",
         "member": null
       },
       {
@@ -18530,11 +17639,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1007/978-3-031-20050-2_41",
-        "id": "arxiv:2204.13170",
-        "member": null
-      },
-      {
         "detail": "doi:10.63317/5azbw39rw322",
         "id": "arxiv:2204.13604",
         "member": null
@@ -18542,16 +17646,6 @@
       {
         "detail": "doi:10.18653/v1/2022.ltedi-1.6",
         "id": "arxiv:2205.00320",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3540250.3560877",
-        "id": "arxiv:2205.01163",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3531146.3533179",
-        "id": "arxiv:2205.03295",
         "member": null
       },
       {
@@ -18565,13 +17659,13 @@
         "member": null
       },
       {
-        "detail": "doi:10.18653/v1/2022.nlp4convai-1.14",
-        "id": "arxiv:2206.01823",
+        "detail": "doi:10.1007/978-3-031-20643-6_14",
+        "id": "arxiv:2206.06053",
         "member": null
       },
       {
-        "detail": "doi:10.1007/978-3-031-20643-6_14",
-        "id": "arxiv:2206.06053",
+        "detail": "dblp:journals/jmlr/DurraniD023",
+        "id": "arxiv:2206.13288",
         "member": null
       },
       {
@@ -18640,11 +17734,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1007/978-3-031-29573-7_9",
-        "id": "arxiv:2211.15621",
-        "member": null
-      },
-      {
         "detail": "doi:10.2312/eurova.20241110",
         "id": "arxiv:2211.16752",
         "member": null
@@ -18652,16 +17741,6 @@
       {
         "detail": "doi:10.1007/978-3-031-55598-5_10",
         "id": "arxiv:2212.02327",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/icse48619.2023.00063",
-        "id": "arxiv:2212.04584",
-        "member": null
-      },
-      {
-        "detail": "doi:10.5281/zenodo.7549217",
-        "id": "arxiv:2212.04584",
         "member": null
       },
       {
@@ -18677,11 +17756,6 @@
       {
         "detail": "doi:10.1109/icse-seis58686.2023.00011",
         "id": "arxiv:2301.05379",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/icse48619.2023.00169",
-        "id": "arxiv:2301.11129",
         "member": null
       },
       {
@@ -18705,28 +17779,18 @@
         "member": null
       },
       {
-        "detail": "doi:10.54364/aaiml.2023.1167",
-        "id": "arxiv:2303.01584",
-        "member": null
-      },
-      {
         "detail": "doi:10.18653/v1/2023.eacl-demo.10",
         "id": "arxiv:2303.03019",
         "member": null
       },
       {
-        "detail": "doi:10.1109/msr59073.2023.00085",
-        "id": "arxiv:2303.04738",
-        "member": null
-      },
-      {
-        "detail": "doi:10.5281/zenodo.7570821",
-        "id": "arxiv:2303.04738",
-        "member": null
-      },
-      {
         "detail": "doi:10.1109/chase58964.2023.00009",
         "id": "arxiv:2303.06215",
+        "member": null
+      },
+      {
+        "detail": "dblp:conf/collas/Rahimi-Kalahroudi23",
+        "id": "arxiv:2303.08690",
         "member": null
       },
       {
@@ -18755,6 +17819,16 @@
         "member": null
       },
       {
+        "detail": "doi:10.1016/j.jss.2025.112636",
+        "id": "arxiv:2304.12494",
+        "member": null
+      },
+      {
+        "detail": "doi:10.2139/ssrn.5000516",
+        "id": "arxiv:2304.12494",
+        "member": null
+      },
+      {
         "detail": "doi:10.1007/978-3-031-49190-0_14",
         "id": "arxiv:2305.03240",
         "member": null
@@ -18775,6 +17849,11 @@
         "member": null
       },
       {
+        "detail": "doi:10.52202/079017-0654",
+        "id": "arxiv:2306.09192",
+        "member": null
+      },
+      {
         "detail": "doi:10.1007/978-3-031-41682-8_7",
         "id": "arxiv:2306.11832",
         "member": null
@@ -18782,11 +17861,6 @@
       {
         "detail": "doi:10.18653/v1/2023.acl-short.64",
         "id": "arxiv:2307.03734",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/lra.2023.3295251",
-        "id": "arxiv:2307.03984",
         "member": null
       },
       {
@@ -18812,6 +17886,11 @@
       {
         "detail": "dblp:conf/collas/NekoeiZRLC23",
         "id": "arxiv:2308.10284",
+        "member": null
+      },
+      {
+        "detail": "doi:10.1145/3680470",
+        "id": "arxiv:2308.12264",
         "member": null
       },
       {
@@ -18847,11 +17926,6 @@
       {
         "detail": "doi:10.1007/s10922-024-09831-x",
         "id": "arxiv:2311.14519",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3640543.3645158",
-        "id": "arxiv:2312.04690",
         "member": null
       },
       {
@@ -18985,8 +18059,13 @@
         "member": null
       },
       {
-        "detail": "doi:10.1038/s41597-025-04491-1",
-        "id": "arxiv:2405.05241",
+        "detail": "doi:10.52202/079017-0402",
+        "id": "arxiv:2405.14577",
+        "member": null
+      },
+      {
+        "detail": "dblp:conf/icml/AltinisikMS0C25",
+        "id": "arxiv:2405.17130",
         "member": null
       },
       {
@@ -19045,13 +18124,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.1016/j.softx.2024.101952",
-        "id": "arxiv:2407.08082",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3748777.3748792",
-        "id": "arxiv:2407.09571",
+        "detail": "doi:10.4230/oasics.grossi.10",
+        "id": "arxiv:2408.04537",
         "member": null
       },
       {
@@ -19060,28 +18134,18 @@
         "member": null
       },
       {
+        "detail": "dblp:conf/icml/RizwanRW025",
+        "id": "arxiv:2408.10411",
+        "member": null
+      },
+      {
         "detail": "doi:10.1016/j.jcss.2026.103879",
         "id": "arxiv:2408.10769",
         "member": null
       },
       {
-        "detail": "doi:10.1109/icdcs57875.2023.00034",
-        "id": "arxiv:2409.00577",
-        "member": null
-      },
-      {
         "detail": "doi:10.1109/scam63643.2024.00024",
         "id": "arxiv:2409.03957",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/ccece49351.2022.9918377",
-        "id": "arxiv:2409.06612",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/ijcnn60899.2024.10650176",
-        "id": "arxiv:2409.06618",
         "member": null
       },
       {
@@ -19112,11 +18176,6 @@
       {
         "detail": "doi:10.21203/rs.3.rs-5258646/v1",
         "id": "arxiv:2410.10850",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/icsme58944.2024.00044",
-        "id": "arxiv:2410.13480",
         "member": null
       },
       {
@@ -19155,7 +18214,12 @@
         "member": null
       },
       {
-        "detail": "doi:10.32388/b69sky",
+        "detail": "doi:10.1007/978-3-032-05228-5_2",
+        "id": "arxiv:2502.20338",
+        "member": null
+      },
+      {
+        "detail": "doi:10.18653/v1/2025.findings-ijcnlp.93",
         "id": "arxiv:2503.08542",
         "member": null
       },
@@ -19165,8 +18229,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.1109/ijcnn64981.2025.11227847",
-        "id": "arxiv:2504.17935",
+        "detail": "doi:10.18653/v1/2026.acl-long.66",
+        "id": "arxiv:2504.07385",
         "member": null
       },
       {
@@ -19177,11 +18241,6 @@
       {
         "detail": "doi:10.1109/globecom59602.2025.11432594",
         "id": "arxiv:2505.01689",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3696630.3728591",
-        "id": "arxiv:2505.05326",
         "member": null
       },
       {
@@ -19205,16 +18264,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1109/vcc63113.2024.10914418",
-        "id": "arxiv:2505.22619",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3654802",
-        "id": "arxiv:2506.02727",
-        "member": null
-      },
-      {
         "detail": "doi:10.1007/978-3-032-05228-5_6",
         "id": "arxiv:2506.03294",
         "member": null
@@ -19225,18 +18274,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.1016/j.bcra.2025.100285",
-        "id": "arxiv:2506.03877",
-        "member": null
-      },
-      {
         "detail": "doi:10.1145/3696630.3728522",
         "id": "arxiv:2506.07871",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3748777.3748779",
-        "id": "arxiv:2506.12029",
         "member": null
       },
       {
@@ -19252,11 +18291,6 @@
       {
         "detail": "dblp:journals/tmlr/GargYSK26",
         "id": "arxiv:2506.20040",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3726302.3730244",
-        "id": "arxiv:2506.20978",
         "member": null
       },
       {
@@ -19277,16 +18311,6 @@
       {
         "detail": "doi:10.18653/v1/2025.ijcnlp-long.123",
         "id": "arxiv:2508.16785",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/bigdata66926.2025.11402252",
-        "id": "arxiv:2509.01838",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3764924.3770892",
-        "id": "arxiv:2509.01845",
         "member": null
       },
       {
@@ -19325,23 +18349,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.1145/3744916.3773106",
-        "id": "arxiv:2512.00855",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3744916.3773124",
-        "id": "arxiv:2512.00869",
-        "member": null
-      },
-      {
         "detail": "doi:10.1109/mswim67937.2025.11308886",
         "id": "arxiv:2512.01088",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1109/lra.2026.3685463",
-        "id": "arxiv:2512.11571",
         "member": null
       },
       {
@@ -19352,11 +18361,6 @@
       {
         "detail": "doi:10.5281/zenodo.18418182",
         "id": "arxiv:2512.14998",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3794763.3794818",
-        "id": "arxiv:2601.12522",
         "member": null
       },
       {
@@ -19390,11 +18394,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1109/mc.2026.3666634",
-        "id": "arxiv:2603.16012",
-        "member": null
-      },
-      {
         "detail": "doi:10.1145/3803437.3805591",
         "id": "arxiv:2603.17162",
         "member": null
@@ -19412,6 +18411,11 @@
       {
         "detail": "doi:10.1109/icra57385.2026.11697522",
         "id": "arxiv:2603.29391",
+        "member": null
+      },
+      {
+        "detail": "doi:10.1109/icsme67971.2026.00029",
+        "id": "arxiv:2604.04809",
         "member": null
       },
       {
@@ -19442,11 +18446,6 @@
       {
         "detail": "doi:10.3389/fvets.2026.1796102",
         "id": "arxiv:2604.16307",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3793657.3793895",
-        "id": "arxiv:2604.16315",
         "member": null
       },
       {
@@ -19600,11 +18599,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1016/j.jss.2025.112636",
-        "id": "doi:10.2139/ssrn.5000516",
-        "member": null
-      },
-      {
         "detail": "doi:10.1016/j.aei.2026.104645",
         "id": "doi:10.2139/ssrn.5280045",
         "member": null
@@ -19680,6 +18674,16 @@
         "member": null
       },
       {
+        "detail": "doi:10.1109/icse48619.2023.00063",
+        "id": "doi:10.5281/zenodo.7549217",
+        "member": null
+      },
+      {
+        "detail": "doi:10.1109/msr59073.2023.00085",
+        "id": "doi:10.5281/zenodo.7570821",
+        "member": null
+      },
+      {
         "detail": "doi:10.1109/icsme58846.2023.00047",
         "id": "doi:10.5281/zenodo.8122618",
         "member": null
@@ -19707,13 +18711,8 @@
     ],
     "proposals": [
       {
-        "detail": "doi:10.4230/lipics.wabi.2018.2 ratio=1.00",
+        "detail": "doi:10.1186/s13015-019-0148-5 doi:10.4230/lipics.wabi.2018.2",
         "id": "arxiv:1803.11245",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1007/s10664-018-9671-0 ratio=0.84",
-        "id": "arxiv:1807.02964",
         "member": null
       },
       {
@@ -19747,23 +18746,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.1609/icwsm.v15i1.18115 ratio=0.90",
-        "id": "arxiv:2004.06774",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1016/j.eswa.2022.118257 ratio=0.81",
-        "id": "arxiv:2007.01379",
-        "member": null
-      },
-      {
         "detail": "doi:10.1109/infoteh53737.2022.9751309 ratio=0.81",
         "id": "arxiv:2007.02366",
-        "member": null
-      },
-      {
-        "detail": "doi:10.2196/22734 ratio=0.83",
-        "id": "arxiv:2007.12144",
         "member": null
       },
       {
@@ -19782,18 +18766,18 @@
         "member": null
       },
       {
-        "detail": "doi:10.1109/dcc52660.2022.00064 doi:10.4230/lipics.esa.2022.57",
+        "detail": "doi:10.1109/dcc52660.2022.00064 ratio=0.84",
+        "id": "arxiv:2109.02997",
+        "member": null
+      },
+      {
+        "detail": "doi:10.4230/lipics.esa.2022.57 ratio=0.84",
         "id": "arxiv:2109.02997",
         "member": null
       },
       {
         "detail": "doi:10.1016/j.jss.2023.111934 ratio=0.84",
         "id": "arxiv:2110.09610",
-        "member": null
-      },
-      {
-        "detail": "doi:10.52202/068431-2156 ratio=0.91",
-        "id": "arxiv:2110.11940",
         "member": null
       },
       {
@@ -19822,16 +18806,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.6084/m9.figshare.20731855 ratio=0.88",
-        "id": "arxiv:2301.11129",
-        "member": null
-      },
-      {
-        "detail": "dblp:conf/collas/Rahimi-Kalahroudi23 ratio=0.85",
-        "id": "arxiv:2303.08690",
-        "member": null
-      },
-      {
         "detail": "doi:10.1109/access.2024.3521279 ratio=0.91",
         "id": "arxiv:2305.02474",
         "member": null
@@ -19847,18 +18821,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.1145/3715773 ratio=0.91",
-        "id": "arxiv:2407.04147",
-        "member": null
-      },
-      {
         "detail": "doi:10.1109/saner67736.2026.00066 ratio=0.82",
         "id": "arxiv:2507.14423",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3744916.3773118 ratio=0.83",
-        "id": "arxiv:2508.04925",
         "member": null
       },
       {
@@ -20117,7 +19081,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Bordeleau (8Bug6mIAAAAJ)": {
       "accepted_by_rule": {
@@ -20158,7 +19122,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Brodsky (b-AlexBrodsky)": {
       "accepted_by_rule": {
@@ -20193,7 +19157,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "DeGagne (245-3040)": {
       "accepted_by_rule": {
@@ -20210,7 +19174,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Dey (hwV2P4EAAAAJ)": {
       "accepted_by_rule": {},
@@ -20243,7 +19207,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Evans (NqlOPkMAAAAJ)": {
       "accepted_by_rule": {
@@ -20305,7 +19269,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Haque (PMTOOSQAAAAJ)": {
       "accepted_by_rule": {
@@ -20326,7 +19290,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "He (4yj_9skAAAAJ)": {
       "accepted_by_rule": {
@@ -20347,7 +19311,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Hernandez-Castillo (rSrWYaIAAAAJ)": {
       "accepted_by_rule": {
@@ -20368,13 +19332,7 @@
         "orcid": 13
       },
       "removed": [],
-      "renamed": [
-        [
-          "doi:10.1016/j.jns.2026.126267",
-          "RomeroMolina2026-ExploratoryMultilayer",
-          "RomeroMolina2027-ExploratoryMultilayer"
-        ]
-      ],
+      "renamed": [],
       "status": "complete"
     },
     "Heywood (_d-AGjUAAAAJ)": {
@@ -20397,7 +19355,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Kalyaniwalla (QffVmMIAAAAJ)": {
       "accepted_by_rule": {
@@ -20417,7 +19375,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Keselj (uDKsmuIAAAAJ)": {
       "accepted_by_rule": {
@@ -20439,7 +19397,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Kryven (5ogGlooAAAAJ)": {
       "accepted_by_rule": {
@@ -20460,7 +19418,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Lahoud (Fnkc3a4AAAAJ)": {
       "accepted_by_rule": {
@@ -20468,12 +19426,7 @@
         "dblp_listed": 27,
         "openalex_affil": 4
       },
-      "added": [
-        [
-          "doi:10.1109/tnsm.2026.3758480",
-          "Durand2026-FederatedLearning"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20486,7 +19439,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "MacKay (fqtL2yMAAAAJ)": {
       "accepted_by_rule": {
@@ -20527,7 +19480,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Malloch (iQa0leoAAAAJ)": {
       "accepted_by_rule": {
@@ -20548,7 +19501,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Marchand (17-4063)": {
       "accepted_by_rule": {
@@ -20573,24 +19526,7 @@
         "openalex_affil": 24,
         "orcid_claim": 67
       },
-      "added": [
-        [
-          "doi:10.1016/j.euroneuro.2025.08.462",
-          "Strom2025-DissectingGenetics"
-        ],
-        [
-          "doi:10.1016/j.pmip.2025.100171",
-          "Merner2026-LatinosInterest"
-        ],
-        [
-          "doi:10.1038/s44220-026-00698-2",
-          "Termorshuizen2026-GenomicMeta"
-        ],
-        [
-          "doi:10.1038/s44220-026-00749-8",
-          "Bergstedt2026-GeneticLiability"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20603,7 +19539,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Matwin (rCoJeuYAAAAJ)": {
       "accepted_by_rule": {
@@ -20625,7 +19561,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "McAllister (80-1712)": {
       "accepted_by_rule": {},
@@ -20657,7 +19593,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Neethirajan (8VZwF0sAAAAJ)": {
       "accepted_by_rule": {
@@ -20679,7 +19615,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Oore (cI0dYX4AAAAJ)": {
       "accepted_by_rule": {
@@ -20701,7 +19637,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Orji (-1cHtBQAAAAJ)": {
       "accepted_by_rule": {
@@ -20723,7 +19659,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Oyebode (-6DsTnMAAAAJ)": {
       "accepted_by_rule": {
@@ -20744,7 +19680,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Poitras (TNaVSQwAAAAJ)": {
       "accepted_by_rule": {
@@ -20766,7 +19702,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Rahman (9SrqOewAAAAJ)": {
       "accepted_by_rule": {
@@ -20786,7 +19722,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Rajendran (-novlhIAAAAJ)": {
       "accepted_by_rule": {
@@ -20802,20 +19738,15 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Ralph (oRBuFa0AAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 16,
-        "dblp_listed": 24,
+        "dblp_listed": 23,
         "openalex_affil": 2
       },
-      "added": [
-        [
-          "doi:10.1007/s10664-026-10922-3",
-          "Baltes2027-GuidelinesEmpirical"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20826,9 +19757,14 @@
         "openalex": 69,
         "orcid": 24
       },
-      "removed": [],
+      "removed": [
+        [
+          "doi:10.5281/zenodo.22834847",
+          "merged_into:doi:10.1007/s10664-026-10922-3"
+        ]
+      ],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Rau-Chaplin (-PvfVhgAAAAJ)": {
       "accepted_by_rule": {
@@ -20868,7 +19804,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Rosborough (kG4oQmsAAAAJ)": {
       "accepted_by_rule": {
@@ -20909,25 +19845,16 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Sajjad (t3BH6NkAAAAJ)": {
       "accepted_by_rule": {
-        "authorship_orcid": 20,
-        "dblp_listed": 56,
+        "authorship_orcid": 19,
+        "dblp_listed": 55,
         "openalex_affil": 2,
         "orcid_claim": 1
       },
-      "added": [
-        [
-          "doi:10.1609/icwsm.v15i1.18114",
-          "Alam2021-FightingCovid"
-        ],
-        [
-          "doi:10.1609/icwsm.v15i1.18115",
-          "Alam2021-CrisisbenchBenchmarkingb"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20938,9 +19865,18 @@
         "openalex": 83,
         "orcid": 67
       },
-      "removed": [],
+      "removed": [
+        [
+          "dblp:conf/icwsm/AlamDSDMNMASDN21",
+          "merged_into:doi:10.1609/icwsm.v15i1.18114"
+        ],
+        [
+          "dblp:conf/icwsm/AlamS0O21",
+          "merged_into:doi:10.1609/icwsm.v15i1.18115"
+        ]
+      ],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Sampalli (UCVetfAAAAAJ)": {
       "accepted_by_rule": {
@@ -21023,7 +19959,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Shepherd (77-2373)": {
       "accepted_by_rule": {},
@@ -21087,7 +20023,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Tang (VhWYfm8AAAAJ)": {
       "accepted_by_rule": {
@@ -21109,7 +20045,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Trappenberg (EwkaTYEAAAAJ)": {
       "accepted_by_rule": {
@@ -21131,7 +20067,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Watters (P02fwREAAAAJ)": {
       "accepted_by_rule": {
@@ -21170,7 +20106,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Whidden (itc4x9kAAAAJ)": {
       "accepted_by_rule": {
@@ -21192,7 +20128,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Wilde (lkAmFEEAAAAJ)": {
       "accepted_by_rule": {
@@ -21213,7 +20149,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Wu (IdBlVPUAAAAJ)": {
       "accepted_by_rule": {
@@ -21233,7 +20169,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Ye (4OQaVGUAAAAJ)": {
       "accepted_by_rule": {
@@ -21254,7 +20190,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Zeh (GoTWlmgAAAAJ)": {
       "accepted_by_rule": {
@@ -21273,7 +20209,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     },
     "Zincir-Heywood (F9nG0F4AAAAJ)": {
       "accepted_by_rule": {
@@ -21294,7 +20230,7 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "partial:registry"
+      "status": "complete"
     }
   },
   "review": [
@@ -23783,633 +22719,11 @@
     }
   ],
   "run": {
-    "commit": "6ef3f88207608bef806554d241e6d55d68fbcb28",
-    "exit_code": 3,
+    "commit": "43ab57a90819551af2878c1224b824a31d376d70",
+    "exit_code": 0,
     "min_year": 2020,
     "python": "3.14.4",
-    "registry_failed": [
-      "arxiv:1801.07772",
-      "arxiv:1802.00560",
-      "arxiv:1802.05906",
-      "arxiv:1802.06319",
-      "arxiv:1802.06321",
-      "arxiv:1802.09059",
-      "arxiv:1802.10164",
-      "arxiv:1802.10347",
-      "arxiv:1803.01362",
-      "arxiv:1803.02677",
-      "arxiv:1803.04474",
-      "arxiv:1803.09136",
-      "arxiv:1803.11245",
-      "arxiv:1804.09540",
-      "arxiv:1805.05228",
-      "arxiv:1805.07785",
-      "arxiv:1805.09366",
-      "arxiv:1806.00852",
-      "arxiv:1806.01804",
-      "arxiv:1806.03661",
-      "arxiv:1806.07952",
-      "arxiv:1807.01850",
-      "arxiv:1807.01851",
-      "arxiv:1807.01853",
-      "arxiv:1807.01857",
-      "arxiv:1807.02255",
-      "arxiv:1807.02256",
-      "arxiv:1807.02261",
-      "arxiv:1807.02263",
-      "arxiv:1807.02274",
-      "arxiv:1807.02278",
-      "arxiv:1807.02953",
-      "arxiv:1807.02964",
-      "arxiv:1807.02965",
-      "arxiv:1807.03827",
-      "arxiv:1807.04130",
-      "arxiv:1807.04475",
-      "arxiv:1807.04479",
-      "arxiv:1807.04485",
-      "arxiv:1807.04488",
-      "arxiv:1807.07217",
-      "arxiv:1807.07676",
-      "arxiv:1807.08798",
-      "arxiv:1808.00594",
-      "arxiv:1808.03096",
-      "arxiv:1808.03715",
-      "arxiv:1808.03747",
-      "arxiv:1808.03967",
-      "arxiv:1808.06570",
-      "arxiv:1808.09996",
-      "arxiv:1809.00060",
-      "arxiv:1809.02792",
-      "arxiv:1809.07320",
-      "arxiv:1810.05753",
-      "arxiv:1811.00697",
-      "arxiv:1811.01157",
-      "arxiv:1811.02457",
-      "arxiv:1811.06933",
-      "arxiv:1811.07266",
-      "arxiv:1811.08081",
-      "arxiv:1811.09620",
-      "arxiv:1811.10376",
-      "arxiv:1811.11007",
-      "arxiv:1811.12254",
-      "arxiv:1812.09355",
-      "arxiv:1812.09359",
-      "arxiv:1812.10924",
-      "arxiv:1901.09470",
-      "arxiv:1901.10453",
-      "arxiv:1902.01108",
-      "arxiv:1902.02375",
-      "arxiv:1902.03089",
-      "arxiv:1902.04980",
-      "arxiv:1902.10584",
-      "arxiv:1902.11278",
-      "arxiv:1903.00933",
-      "arxiv:1903.07662",
-      "arxiv:1904.02293",
-      "arxiv:1904.02873",
-      "arxiv:1904.03031",
-      "arxiv:1905.10698",
-      "arxiv:1906.00039",
-      "arxiv:1906.00142",
-      "arxiv:1906.00809",
-      "arxiv:1906.02359",
-      "arxiv:1906.10064",
-      "arxiv:1906.11943",
-      "arxiv:1907.00326",
-      "arxiv:1907.04352",
-      "arxiv:1907.07638",
-      "arxiv:1907.08474",
-      "arxiv:1907.08579",
-      "arxiv:1907.10412",
-      "arxiv:1907.13188",
-      "arxiv:1908.01263",
-      "arxiv:1908.03512",
-      "arxiv:1908.05103",
-      "arxiv:1909.01067",
-      "arxiv:1909.04525",
-      "arxiv:1909.04605",
-      "arxiv:1909.04607",
-      "arxiv:1910.00065",
-      "arxiv:1910.01147",
-      "arxiv:1910.07145",
-      "arxiv:1910.08987",
-      "arxiv:1911.00317",
-      "arxiv:1911.02373",
-      "arxiv:1911.08971",
-      "arxiv:1912.05031",
-      "arxiv:1912.07045",
-      "arxiv:1912.12510",
-      "arxiv:2001.09127",
-      "arxiv:2001.09738",
-      "arxiv:2001.10567",
-      "arxiv:2001.11631",
-      "arxiv:2002.03746",
-      "arxiv:2002.07764",
-      "arxiv:2002.11985",
-      "arxiv:2003.01018",
-      "arxiv:2003.10248",
-      "arxiv:2003.10249",
-      "arxiv:2003.13488",
-      "arxiv:2004.00088",
-      "arxiv:2004.03722",
-      "arxiv:2004.03844",
-      "arxiv:2004.04010",
-      "arxiv:2004.06774",
-      "arxiv:2004.11695",
-      "arxiv:2005.00033",
-      "arxiv:2005.01127",
-      "arxiv:2005.01172",
-      "arxiv:2005.04067",
-      "arxiv:2005.07644",
-      "arxiv:2005.11371",
-      "arxiv:2006.04996",
-      "arxiv:2006.07516",
-      "arxiv:2006.11687",
-      "arxiv:2006.11978",
-      "arxiv:2007.01379",
-      "arxiv:2007.01388",
-      "arxiv:2007.02366",
-      "arxiv:2007.05060",
-      "arxiv:2007.05549",
-      "arxiv:2007.07996",
-      "arxiv:2007.09028",
-      "arxiv:2007.12144",
-      "arxiv:2007.14302",
-      "arxiv:2008.00563",
-      "arxiv:2008.01246",
-      "arxiv:2008.01551",
-      "arxiv:2008.03519",
-      "arxiv:2008.10022",
-      "arxiv:2008.12833",
-      "arxiv:2009.00453",
-      "arxiv:2009.04008",
-      "arxiv:2009.07364",
-      "arxiv:2009.09241",
-      "arxiv:2010.00153",
-      "arxiv:2010.01694",
-      "arxiv:2010.02695",
-      "arxiv:2010.03525",
-      "arxiv:2010.12803",
-      "arxiv:2011.00543",
-      "arxiv:2011.05610",
-      "arxiv:2011.09625",
-      "arxiv:2012.12324",
-      "arxiv:2101.06484",
-      "arxiv:2101.12037",
-      "arxiv:2101.12341",
-      "arxiv:2102.03634",
-      "arxiv:2102.13195",
-      "arxiv:2103.05612",
-      "arxiv:2103.07104",
-      "arxiv:2103.15329",
-      "arxiv:2104.02604",
-      "arxiv:2104.05741",
-      "arxiv:2104.06335",
-      "arxiv:2104.07244",
-      "arxiv:2104.07456",
-      "arxiv:2105.04965",
-      "arxiv:2105.07452",
-      "arxiv:2105.08039",
-      "arxiv:2105.10798",
-      "arxiv:2105.14372",
-      "arxiv:2105.15179",
-      "arxiv:2106.03049",
-      "arxiv:2106.03953",
-      "arxiv:2106.07824",
-      "arxiv:2106.14130",
-      "arxiv:2106.15519",
-      "arxiv:2107.02787",
-      "arxiv:2107.06310",
-      "arxiv:2107.13969",
-      "arxiv:2108.01043",
-      "arxiv:2108.02702",
-      "arxiv:2108.05316",
-      "arxiv:2108.05341",
-      "arxiv:2108.06862",
-      "arxiv:2108.09646",
-      "arxiv:2108.12849",
-      "arxiv:2108.13138",
-      "arxiv:2109.00608",
-      "arxiv:2109.02997",
-      "arxiv:2109.06264",
-      "arxiv:2109.14497",
-      "arxiv:2110.00284",
-      "arxiv:2110.01794",
-      "arxiv:2110.06961",
-      "arxiv:2110.08931",
-      "arxiv:2110.09610",
-      "arxiv:2110.11940",
-      "arxiv:2110.12301",
-      "arxiv:2110.15724",
-      "arxiv:2111.01742",
-      "arxiv:2111.12204",
-      "arxiv:2112.00903",
-      "arxiv:2112.04271",
-      "arxiv:2112.07041",
-      "arxiv:2112.08000",
-      "arxiv:2201.02192",
-      "arxiv:2201.02215",
-      "arxiv:2201.07434",
-      "arxiv:2201.08058",
-      "arxiv:2201.11576",
-      "arxiv:2202.04251",
-      "arxiv:2202.05085",
-      "arxiv:2202.07519",
-      "arxiv:2202.09648",
-      "arxiv:2202.10445",
-      "arxiv:2202.12246",
-      "arxiv:2202.12801",
-      "arxiv:2202.13867",
-      "arxiv:2203.00846",
-      "arxiv:2203.06835",
-      "arxiv:2203.08966",
-      "arxiv:2203.09626",
-      "arxiv:2203.14540",
-      "arxiv:2203.15950",
-      "arxiv:2203.16070",
-      "arxiv:2204.00103",
-      "arxiv:2204.01348",
-      "arxiv:2204.06201",
-      "arxiv:2204.07916",
-      "arxiv:2204.08027",
-      "arxiv:2204.09571",
-      "arxiv:2204.10178",
-      "arxiv:2204.11464",
-      "arxiv:2204.11826",
-      "arxiv:2204.13170",
-      "arxiv:2204.13604",
-      "arxiv:2205.00320",
-      "arxiv:2205.01163",
-      "arxiv:2205.03295",
-      "arxiv:2205.07237",
-      "arxiv:2205.10953",
-      "arxiv:2206.00663",
-      "arxiv:2206.01176",
-      "arxiv:2206.01823",
-      "arxiv:2206.02310",
-      "arxiv:2206.06053",
-      "arxiv:2206.13288",
-      "arxiv:2206.13289",
-      "arxiv:2207.04354",
-      "arxiv:2207.05514",
-      "arxiv:2207.06346",
-      "arxiv:2207.12816",
-      "arxiv:2208.09840",
-      "arxiv:2208.12352",
-      "arxiv:2208.12983",
-      "arxiv:2208.14842",
-      "arxiv:2209.03458",
-      "arxiv:2209.09218",
-      "arxiv:2209.10399",
-      "arxiv:2209.14401",
-      "arxiv:2210.01954",
-      "arxiv:2210.03303",
-      "arxiv:2210.06288",
-      "arxiv:2210.07352",
-      "arxiv:2210.08107",
-      "arxiv:2210.09990",
-      "arxiv:2210.12696",
-      "arxiv:2211.00378",
-      "arxiv:2211.05523",
-      "arxiv:2211.06642",
-      "arxiv:2211.07794",
-      "arxiv:2211.08585",
-      "arxiv:2211.13254",
-      "arxiv:2211.13434",
-      "arxiv:2211.14449",
-      "arxiv:2211.15621",
-      "arxiv:2211.16752",
-      "arxiv:2212.02327",
-      "arxiv:2212.04584",
-      "arxiv:2212.09976",
-      "arxiv:2301.01141",
-      "arxiv:2301.05338",
-      "arxiv:2301.05379",
-      "arxiv:2301.11129",
-      "arxiv:2301.12608",
-      "arxiv:2302.02792",
-      "arxiv:2302.03222",
-      "arxiv:2302.08017",
-      "arxiv:2302.08018",
-      "arxiv:2303.01584",
-      "arxiv:2303.03019",
-      "arxiv:2303.04738",
-      "arxiv:2303.06215",
-      "arxiv:2303.08690",
-      "arxiv:2303.08695",
-      "arxiv:2303.08729",
-      "arxiv:2303.09032",
-      "arxiv:2303.17065",
-      "arxiv:2304.02692",
-      "arxiv:2304.03563",
-      "arxiv:2304.09337",
-      "arxiv:2304.12494",
-      "arxiv:2305.02474",
-      "arxiv:2305.03240",
-      "arxiv:2305.05893",
-      "arxiv:2305.17073",
-      "arxiv:2305.19283",
-      "arxiv:2306.05684",
-      "arxiv:2306.09192",
-      "arxiv:2306.11832",
-      "arxiv:2307.03734",
-      "arxiv:2307.03820",
-      "arxiv:2307.03984",
-      "arxiv:2307.12171",
-      "arxiv:2307.15411",
-      "arxiv:2307.16875",
-      "arxiv:2308.07809",
-      "arxiv:2308.09836",
-      "arxiv:2308.10284",
-      "arxiv:2308.12264",
-      "arxiv:2308.12267",
-      "arxiv:2308.13073",
-      "arxiv:2308.14115",
-      "arxiv:2309.01015",
-      "arxiv:2309.10930",
-      "arxiv:2310.04557",
-      "arxiv:2310.07756",
-      "arxiv:2310.10955",
-      "arxiv:2310.18948",
-      "arxiv:2310.20558",
-      "arxiv:2311.04538",
-      "arxiv:2311.07497",
-      "arxiv:2311.07687",
-      "arxiv:2311.13508",
-      "arxiv:2311.14519",
-      "arxiv:2312.01359",
-      "arxiv:2312.04690",
-      "arxiv:2312.07227",
-      "arxiv:2312.07234",
-      "arxiv:2312.07292",
-      "arxiv:2312.11889",
-      "arxiv:2401.03069",
-      "arxiv:2401.03406",
-      "arxiv:2401.03410",
-      "arxiv:2401.07930",
-      "arxiv:2401.08564",
-      "arxiv:2401.11394",
-      "arxiv:2401.13098",
-      "arxiv:2401.16433",
-      "arxiv:2401.17967",
-      "arxiv:2402.01021",
-      "arxiv:2402.01841",
-      "arxiv:2402.04575",
-      "arxiv:2402.06935",
-      "arxiv:2402.09394",
-      "arxiv:2402.14285",
-      "arxiv:2402.16382",
-      "arxiv:2403.02008",
-      "arxiv:2403.04253",
-      "arxiv:2403.12678",
-      "arxiv:2403.14895",
-      "arxiv:2403.15576",
-      "arxiv:2404.05071",
-      "arxiv:2404.05143",
-      "arxiv:2404.06529",
-      "arxiv:2404.10643",
-      "arxiv:2404.11728",
-      "arxiv:2404.12545",
-      "arxiv:2404.14620",
-      "arxiv:2404.15667",
-      "arxiv:2404.16365",
-      "arxiv:2405.00159",
-      "arxiv:2405.01684",
-      "arxiv:2405.02022",
-      "arxiv:2405.03146",
-      "arxiv:2405.05241",
-      "arxiv:2405.06800",
-      "arxiv:2405.09747",
-      "arxiv:2405.14577",
-      "arxiv:2405.17130",
-      "arxiv:2405.19084",
-      "arxiv:2405.19093",
-      "arxiv:2406.01966",
-      "arxiv:2406.02465",
-      "arxiv:2406.02804",
-      "arxiv:2406.02969",
-      "arxiv:2406.05035",
-      "arxiv:2406.08369",
-      "arxiv:2406.11171",
-      "arxiv:2406.14494",
-      "arxiv:2406.15638",
-      "arxiv:2406.16000",
-      "arxiv:2406.16767",
-      "arxiv:2406.16975",
-      "arxiv:2406.17229",
-      "arxiv:2406.17241",
-      "arxiv:2406.17253",
-      "arxiv:2407.04147",
-      "arxiv:2407.05197",
-      "arxiv:2407.08082",
-      "arxiv:2407.09571",
-      "arxiv:2407.16243",
-      "arxiv:2407.18956",
-      "arxiv:2408.04537",
-      "arxiv:2408.07445",
-      "arxiv:2408.09235",
-      "arxiv:2408.10411",
-      "arxiv:2408.10769",
-      "arxiv:2409.00577",
-      "arxiv:2409.03957",
-      "arxiv:2409.06612",
-      "arxiv:2409.06618",
-      "arxiv:2409.06863",
-      "arxiv:2409.08440",
-      "arxiv:2409.12914",
-      "arxiv:2409.14654",
-      "arxiv:2410.02930",
-      "arxiv:2410.03043",
-      "arxiv:2410.04322",
-      "arxiv:2410.10850",
-      "arxiv:2410.13030",
-      "arxiv:2410.13480",
-      "arxiv:2410.20274",
-      "arxiv:2411.00477",
-      "arxiv:2411.08766",
-      "arxiv:2411.12137",
-      "arxiv:2411.15291",
-      "arxiv:2412.04576",
-      "arxiv:2412.05533",
-      "arxiv:2412.08111",
-      "arxiv:2412.10672",
-      "arxiv:2412.16182",
-      "arxiv:2412.18035",
-      "arxiv:2501.10542",
-      "arxiv:2501.12560",
-      "arxiv:2502.06809",
-      "arxiv:2502.16023",
-      "arxiv:2502.20338",
-      "arxiv:2503.08542",
-      "arxiv:2503.11828",
-      "arxiv:2503.15282",
-      "arxiv:2503.18832",
-      "arxiv:2504.00027",
-      "arxiv:2504.03048",
-      "arxiv:2504.07385",
-      "arxiv:2504.10703",
-      "arxiv:2504.17935",
-      "arxiv:2504.20628",
-      "arxiv:2505.01689",
-      "arxiv:2505.02751",
-      "arxiv:2505.05326",
-      "arxiv:2505.05409",
-      "arxiv:2505.10819",
-      "arxiv:2505.20215",
-      "arxiv:2505.22612",
-      "arxiv:2505.22619",
-      "arxiv:2506.00025",
-      "arxiv:2506.00140",
-      "arxiv:2506.02727",
-      "arxiv:2506.03294",
-      "arxiv:2506.03659",
-      "arxiv:2506.03877",
-      "arxiv:2506.07871",
-      "arxiv:2506.12029",
-      "arxiv:2506.14734",
-      "arxiv:2506.17063",
-      "arxiv:2506.18289",
-      "arxiv:2506.20040",
-      "arxiv:2506.20978",
-      "arxiv:2507.14423",
-      "arxiv:2507.23093",
-      "arxiv:2508.01006",
-      "arxiv:2508.01401",
-      "arxiv:2508.04925",
-      "arxiv:2508.07628",
-      "arxiv:2508.07969",
-      "arxiv:2508.10350",
-      "arxiv:2508.12675",
-      "arxiv:2508.15503",
-      "arxiv:2508.16785",
-      "arxiv:2508.21749",
-      "arxiv:2509.01836",
-      "arxiv:2509.01838",
-      "arxiv:2509.01845",
-      "arxiv:2509.08846",
-      "arxiv:2510.01137",
-      "arxiv:2510.01345",
-      "arxiv:2510.01447",
-      "arxiv:2510.04468",
-      "arxiv:2510.09700",
-      "arxiv:2510.10805",
-      "arxiv:2510.14443",
-      "arxiv:2510.19032",
-      "arxiv:2510.19165",
-      "arxiv:2510.22618",
-      "arxiv:2510.23152",
-      "arxiv:2510.23663",
-      "arxiv:2511.03499",
-      "arxiv:2511.07698",
-      "arxiv:2511.16953",
-      "arxiv:2511.20933",
-      "arxiv:2512.00855",
-      "arxiv:2512.00869",
-      "arxiv:2512.01088",
-      "arxiv:2512.10903",
-      "arxiv:2512.11571",
-      "arxiv:2512.14990",
-      "arxiv:2512.14998",
-      "arxiv:2512.19620",
-      "arxiv:2601.12522",
-      "arxiv:2601.13345",
-      "arxiv:2601.18630",
-      "arxiv:2601.20147",
-      "arxiv:2601.23240",
-      "arxiv:2602.02726",
-      "arxiv:2602.02863",
-      "arxiv:2602.04523",
-      "arxiv:2602.06903",
-      "arxiv:2602.08142",
-      "arxiv:2602.08986",
-      "arxiv:2602.12959",
-      "arxiv:2602.13110",
-      "arxiv:2602.13231",
-      "arxiv:2602.18454",
-      "arxiv:2602.18868",
-      "arxiv:2603.05909",
-      "arxiv:2603.06847",
-      "arxiv:2603.07000",
-      "arxiv:2603.15506",
-      "arxiv:2603.15553",
-      "arxiv:2603.16012",
-      "arxiv:2603.17162",
-      "arxiv:2603.17924",
-      "arxiv:2603.23244",
-      "arxiv:2603.27735",
-      "arxiv:2603.29391",
-      "arxiv:2604.03532",
-      "arxiv:2604.04809",
-      "arxiv:2604.06033",
-      "arxiv:2604.06408",
-      "arxiv:2604.08752",
-      "arxiv:2604.09611",
-      "arxiv:2604.16247",
-      "arxiv:2604.16307",
-      "arxiv:2604.16315",
-      "arxiv:2604.16615",
-      "arxiv:2604.16657",
-      "arxiv:2604.22722",
-      "arxiv:2604.27155",
-      "arxiv:2604.28118",
-      "arxiv:2605.04244",
-      "arxiv:2605.05426",
-      "arxiv:2605.06788",
-      "arxiv:2605.09985",
-      "arxiv:2605.15819",
-      "arxiv:2605.17574",
-      "arxiv:2605.24528",
-      "arxiv:2605.27593",
-      "arxiv:2606.02750",
-      "arxiv:2606.17978",
-      "arxiv:2606.18129",
-      "arxiv:2606.30887",
-      "arxiv:2606.31597",
-      "arxiv:2607.04577",
-      "arxiv:2607.09434",
-      "arxiv:2607.13840",
-      "arxiv:2607.22929",
-      "arxiv:2607.23856",
-      "arxiv:2607.28248",
-      "arxiv:2607.28652",
-      "arxiv:2607.29113",
-      "arxiv:2608.01387",
-      "arxiv:2608.04230",
-      "arxiv:2608.06105",
-      "arxiv:2608.07514",
-      "arxiv:2608.17994",
-      "arxiv:2608.19222",
-      "arxiv:2608.20367",
-      "arxiv:2608.23731",
-      "arxiv:2608.25370",
-      "arxiv:2609.01878",
-      "arxiv:2609.05791",
-      "arxiv:2609.05793",
-      "arxiv:2609.06596",
-      "arxiv:2609.10758",
-      "arxiv:2609.11991",
-      "arxiv:2609.18068",
-      "arxiv:2609.20411",
-      "arxiv:2609.26125",
-      "arxiv:2609.40299",
-      "arxiv:2610.07682",
-      "arxiv:2610.09004",
-      "arxiv:2610.10500",
-      "arxiv:2610.15365",
-      "arxiv:2610.31439",
-      "arxiv:2610.31588",
-      "arxiv:2610.32989",
-      "arxiv:2610.41094",
-      "arxiv:2610.41097",
-      "arxiv:2611.00352",
-      "arxiv:2611.04987",
-      "arxiv:2611.05665",
-      "arxiv:2611.08438",
-      "arxiv:2611.12420",
-      "arxiv:2611.12564",
-      "arxiv:2611.13182",
-      "arxiv:2611.23203"
-    ]
+    "registry_failed": []
   },
   "sources": {
     "api.crossref.org": {
@@ -24419,8 +22733,8 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 143,
-      "requests": 143,
+      "ok": 111,
+      "requests": 111,
       "retries": 0,
       "timeouts": 0
     },
@@ -24431,8 +22745,8 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 2,
-      "requests": 2,
+      "ok": 3,
+      "requests": 3,
       "retries": 0,
       "timeouts": 0
     },
@@ -24476,11 +22790,11 @@
       "429": 0,
       "5xx": 0,
       "challenges": 0,
-      "down": "circuit",
+      "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 0,
-      "requests": 5,
+      "ok": 7,
+      "requests": 7,
       "retries": 0,
       "timeouts": 0
     },
