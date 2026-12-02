@@ -115,7 +115,7 @@ def test_circuit_breaker_after_five_failures(clock: FakeClock) -> None:
     http = make_http(handle, clock)
     for _ in range(5):
         assert http.get(CROSSREF, "/works").reason == "http_error"
-    assert http.down(CROSSREF) == "circuit"
+    assert http.down(CROSSREF) == "circuit after 403"
     assert http.get(CROSSREF, "/works").reason == "down"
     assert len(seen) == 5
 

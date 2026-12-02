@@ -270,7 +270,7 @@ def test_a_down_host_sends_no_request() -> None:
     for _ in range(5):
         arxiv.by_id(http, ["arxiv:2101.00001"])
     sent = len(seen)
-    assert http.down(arxiv.HOST) == "circuit"
+    assert http.down(arxiv.HOST) == "circuit after 503"
     assert arxiv.by_id(http, ["arxiv:2101.00002"]).failed == {"arxiv:2101.00002"} and len(seen) == sent
 
 
