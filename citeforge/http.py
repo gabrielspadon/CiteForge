@@ -251,7 +251,7 @@ class Http:
             ):
                 st.failures += 1
                 if st.failures >= CIRCUIT_FAILURES and st.down is None:
-                    st.down = "circuit"
+                    st.down = f"circuit after {reply.status or reply.reason}"
             else:
                 st.failures = 0
             return reply

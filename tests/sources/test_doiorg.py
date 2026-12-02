@@ -250,7 +250,7 @@ def test_csl_down_host_sends_nothing(clock: FakeClock) -> None:
     for _ in range(5):
         doiorg.csl(http, MEDRA_CHAPTER)
     sent = len(seen)
-    assert http.down(doiorg.HOST) == "circuit"
+    assert http.down(doiorg.HOST) == "circuit after 503"
     assert doiorg.csl(http, MEDRA_CHAPTER) == doiorg.Result(Fetch.FAILED, None, "down")
     assert len(seen) == sent
 

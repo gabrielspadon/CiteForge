@@ -83,3 +83,10 @@ jobs:
           else
             gh pr edit "$branch" --title "$title" --body-file run/report.md
           fi
+
+      # a partial run still opens its pull request above, but a green run hid a whole source being down for a month
+      - name: Fail a partial run
+        if: steps.build.outputs.code == '3'
+        run: |
+          echo "::error::partial refresh: a source was down or registry lookups failed; read run/report.md and re-run once it recovers"
+          exit 1
