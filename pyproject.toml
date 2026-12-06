@@ -5,7 +5,7 @@ description = "Per-author BibTeX built from open scholarly registries"
 requires-python = ">=3.14"
 readme = "README.md"
 license = "AGPL-3.0-or-later"
-dependencies = ["httpx==0.29.0", "pylatexenc==2.11", "rapidfuzz==3.14.6", "unidecode==1.4.0"]
+dependencies = ["httpx==0.29.0", "pylatexenc==2.11", "rapidfuzz==3.14.7", "unidecode==1.4.0"]
 
 [project.scripts]
 citeforge = "citeforge.cli:main"
@@ -13,15 +13,15 @@ citeforge = "citeforge.cli:main"
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
-    "hypothesis==6.170.22",
+    "hypothesis==6.170.27",
     "pytest-cov==7.1.0",
     "bibtexparser==2.1.0",
     "ruff==0.17.6",
-    "pyrefly==1.5.0",
+    "pyrefly==1.5.2",
 ]
 
 [build-system]
-requires = ["uv_build==0.13.10"]
+requires = ["uv_build==0.13.12"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
