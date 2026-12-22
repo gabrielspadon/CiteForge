@@ -37,6 +37,9 @@ members = ["Spadon (bfdGsGUAAAAJ)"]
 """
 
 
+RECORD = "[[record]]\nid='manual:a'\nkind='article'\ntitle='t'\nauthors=['A B']\nyear=2021\nmembers=['m']\n"
+
+
 def write(tmp_path: Path, text: str) -> Path:
     path = tmp_path / "curated.toml"
     path.write_text(text, encoding="utf-8")
@@ -87,6 +90,17 @@ def test_load_sample(tmp_path: Path) -> None:
             "authors must be",
         ),
         ("not toml = = =", "curated.toml"),
+        ("[[accept]]\nmember = 'x'\nid = 7\n", "id must be a string"),
+        ("[[accept]]\nmember = ' '\nid = 'doi:10.1234/x'\n", "member must be a non-empty string"),
+        ("[accept]\nmember = 'x'\n", "must be an array of tables"),
+        ("accept = ['x']\n", "must be a table"),
+        ("lab = 3\n", "must hold only ror"),
+        ("[[override]]\nid = 'doi:10.1234/x'\nfield = 'year'\nvalue = '20x4'\n", "year '20x4' must be between"),
+        ("[[override]]\nid = 'doi:10.1234/x'\nfield = 'year'\nvalue = '20240'\n", "year '20240' must be between"),
+        (RECORD.replace("'article'", "'poem'"), "kind 'poem' is not supported"),
+        (RECORD.replace("['m']", "'m'"), "members must be"),
+        (RECORD.replace("2021", "true"), "year must be an integer"),
+        (RECORD * 2, "is defined twice"),
     ],
 )
 def test_bad_curated_aborts(tmp_path: Path, text: str, message: str) -> None:

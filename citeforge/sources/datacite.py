@@ -67,6 +67,9 @@ def parse_dois(body: bytes) -> tuple[dict[str, Record], frozenset[str]]:
     items = [data] if isinstance(data, dict) else data
     if not isinstance(items, list):
         raise ParseError("datacite body has no data")
+    total = _dict(doc.get("meta")).get("total")
+    if isinstance(total, int) and total > len(items):
+        raise ParseError(f"datacite lists {len(items)} of {total} DOIs")
     records: dict[str, Record] = {}
     unreadable: set[str] = set()
     for item in items:

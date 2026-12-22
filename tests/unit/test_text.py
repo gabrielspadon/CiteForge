@@ -6,6 +6,7 @@ from hypothesis import strategies as st
 
 from citeforge.model import Author
 from citeforge.text import (
+    _clean_once,
     affiliation,
     ascii_family,
     clean,
@@ -50,6 +51,37 @@ from citeforge.text import (
 )
 def test_clean(raw: str, expected: str) -> None:
     assert clean(raw) == expected
+
+
+_PIECES = ("\\", "{", "}", "$", "^", "_", "&", "<", ">", "[", "]", "|", " ", "a", "\\sqrt", "\\frac", "\\href",
+           "\\verb", "\\begin{equation}", "\\begin{pmatrix}", "\\begin{array}{c}",
+           "\\title", "\\^", "\\input{x}", "\u0301")  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        r"On the use of \sqrt",
+        r"A note on \verb",
+        r"See \href",
+        r"\frac\input{x}",
+        r"Spectra of \begin{pmatrix}",
+        "{" * 5000,
+    ],
+)
+def test_a_macro_without_its_argument_keeps_the_text(raw: str) -> None:
+    words = [w for w in raw.replace("{", "").split() if "\\" not in w]
+    assert clean(raw).split()[: len(words)] == words
+
+
+@given(st.lists(st.sampled_from(_PIECES), max_size=10).map("".join))
+def test_clean_never_raises_on_broken_latex(raw: str) -> None:
+    assert clean(clean(raw)) == clean(raw)
+
+
+@given(st.text(st.characters(max_codepoint=0x7E, min_codepoint=0x20, exclude_characters="<&\\{}$"), max_size=60))
+def test_plain_text_only_has_its_spaces_joined(raw: str) -> None:
+    assert clean(raw) == _clean_once(raw) == " ".join(raw.split())
 
 
 @given(st.text(max_size=80))

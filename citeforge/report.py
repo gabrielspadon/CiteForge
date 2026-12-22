@@ -50,44 +50,42 @@ def _toml_line(section: str, member: str, work_id: str) -> str:
 
 
 def _coverage(data: RunData) -> dict[str, Any]:
+    """Say what became of every work a member's ORCID record claims."""
     owner = {a: k for k, w in sorted(data.works.items()) for a in w.aliases}
-    titles = {
-        m: [data.works[k].primary.title for k, d in mine.items() if publishable(d, data.works.get(k))]
-        for m, mine in data.decisions.items()
-    }
     held = {(m, i) for m, c in data.held for i in c.ids}
     dropped = {(e.member, e.id): e.kind for e in data.events if e.kind in (EventKind.DOI_DETACHED, EventKind.DOI_DEAD)}
     searches = {e.id: e.kind for e in data.events if e.kind in SEARCH_OUTCOMES}
+
+    def reason(member: str, c: Claim, key: str, titles: Sequence[str]) -> str:
+        work, d = data.works.get(key), data.decisions.get(member, {}).get(key)
+        if is_bare(c.ids) and (work is None or is_bare(work.aliases)):
+            # a work with no identifier is explained by the member's list holding it by title, or by its search
+            listed = any(ratio(c.title, t) >= LISTED_TITLE for t in titles)
+            return "no_identifier" if listed else searches.get(key, "unmatched")
+        if work is not None and work.excluded:
+            return work.excluded
+        if d is not None:
+            return f"{d.verdict.value}:{d.rule}"
+        if any((member, i) in held for i in c.ids):
+            return "doi_review"
+        return min((dropped[(member, i)] for i in c.ids if (member, i) in dropped), default="unmatched")
+
     items = []
-    claimed = emitted = 0
+    claimed = 0
     for member, claims in sorted(data.orcid_claims.items()):
+        mine = data.decisions.get(member, {})
+        shipped = {k for k, d in mine.items() if publishable(d, data.works.get(k))}
+        titles = [data.works[k].primary.title for k in shipped]
+        claimed += len(claims)
         for c in sorted(claims, key=lambda c: sorted(c.ids)):
-            claimed += 1
-            key = next((owner[i] for i in sorted(c.ids) if i in owner), None)
-            if key is not None and publishable(data.decisions.get(member, {}).get(key), data.works.get(key)):
-                emitted += 1
+            key = next((owner[i] for i in sorted(c.ids) if i in owner), "")
+            if key in shipped:
                 continue
-            d = data.decisions.get(member, {}).get(key or "")
-            work = data.works.get(key or "")
-            if is_bare(c.ids) and (work is None or is_bare(work.aliases)):
-                # a work with no identifier is explained by the member's list holding it by title, or by its search
-                listed = any(ratio(c.title, t) >= LISTED_TITLE for t in titles.get(member, ()))
-                reason = "no_identifier" if listed else searches.get(key or "", "unmatched")
-            elif work is not None and work.excluded:
-                reason = work.excluded
-            elif d is not None:
-                reason = f"{d.verdict.value}:{d.rule}"
-            elif any((member, i) in held for i in c.ids):
-                reason = "doi_review"
-            elif kinds := sorted({dropped[(member, i)] for i in c.ids if (member, i) in dropped}):
-                reason = kinds[0]
-            else:
-                reason = "unmatched"
             # a put-code means nothing to a reader, so a work without an identifier shows its title
             shown = "" if is_bare(c.ids) else key or min(c.ids, default="")
-            items.append({"member": member, "id": shown, "title": c.title, "reason": reason})
+            items.append({"member": member, "id": shown, "title": c.title, "reason": reason(member, c, key, titles)})
     unexplained = sum(1 for i in items if i["reason"] == "unmatched")
-    return {"claimed": claimed, "emitted": emitted, "unexplained": unexplained, "items": items}
+    return {"claimed": claimed, "emitted": claimed - len(items), "unexplained": unexplained, "items": items}
 
 
 def build(data: RunData) -> dict[str, Any]:

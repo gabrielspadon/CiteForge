@@ -6,8 +6,8 @@ authors:
   - family-names: Spadon
     given-names: Gabriel
     affiliation: "MAPS Lab, Dalhousie University"
-version: "1.0.0"
-date-released: "2026-07-06"
+version: "2.0.0"
+date-released: "2026-11-28"
 url: "https://github.com/gabrielspadon/CiteForge"
 repository-code: "https://github.com/gabrielspadon/CiteForge"
 license: AGPL-3.0-or-later

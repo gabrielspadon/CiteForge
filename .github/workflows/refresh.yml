@@ -18,7 +18,7 @@ concurrency: refresh
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,5 +88,5 @@ jobs:
       - name: Fail a partial run
         if: steps.build.outputs.code == '3'
         run: |
-          echo "::error::partial refresh: a source was down or registry lookups failed; read run/report.md and re-run once it recovers"
+          echo "::error::partial refresh: a source or lookup failed, removals were held, or untracked files were kept; run/report.md names which"
           exit 1

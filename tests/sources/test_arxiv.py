@@ -117,7 +117,7 @@ def test_chunks_of_100_sorted_and_spaced() -> None:
     assert [len(x) for x in lists] == [100, 100, 50]
     assert [i for x in lists for i in x] == sorted(i.removeprefix("arxiv:") for i in ids)
     assert all(r.url.path == "/api/query" and r.url.params["max_results"] == "100" for r in seen)
-    assert clock.sleeps == [3.0, 3.0]
+    assert clock.sleeps == pytest.approx([arxiv.HOST.min_interval_s] * 2)
 
 
 def test_empty_input_and_malformed_ids_send_nothing() -> None:

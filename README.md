@@ -81,13 +81,26 @@ given, is kept while the first author's family name and the year stay the same.
 
 `state/works.jsonl` is the memory between runs. When a source fails, the person is marked
 partial: works can be added but none are removed. When a registry or OpenAlex lookup fails for
-a work, that work keeps its last decision and record and the person reads `partial:registry`.
-A person whose ORCID, DBLP pid or OpenAlex
-id is not found anywhere reads `no_profile` and is held the same way. A file is removed only with complete
-listings and a named reason, and never when a person would lose at least 5 entries that are also
-more than 20% of their entries at once. Only a file an earlier run wrote is ever removed. A `.bib`
-file no state row accounts for (a first run, a lost `state/`, a file placed by hand) stays where it
-is, is listed under `untracked` in the report, and makes the run exit 3.
+a work, that work keeps its last decision and record, no preprint copy of it is published in its
+place, and every person it touches reads `partial:registry`. A person whose ORCID, DBLP pid or OpenAlex id is
+not found anywhere reads `no_profile` and is held the same way.
+
+A file is removed only with complete listings and a named reason, and never when a person would
+lose at least 5 entries that are also more than 20% of their entries at once. Only a file an
+earlier run wrote is ever removed. A `.bib` file no state row accounts for (a first run, a lost
+`state/`, a file placed by hand, the folder of a person who left the roster) stays where it is, is
+listed under `untracked` in the report, and makes the run exit 3.
+
+## Capacity
+
+Requests to one host go out one at a time, at the rate the service documents for a caller without
+an e-mail address, and different hosts are asked in parallel. A run's length is therefore set by
+the slowest host and not by the machine. Each host's request budget grows with every 100 people
+on the roster.
+
+Everything after the replies arrive grows in step with the corpus. A preprint is compared only
+with works that share one of its authors within the years a version can appear, and
+`tests/test_scale.py` fails if the work starts to grow with the square of the corpus.
 
 ## Curated decisions
 
@@ -131,21 +144,24 @@ Each run's `run/report.md` lists the cases held for review with a ready `[[accep
 
 ## Monthly refresh
 
-`.github/workflows/refresh.yml` runs on the 2nd of each month, checks the committed corpus and
-opens a `data: monthly refresh YYYY-MM` pull request with `run/report.md` as its body. It pushes
-and opens the pull request with the `CITEFORGE_BOT_TOKEN` secret, a fine-grained token for this
-repository with contents and pull-request write access, because GitHub runs no workflow on a
-pull request made with `GITHUB_TOKEN`.
+`.github/workflows/refresh.yml` runs on the 2nd of each month and opens a
+`data: monthly refresh YYYY-MM` pull request with `run/report.md` as its body. It pushes and opens
+the pull request with the `CITEFORGE_BOT_TOKEN` secret, a fine-grained token for this repository
+with contents and pull-request write access, because GitHub runs no workflow on a pull request
+made with `GITHUB_TOKEN`.
 
 ## Development
 
 ```bash
 just test     # uv run pytest
+just cov      # the same with branch coverage, which CI holds at 97% or more
 just lint     # ruff check, ruff format --check, pyrefly check
 ```
 
 Tests never open a socket. HTTP replies come from recorded responses under
 `tests/fixtures/http/` and hand-made failure payloads under `tests/fixtures/synthetic/`.
+`tests/golden/` holds labelled real cases, and `tests/synthetic.py` generates a corpus of any size
+for the scale, determinism and outage tests.
 
 ## Citation
 
@@ -154,7 +170,7 @@ Tests never open a socket. HTTP replies come from recorded responses under
   author    = {Spadon, Gabriel},
   title     = {CiteForge: Trust-Based Metadata Aggregation for Scholarly Publications},
   year      = {2026},
-  version   = {1.0.0},
+  version   = {2.0.0},
   url       = {https://github.com/gabrielspadon/CiteForge},
   license   = {AGPL-3.0-or-later}
 }

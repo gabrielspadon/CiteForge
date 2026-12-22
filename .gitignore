@@ -1,57 +1,18 @@
-# Hidden directories (IDE, venv, cache, local config)
+# Hidden directories (IDE, virtual environment, caches)
 .*/
-!.git/
 !.github/
+.coverage
 .DS_Store
 
 # Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-build/
-develop-eggs/
 dist/
-downloads/
-eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-pip-wheel-metadata/
-share/python-wheels/
 *.egg-info/
-*.egg
-MANIFEST
 
-# Virtual environments
-venv/
-env/
-ENV/
-
-# Testing
-htmlcov/
-coverage.xml
-.coverage
-dmypy.json
-
-# User data and API keys
+# API keys
 keys/
 *.key
-*.keys
 
-# Editor swap files
-*.swp
-*.swo
-*~
-
-# Temporary files
-*.log
-*.tmp
-temp/
-tmp/
-
-# Run artifacts
+# Run artifacts and interrupted writes
 run/
+*.tmp

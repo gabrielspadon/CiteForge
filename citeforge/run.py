@@ -2,7 +2,7 @@ import argparse
 import dataclasses
 import time
 from collections import Counter, defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
@@ -25,6 +25,7 @@ from citeforge.model import (
     Member,
     Names,
     Record,
+    Registries,
     Source,
     Verdict,
     Work,
@@ -95,24 +96,98 @@ def _claim_order(pair: tuple[str, Claim]) -> tuple[str, str, list[str], str]:
     return member, c.source.value, sorted(c.ids), c.title
 
 
-def _pairs(w: Work, g: Group, identities: Mapping[str, Identity], curated: Curated) -> dict[str, list[Claim]]:
-    out: dict[str, list[Claim]] = defaultdict(list)
-    for member, c in g.claims:
-        out[member].append(c)
+class _Timer:
+    def __init__(self) -> None:
+        self.stages: dict[str, float] = {}
+        self._start = self._last = time.monotonic()
+
+    def mark(self, name: str) -> None:
+        now = time.monotonic()
+        self.stages[name] = round(now - self._last, 3)
+        self._last = now
+
+    def finish(self) -> None:
+        self.stages["total"] = round(time.monotonic() - self._start, 3)
+
+
+def _collect(
+    s: Settings, members: Sequence[Member], curated: Curated, http: Http
+) -> tuple[dict[str, Identity], dict[str, Listing], list[Event]]:
+    def one(m: Member) -> tuple[Identity, Listing, tuple[Event, ...]]:
+        with on_behalf_of(m.dirname):
+            identity, orcid_result, dblp_result, openalex_lookup, events = resolve.resolve(m, http, curated.lab_rors)
+            since = s.min_year - SINCE_SLACK_YEARS
+            listing = discover.discover(identity, orcid_result, dblp_result, openalex_lookup, http, since)
+        return identity, listing, events
+
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        resolved = list(pool.map(one, members))
+    identities = {i.member.dirname: i for i, _, _ in resolved}
+    listings = {listing.member: listing for _, listing, _ in resolved}
+    return identities, listings, [e for _, _, events in resolved for e in events]
+
+
+def _enrich(
+    pairs: Sequence[tuple[str, Claim]], linked: Mapping[str, Record], curated: Curated, http: Http
+) -> Registries:
+    wanted = {i for _, c in pairs for i in ids_of(c.ids, "doi", "arxiv")}
+    # a curated accept names a work no listing may return, such as a paper filed under a namesake's ORCID
+    wanted |= {i for link in curated.links for i in link} | {i for _, i in curated.accept}
+    wanted |= {i for _, c in pairs for a in c.ids & linked.keys() for i in ids_of(linked[a].ids, "doi")}
+    have = {
+        i: c.record
+        for _, c in pairs
+        if c.source is Source.OPENALEX and c.record is not None
+        for i in ids_of(c.record.ids, "doi")
+    }
+    return enrich.fetch(wanted, http, have)
+
+
+def _cases(
+    works_of: Iterable[tuple[Work, Group]], identities: Mapping[str, Identity], curated: Curated
+) -> dict[str, dict[str, list[Claim]]]:
+    """Every work each member could be an author of, with the member's own claims to it."""
     by_orcid = {o: m for m, i in identities.items() for o in i.orcids}
     by_openalex = {a: m for m, i in identities.items() for a in i.openalex}
-    for byline in authorship.bylines(w, (c for _, c in g.claims)):
-        for a in byline:
-            for m in (by_orcid.get(a.orcid or ""), by_openalex.get(a.openalex or "")):
-                if m is not None:
-                    out.setdefault(m, [])
-    for member, work_id in curated.accept | set(curated.reject):
-        if work_id in w.aliases and member in identities:
-            out.setdefault(member, [])
-    for work_id, members in curated.record_members.items():
-        if work_id in w.aliases:
-            for member in members & identities.keys():
-                out.setdefault(member, [])
+    by_id: dict[str, set[str]] = defaultdict(set)
+    for member, work_id in curated.accept | curated.reject.keys():
+        by_id[work_id].add(member)
+    for work_id, named in curated.record_members.items():
+        by_id[work_id] |= named
+    out: dict[str, dict[str, list[Claim]]] = {m: {} for m in identities}
+    for w, g in works_of:
+        for member, c in g.claims:
+            out[member].setdefault(w.key, []).append(c)
+        named = {m for i in w.aliases & by_id.keys() for m in by_id[i]} & identities.keys()
+        for byline in authorship.bylines(w, (c for _, c in g.claims)):
+            for a in byline:
+                named |= {m for m in (by_orcid.get(a.orcid or ""), by_openalex.get(a.openalex or "")) if m}
+        for member in named:
+            out[member].setdefault(w.key, [])
+    return out
+
+
+def _decide(
+    s: Settings, by_key: Mapping[str, Work], group_of: Mapping[str, Group], identities: Mapping[str, Identity],
+    curated: Curated,
+) -> dict[str, dict[str, Decision]]:  # fmt: skip
+    """Judge every case, then judge again with the institutions a member's certain works show."""
+    cases = _cases(((w, group_of[k]) for k, w in by_key.items()), identities, curated)
+
+    def judge(identity: Identity) -> dict[str, Decision]:
+        return {
+            k: authorship.decide(identity, by_key[k], claims, curated, group_of[k].records)
+            for k, claims in cases[identity.member.dirname].items()
+        }
+
+    out: dict[str, dict[str, Decision]] = {}
+    for member, identity in identities.items():
+        mine = judge(identity)
+        accepted = ((by_key[k], d.rule) for k, d in mine.items() if d.verdict is Verdict.ACCEPT)
+        learned = resolve.learn_institutions(identity, accepted)
+        if learned is not identity:
+            mine = judge(learned)
+        out[member] = {k: _windowed(d, by_key[k], s) for k, d in mine.items()}
     return out
 
 
@@ -142,68 +217,168 @@ def _held_because(listing: Listing, registry_failed: bool) -> str | None:
     return None
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _Corpus:
+    """This run's works beside the rows each member had last run."""
+
+    works: Mapping[str, Work]
+    owner: Mapping[str, str]  # alias -> work key
+    failed: frozenset[str]  # aliases a registry lookup failed for
+    unjudged: frozenset[str]  # works a failure left without their registry record or without their earlier links
+    previous: State
+    rows: Mapping[str, Mapping[str, StateRow]]  # member -> work key -> row naming the member
+
+
 @dataclasses.dataclass(slots=True)
-class _Kept:
-    decisions: dict[str, Decision] = dataclasses.field(default_factory=dict)
+class _Settled:
+    decisions: dict[str, Decision]
     works: dict[str, Work] = dataclasses.field(default_factory=dict)
     removals: dict[str, str] = dataclasses.field(default_factory=dict)
     missing: dict[str, int] = dataclasses.field(default_factory=dict)
+    pending: list[str] = dataclasses.field(default_factory=list)
+    had: int = 0
+    held_because: str | None = None
+    over_cap: bool = False
     shrink_held: int = 0
 
 
-def _judge_previous(
-    name: str,
-    prev: Mapping[str, StateRow],
-    mine: Mapping[str, Decision],
-    by_key: Mapping[str, Work],
-    alias_owner: Mapping[str, str],
-    unreadable: frozenset[str],
-    held_ids: frozenset[str],
-    hold: bool,
-) -> _Kept:
-    """Keep or remove each work the member had last run; `unreadable` aliases failed a registry lookup."""
-    out = _Kept()
-    for k, row in sorted(prev.items()):
-        if row.work.aliases & unreadable or (k in by_key and by_key[k].aliases & unreadable):
-            out.decisions[k] = row.members[name]
+def _corpus(works: Sequence[Work], previous: State, listings: Mapping[str, Listing], failed: frozenset[str]) -> _Corpus:
+    owner = {a: w.key for w in works for a in w.aliases}
+    unlisted = {name for name, listing in listings.items() if _held_because(listing, False)}
+    rows: dict[str, dict[str, StateRow]] = defaultdict(dict)
+    holder: dict[str, str] = {}
+    for k, row in previous.items():
+        for name in row.members:
+            rows[name][k] = row
+        # a row is held by its own failed lookup, or when it is gone and a member it belongs to has a failed listing
+        gone = k not in owner and any(name in unlisted and publish.emitted(row, name) for name in row.members)
+        if gone or (row.work.aliases & failed and row.members.keys() & listings.keys()):
+            holder.update(dict.fromkeys(row.work.aliases, k))
+    unjudged = {w.key for w in works if w.primary.source not in REGISTRIES and w.aliases & failed}
+    # a held row still stands for all its aliases, so a work that took one of them, such as its preprint, waits
+    unjudged |= {w.key for w in works if any(holder[a] != w.key for a in w.aliases & holder.keys())}
+    return _Corpus({w.key: w for w in works}, owner, failed, frozenset(unjudged), previous, rows)
+
+
+def _removal_reason(
+    name: str, k: str, row: StateRow, out: _Settled, corpus: _Corpus, held_ids: frozenset[str], hold: bool
+) -> str | None:
+    """Why the member loses a work it had last run, or None to keep it; counts a run the work went missing."""
+    now, w = out.decisions.get(k), corpus.works.get(k)
+    heir = next((corpus.owner[a] for a in (k, *sorted(row.work.aliases)) if a in corpus.owner), None)
+    if w is None and heir is not None and publish.publishable(out.decisions.get(heir), corpus.works[heir]):
+        return f"merged_into:{heir}"
+    if hold:
+        return None
+    if w is not None and w.excluded is not None:
+        return w.excluded
+    if w is None and k in corpus.owner:
+        return f"merged_into:{corpus.owner[k]}"
+    if now is not None:
+        return now.rule if now.verdict is Verdict.REJECT else None
+    if row.work.aliases & held_ids:
+        return None
+    out.missing[k] = row.missing.get(name, 0) + 1
+    return "missing" if out.missing[k] >= MISSING_RUNS else None
+
+
+def _settle(
+    name: str, mine: Mapping[str, Decision], listing: Listing, held_ids: frozenset[str], corpus: _Corpus, cap: int
+) -> _Settled:
+    """Apply the failure rules: what a failed source, a cap or the shrink guard keeps from the last run."""
+    rows = corpus.rows.get(name, {})
+    before = {k: row for k, row in rows.items() if publish.emitted(row, name)}
+    out = _Settled(dict(mine), had=len(before))
+    lost = {k for k in mine.keys() | before.keys() if k in corpus.works and corpus.works[k].aliases & corpus.failed}
+    lost |= {k for k, row in before.items() if row.work.aliases & corpus.failed}
+    touched = mine.keys() | {corpus.owner[a] for row in before.values() for a in row.work.aliases if a in corpus.owner}
+    out.held_because = _held_because(listing, bool(lost or touched & corpus.unjudged))
+    out.over_cap = sum(publish.publishable(d, corpus.works[k]) for k, d in mine.items()) > cap
+    if out.over_cap:
+        out.decisions = {k: row.members[name] for k, row in rows.items()}
+        out.works = {k: row.work for k, row in rows.items() if k not in corpus.works}
+    for k in sorted(corpus.unjudged & out.decisions.keys()):
+        if k not in corpus.previous:
+            del out.decisions[k]
+            out.pending.append(k)
+            continue
+        out.works[k] = corpus.previous[k].work
+        if k in rows:
+            out.decisions[k] = rows[k].members[name]
+    # a work that moved to another key keeps its verdict there while the new one is only in doubt
+    for k, row in sorted(before.items()):
+        heir = corpus.owner.get(k, k)
+        doubted = heir not in out.decisions or out.decisions[heir].verdict is Verdict.REVIEW
+        if heir != k and doubted and heir not in corpus.unjudged and k not in lost:
+            out.decisions[heir] = row.members[name]
+    kept: dict[str, Decision] = {}
+    for k, row in sorted(before.items()):
+        if k in lost:
+            kept[k] = row.members[name]
             out.works[k] = row.work
-            continue
-        now = mine.get(k)
-        w = by_key.get(k)
-        if publish.publishable(now, w):
-            continue
-        heir = next((alias_owner[a] for a in sorted(row.work.aliases) if a in alias_owner), None)
-        if w is None and heir is not None and publish.publishable(mine.get(heir), by_key[heir]):
-            reason = f"merged_into:{heir}"
-        elif hold:
-            reason = None
-        elif w is not None and w.excluded is not None:
-            reason = w.excluded
-        elif w is None and k in alias_owner:
-            reason = f"merged_into:{alias_owner[k]}"
-        elif now is not None and now.verdict is Verdict.REJECT:
-            reason = now.rule
-        elif now is None and row.work.aliases & held_ids:
-            reason = None
-        elif now is None:
-            count = row.missing.get(name, 0) + 1
-            out.missing[k] = count
-            reason = "missing" if count >= MISSING_RUNS else None
-        else:
-            reason = None
-        if reason is None:
-            out.decisions[k] = row.members[name]
-            if w is None:
+        elif not publish.publishable(out.decisions.get(k), corpus.works.get(k)):
+            hold = out.held_because is not None or out.over_cap
+            if (reason := _removal_reason(name, k, row, out, corpus, held_ids, hold)) is not None:
+                out.removals[k] = reason
+                continue
+            kept[k] = row.members[name]
+            if k not in corpus.works:
                 out.works[k] = row.work
-        else:
-            out.removals[k] = reason
-    if len(out.removals) >= SHRINK_MIN and len(out.removals) > SHRINK_SHARE * len(prev):
+    if len(out.removals) >= SHRINK_MIN and len(out.removals) > SHRINK_SHARE * len(before):
         out.shrink_held = len(out.removals)
-        for k in out.removals:
-            out.decisions[k] = prev[k].members[name]
-            if k not in by_key:
-                out.works[k] = prev[k].work
+        kept |= {k: before[k].members[name] for k in out.removals}
+        out.works |= {k: before[k].work for k in out.removals if k not in corpus.works}
         out.removals = {}
+    out.decisions |= kept
+    return out
+
+
+def _next_state(
+    all_works: Mapping[str, Work], settled: Mapping[str, _Settled], previous: State, searched: Mapping[str, Searched]
+) -> dict[str, StateRow]:
+    members: dict[str, dict[str, Decision]] = defaultdict(dict)
+    missing: dict[str, dict[str, int]] = defaultdict(dict)
+    for name, mine in sorted(settled.items()):
+        for k, d in mine.decisions.items():
+            members[k][name] = d
+        for k, count in mine.missing.items():
+            missing[k][name] = count
+    emitted = [w for k, w in sorted(all_works.items()) if any(publish.publishable(d, w) for d in members[k].values())]
+    prev_names = {k: row.names for k, row in previous.items() if row.names.stem}
+    names = assign_names(emitted, prev_names)
+    return {
+        k: StateRow(
+            work=w,
+            names=names.get(k) or prev_names.get(k) or EMPTY_NAMES,
+            members=members[k],
+            missing=missing.get(k, {}),
+            searches={a: searched[a] for a in sorted(w.aliases) if a in searched},
+        )
+        for k, w in sorted(all_works.items())
+        if members[k]
+    }
+
+
+def _stems(state: State) -> dict[str, dict[str, str]]:
+    """The file stem of every work each member has a file for."""
+    out: dict[str, dict[str, str]] = defaultdict(dict)
+    for k, row in state.items():
+        for name in row.members:
+            if publish.emitted(row, name):
+                out[name][k] = row.names.stem
+    return out
+
+
+def _changes(settled: Mapping[str, _Settled], previous: State, state: State) -> dict[str, dict[str, list]]:
+    before, after = _stems(previous), _stems(state)
+    out: dict[str, dict[str, list]] = {}
+    for name, mine in settled.items():
+        old, new = before.get(name, {}), after.get(name, {})
+        out[name] = {
+            "removed": sorted(mine.removals.items()),
+            "added": sorted((k, new[k]) for k in new.keys() - old.keys()),
+            "renamed": sorted((k, old[k], new[k]) for k in new.keys() & old.keys() if old[k] != new[k]),
+        }
     return out
 
 
@@ -216,47 +391,18 @@ def run(
     previous: State,
     existing: frozenset[Path],
 ) -> RunResult:
-    """Build the next state and its files; `existing` is every .bib on disk in the member and group folders."""
-    started = time.monotonic()
-    stages: dict[str, float] = {}
-
-    def stage(name: str, t0: float) -> float:
-        now = time.monotonic()
-        stages[name] = round(now - t0, 3)
-        return now
-
+    """Build the next state and its files; `existing` is every .bib on disk."""
+    timer = _Timer()
     members = sorted(members, key=lambda m: m.dirname)
-    events: list[Event] = []
+    identities, listings, events = _collect(s, members, curated, http)
+    timer.mark("resolve_discover")
 
-    def per_member(m: Member) -> tuple[Identity, Listing, tuple[Event, ...]]:
-        with on_behalf_of(m.dirname):
-            identity, orcid_result, dblp_result, openalex_lookup, ev = resolve.resolve(m, http, curated.lab_rors)
-            since = s.min_year - SINCE_SLACK_YEARS
-            listing = discover.discover(identity, orcid_result, dblp_result, openalex_lookup, http, since)
-        return identity, listing, ev
-
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
-        resolved = list(pool.map(per_member, members))
-    t = stage("resolve_discover", started)
-    identities = {i.member.dirname: i for i, _, _ in resolved}
-    listings = {listing.member: listing for _, listing, _ in resolved}
-    for _, _, ev in resolved:
-        events += ev
     pairs = sorted(((lst.member, c) for lst in listings.values() for c in lst.claims), key=_claim_order)
     linked = cluster.previous_links(previous)
-    wanted = {i for _, c in pairs for i in ids_of(c.ids, "doi", "arxiv")}
-    # a curated accept names a work no listing may return, such as a paper filed under a namesake's ORCID
-    wanted |= {i for link in curated.links for i in link} | {i for _, i in curated.accept}
-    wanted |= {i for _, c in pairs for a in c.ids & linked.keys() for i in ids_of(linked[a].ids, "doi")}
-    have = {
-        i: c.record
-        for _, c in pairs
-        if c.source is Source.OPENALEX and c.record is not None
-        for i in ids_of(c.record.ids, "doi")
-    }
-    reg = enrich.fetch(wanted, http, have)
+    reg = _enrich(pairs, linked, curated, http)
     events += [Event(EventKind.DOI_UNLISTED, None, i, "") for i in sorted(reg.unlisted)]
-    t = stage("enrich", t)
+    timer.mark("enrich")
+
     kept, held, ev, reg = cluster.verify(pairs, reg, identities)
     events += ev
     held_ids: dict[str, set[str]] = defaultdict(set)
@@ -275,138 +421,63 @@ def run(
     for name in sorted({e.member for e in ev if e.kind is EventKind.SEARCH_FAILED and e.member in listings}):
         listing = listings[name]
         listings[name] = dataclasses.replace(listing, fetch={**listing.fetch, Source.CROSSREF: Fetch.FAILED})
-    t = stage("cluster", t)
+    timer.mark("cluster")
+
     built = [works.build(g, curated) for g in groups]
-    for _, ev in built:
-        events += ev
+    events += [e for _, ev in built for e in ev]
     current = works.apply_links([w for w, _ in built])
-    group_of = {w.key: g for w, g in zip(current, groups, strict=True)}
     by_key = {w.key: w for w in current}
     if len(by_key) != len(current):
         raise RuntimeError("two groups built the same work key")
-    pair_claims = {w.key: _pairs(w, group_of[w.key], identities, curated) for w in current}
+    group_of = {w.key: g for w, g in zip(current, groups, strict=True)}
+    decisions = _decide(s, by_key, group_of, identities, curated)
+    timer.mark("decide")
 
-    def decide_all(ids: Mapping[str, Identity]) -> dict[str, dict[str, Decision]]:
-        out: dict[str, dict[str, Decision]] = defaultdict(dict)
-        for key, per_member_claims in pair_claims.items():
-            for member, claims in per_member_claims.items():
-                out[member][key] = authorship.decide(ids[member], by_key[key], claims, curated, group_of[key].records)
-        return out
-
-    first = decide_all(identities)
-    learned = {
-        m: resolve.learn_institutions(
-            i, ((by_key[k], d.rule) for k, d in first[m].items() if d.verdict is Verdict.ACCEPT)
-        )
-        for m, i in identities.items()
+    corpus = _corpus(current, previous, listings, reg.failed)
+    cap = PER_YEAR_CAP * (s.today.year - s.min_year + 1)
+    settled = {
+        name: _settle(name, decisions[name], listings[name], frozenset(held_ids[name]), corpus, cap)
+        for name in listings
     }
-    decisions = decide_all(learned)
-    for m in decisions:
-        decisions[m] = {k: _windowed(d, by_key[k], s) for k, d in decisions[m].items()}
-    t = stage("decide", t)
+    for name, mine in settled.items():
+        events += [Event(EventKind.PENDING, name, k, "pending:registry") for k in mine.pending]
+        if mine.shrink_held:
+            detail = f"{mine.shrink_held} of {mine.had} removals held"
+            events.append(Event(EventKind.SHRINK_GUARD, name, None, detail))
+    all_works = {**by_key, **{k: w for mine in settled.values() for k, w in mine.works.items()}}
+    all_works |= {k: previous[k].work for k in corpus.unjudged if k in previous}
+    timer.mark("failure_rules")
 
-    registry_held = {w.key for w in current if w.aliases & reg.failed}
-    failed_registry = {k for k in registry_held if by_key[k].primary.source not in REGISTRIES}
-    window_years = s.today.year - s.min_year + 1
-    final: dict[str, dict[str, Decision]] = {}
-    missing: dict[str, dict[str, int]] = defaultdict(dict)
-    carried_works: dict[str, Work] = {}
-    statuses: dict[str, str] = {}
-    held_any = guard = False
-    alias_owner = {a: w.key for w in current for a in w.aliases}
-    member_changes: dict[str, dict[str, list]] = {}
-    for m in members:
-        name = m.dirname
-        mine = dict(decisions.get(name, {}))
-        prev = {k: row for k, row in previous.items() if publish.emitted(row, name)}
-        registry_failed = bool(registry_held & (mine.keys() | prev.keys())) or any(
-            row.work.aliases & reg.failed for row in prev.values()
-        )
-        held_because = _held_because(listings[name], registry_failed)
-        held_any |= held_because is not None
-        accepted = [k for k, d in mine.items() if publish.publishable(d, by_key[k])]
-        over_cap = len(accepted) > PER_YEAR_CAP * window_years
-        if over_cap:
-            guard = True
-            mine = {k: row.members[name] for k, row in previous.items() if name in row.members}
-            for k, row in previous.items():
-                if name in row.members and k not in by_key:
-                    carried_works[k] = row.work
-        for k in sorted(failed_registry & mine.keys()):
-            if k in previous:
-                carried_works[k] = previous[k].work
-                if name in previous[k].members:
-                    mine[k] = previous[k].members[name]
-            else:
-                mine.pop(k)
-                events.append(Event(EventKind.PENDING, name, k, "pending:registry"))
-        kept = _judge_previous(
-            name, prev, mine, by_key, alias_owner, reg.failed, frozenset(held_ids[name]),
-            held_because is not None or over_cap,
-        )  # fmt: skip
-        if kept.shrink_held:
-            guard = True
-            events.append(Event(EventKind.SHRINK_GUARD, name, None, f"{kept.shrink_held} of {len(prev)} removals held"))
-        mine.update(kept.decisions)
-        carried_works.update(kept.works)
-        for k, count in kept.missing.items():
-            missing[k][name] = count
-        final[name] = mine
-        member_changes[name] = {"removed": sorted(kept.removals.items())}
-        emitted = sum(publish.publishable(d, carried_works.get(k) or by_key[k]) for k, d in mine.items())
-        statuses[name] = "over_cap" if over_cap else held_because or ("complete" if emitted else "no_works_in_window")
-    t = stage("failure_rules", t)
-
-    all_works = {**by_key, **carried_works}
-    for k in failed_registry:
-        if k in previous:
-            all_works[k] = previous[k].work
-    emitted_keys = {k for mine in final.values() for k, d in mine.items() if publish.publishable(d, all_works[k])}
-    prev_names = {k: row.names for k, row in previous.items() if row.names.stem}
-    names = assign_names([all_works[k] for k in sorted(emitted_keys)], prev_names)
-    new_state: dict[str, StateRow] = {}
-    for k in sorted(all_works):
-        row_members = {name: mine[k] for name, mine in final.items() if k in mine}
-        if not row_members:
-            continue
-        new_state[k] = StateRow(
-            work=all_works[k],
-            names=names.get(k) or prev_names.get(k) or EMPTY_NAMES,
-            members=dict(sorted(row_members.items())),
-            missing=dict(sorted(missing.get(k, {}).items())),
-            searches={a: searched[a] for a in sorted(all_works[k].aliases) if a in searched},
-        )
-    files = publish.plan(new_state, members, group, s.output.name or "output")
-    problems = publish.check(files)
-    if problems:
+    state = _next_state(all_works, settled, previous, searched)
+    files = publish.plan(state, members, group, s.output.name or "output")
+    if problems := publish.check(files):
         raise publish.PlanError("; ".join(problems[:20]))
     owned = publish.bib_paths(previous, members, group).keys()
-    stale = frozenset(owned - files.keys())
     # a file no state row ever emitted (a first run, a lost state/, a hand-placed file) is kept and reported
     untracked = sorted(p.as_posix() for p in existing - owned - files.keys())
-    t = stage("publish_plan", t)
+    timer.mark("publish_plan")
 
-    for name in member_changes:
-        before = {k: row.names.stem for k, row in previous.items() if publish.emitted(row, name)}
-        after = {k: row.names.stem for k, row in new_state.items() if publish.emitted(row, name)}
-        member_changes[name]["added"] = sorted((k, after[k]) for k in after.keys() - before.keys())
-        member_changes[name]["renamed"] = sorted(
-            (k, before[k], after[k]) for k in after.keys() & before.keys() if before[k] != after[k]
-        )
+    def status(mine: _Settled) -> str:
+        if mine.over_cap:
+            return "over_cap"
+        shipped = any(publish.publishable(d, all_works[k]) for k, d in mine.decisions.items())
+        return mine.held_because or ("complete" if shipped else "no_works_in_window")
+
     down = {h: r for h in sorted(HOSTS) if (r := http.down(HOSTS[h]))}
-    exit_code = 3 if held_any or down or guard or reg.failed or untracked else 0
+    incomplete = any(mine.held_because or mine.over_cap or mine.shrink_held for mine in settled.values())
+    exit_code = 3 if incomplete or down or reg.failed or untracked else 0
     data = report.RunData(
         min_year=s.min_year,
-        stages=stages,
+        stages=timer.stages,
         sources=http.stats(),
         down=down,
-        statuses=statuses,
+        statuses={name: status(mine) for name, mine in settled.items()},
         listings={n: dict(Counter(c.source.value for c in lst.claims)) for n, lst in listings.items()},
         fetch={n: {src.value: f.value for src, f in lst.fetch.items()} for n, lst in listings.items()},
-        decisions=final,
-        changes=member_changes,
+        decisions={name: mine.decisions for name, mine in settled.items()},
+        changes=_changes(settled, previous, state),
         works=all_works,
-        state=new_state,
+        state=state,
         held=held,
         events=sorted(events, key=lambda e: (e.kind, e.member or "", e.id or "", e.detail)),
         orcid_claims={
@@ -417,5 +488,5 @@ def run(
         untracked=untracked,
         exit_code=exit_code,
     )
-    stage("total", started)
-    return RunResult(new_state, files, stale, report.build(data), exit_code)
+    timer.finish()
+    return RunResult(state, files, frozenset(owned - files.keys()), report.build(data), exit_code)

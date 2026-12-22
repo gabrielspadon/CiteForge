@@ -1,10 +1,16 @@
 import io
 import json
+import threading
+import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from itertools import pairwise
 
 import httpx
 import pytest
 
 from citeforge.http import (
+    BUDGET_MEMBERS,
     CIRCUIT_FAILURES,
     HOSTS,
     MAX_RETRY_WAIT_S,
@@ -41,7 +47,7 @@ def test_spacing_and_headers(clock: FakeClock) -> None:
     http = make_http(handle, clock)
     assert http.get(CROSSREF, "/works").fetch is Fetch.OK
     assert http.get(CROSSREF, "/works").fetch is Fetch.OK
-    assert clock.sleeps == [CROSSREF.min_interval_s]
+    assert clock.sleeps == pytest.approx([CROSSREF.min_interval_s])
     assert seen[0].headers["user-agent"] == USER_AGENT
     assert "mailto" not in str(seen[0].url)
 
@@ -248,3 +254,99 @@ def test_record_level_answers_never_open_the_circuit(clock: FakeClock, status: i
     for _ in range(CIRCUIT_FAILURES + 3):
         assert http.get(CROSSREF, "/works").reason == "http_error"
     assert http.down(CROSSREF) is None and len(seen) == CIRCUIT_FAILURES + 3
+
+
+# requests allowed in a window of seconds without an e-mail address, as each service documents them
+PUBLISHED_LIMITS = {
+    "api.crossref.org": (1, 1),
+    "api.datacite.org": (500, 300),
+    "export.arxiv.org": (1, 3),
+    "pub.orcid.org": (12, 1),
+    "api.openalex.org": (10, 1),
+    "dblp.org": (1, 1),
+}
+
+
+@pytest.mark.parametrize("name", PUBLISHED_LIMITS)
+def test_no_host_is_asked_faster_than_it_allows(clock: FakeClock, name: str) -> None:
+    allowed, window = PUBLISHED_LIMITS[name]
+    sent: list[float] = []
+    kind = {"json": "application/json", "xml": "application/xml"}[HOSTS[name].expect]
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        sent.append(clock.now)
+        clock.now += 0.05 * (len(sent) % 3)  # a reply takes a while
+        return httpx.Response(200, headers={"content-type": kind}, content=b"{}")
+
+    http = make_http(handle, clock)
+    for _ in range(50):
+        http.get(HOSTS[name], "/x")
+    assert all(b - a >= window / allowed - 1e-9 for a, b in pairwise(sent))
+
+
+def test_a_slow_reply_already_spends_the_wait(clock: FakeClock) -> None:
+    def handle(request: httpx.Request) -> httpx.Response:
+        clock.now += 0.8 if request.url.path == "/quick" else 5.0
+        return json_response({})
+
+    http = make_http(handle, clock)
+    http.get(CROSSREF, "/slow")
+    http.get(CROSSREF, "/quick")
+    assert clock.sleeps == []
+    http.get(CROSSREF, "/quick")
+    assert clock.sleeps == pytest.approx([CROSSREF.min_interval_s - 0.8])
+
+
+@pytest.mark.parametrize(
+    ("members", "scale"), [(1, 1), (BUDGET_MEMBERS, 1), (BUDGET_MEMBERS + 1, 2), (10 * BUDGET_MEMBERS, 10)]
+)
+def test_the_budget_grows_with_the_roster(clock: FakeClock, members: int, scale: int) -> None:
+    arxiv = HOSTS["export.arxiv.org"]
+    handle, seen = sequence(httpx.Response(200, headers={"content-type": "application/xml"}, content=b"<x/>"))
+    http = Http(io.StringIO(), {}, httpx.MockTransport(handle), clock=clock, sleep=clock.sleep, members=members)
+    while http.get(arxiv, "/q").reason != "budget":
+        pass
+    assert len(seen) == scale * arxiv.budget
+
+
+def test_threads_share_one_connection_slot_per_host_and_never_block_another_host() -> None:
+    active, most, together = Counter(), Counter(), threading.Event()
+    lock = threading.Lock()
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        host = request.url.host
+        with lock:
+            active[host] += 1
+            most[host] = max(most[host], active[host])
+            if len(+active) > 1:
+                together.set()
+        together.wait(5)
+        time.sleep(0.001)
+        with lock:
+            active[host] -= 1
+        return json_response({})
+
+    log = io.StringIO()
+    http = Http(log, {}, httpx.MockTransport(handle), sleep=lambda s: None)
+    with ThreadPoolExecutor(8) as pool:
+        replies = list(pool.map(lambda n: http.get((CROSSREF, OPENALEX)[n % 2], f"/{n}"), range(40)))
+    assert all(r.fetch is Fetch.OK for r in replies)
+    assert together.is_set() and set(most.values()) == {1}
+    assert sorted(json.loads(line)["path"] for line in log.getvalue().splitlines()) == sorted(
+        f"/{n}" for n in range(40)
+    )
+
+
+def test_an_unusable_redirect_target_fails_the_request_and_not_the_run(clock: FakeClock) -> None:
+    handle, _ = sequence(httpx.Response(302, headers={"location": "https://[::1"}))
+    reply = make_http(handle, clock).get(DOI, "/10.1/x", follow_redirects=True)
+    assert reply.fetch is Fetch.FAILED
+
+
+def test_failure_counters_and_a_challenge_without_an_html_type(clock: FakeClock) -> None:
+    page = httpx.Response(200, headers={"content-type": "application/json"}, content=b"<!DOCTYPE HTML><p>wait</p>")
+    handle, _ = sequence(json_response({}, 500), json_response({}, 429), page)
+    http = make_http(handle, clock)
+    assert http.get(CROSSREF, "/works").reason == "challenge"
+    stats = http.stats()["api.crossref.org"]
+    assert (stats["5xx"], stats["429"], stats["challenges"], stats["requests"], stats["ok"]) == (1, 1, 1, 3, 0)

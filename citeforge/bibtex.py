@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 
 from citeforge.ids import first_id, preprint_server_of, split_id
@@ -243,11 +244,12 @@ def assign_names(works: Sequence[Work], previous: Mapping[str, Names]) -> dict[s
     for w in pending:
         by_base.setdefault(base_of(w), []).append(w)
     for base, group in by_base.items():
+        titles = {tuple(words[w.key]) for w in group}
+        shared = Counter(t[:n] for t in titles for n in range(2, len(t) + 1))
         for w in group:
-            mine = words[w.key]
+            mine = tuple(words[w.key])
             n = min(2, len(mine))
-            rivals = [words[o.key] for o in group if o is not w and words[o.key] != mine]
-            while n < len(mine) and any(r[:n] == mine[:n] for r in rivals):
+            while n < len(mine) and shared[mine[:n]] > 1:
                 n += 1
             stem = _claim(f"{base}-{''.join(mine[:n])}" if mine else base, taken, STEM_MAX)
             citekey = _claim(f"{base}:{''.join(mine[: max(n, 4)])}" if mine else base, keys, None)

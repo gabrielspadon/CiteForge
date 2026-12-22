@@ -1,5 +1,6 @@
 import re
 from collections.abc import Iterable
+from functools import lru_cache
 from urllib.parse import unquote
 
 from citeforge.model import WORK_KEY_ORDER
@@ -108,6 +109,7 @@ def first_id(ids: Iterable[str], kind: str) -> str | None:
     return min((i for i in ids if split_id(i)[0] == kind), default=None)
 
 
+@lru_cache(maxsize=1 << 16)
 def preprint_server_of(doi: str) -> str | None:
     d = doi.lower()
     return next((server for pattern, server in _PREPRINT_DOIS if pattern.match(d)), None)

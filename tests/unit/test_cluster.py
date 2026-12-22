@@ -849,3 +849,65 @@ def test_searches_stop_at_the_member_request_cap_newest_first(monkeypatch: pytes
     assert [(e.kind, e.id) for e in events if e.kind is cl.EventKind.SEARCH_DEFERRED] == [
         (cl.EventKind.SEARCH_DEFERRED, "dblp:conf/x/S2021")
     ]
+
+
+class _Everyone(cl._Rivals):
+    def of(self, p: cl._Profile, before: int, after: int) -> list[str]:
+        return list(self.order)
+
+
+_TITLES = (TITLE, TITLE.upper(), TITLE.replace("vessel", "ship"), "Soil bacteria in tropical farms", f"{TITLE} part 2")
+_versions = st.lists(
+    st.tuples(
+        st.booleans(),
+        st.sampled_from(_TITLES),
+        st.none() | st.integers(2018, 2026),
+        st.lists(st.sampled_from(("Ana Lima", "Bo Kim", "Cy Van Der Berg", "Di Berg")), max_size=3, unique=True),
+    ),
+    max_size=7,
+)
+
+
+@given(_versions)
+def test_the_index_finds_the_links_that_comparing_every_pair_finds(versions) -> None:
+    records = [
+        record(f"arxiv:2101.{n:05d}" if copy else f"doi:10.1234/{n}", title=title, year=year,
+               source=Source.ARXIV if copy else Source.CROSSREF, kind=Kind.PREPRINT if copy else Kind.ARTICLE)
+        for n, (copy, title, year, _) in enumerate(versions)
+    ]  # fmt: skip
+    records = [
+        dataclasses.replace(r, authors=tuple(map(author, names)))
+        for r, (_, _, _, names) in zip(records, versions, strict=True)
+    ]
+    indexed = cl.cluster([], reg(*records), Curated())
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(cl, "_Rivals", _Everyone)
+        assert cl.cluster([], reg(*records), Curated()) == indexed
+
+
+def test_near_titles_under_another_lead_author_are_proposed_and_not_joined() -> None:
+    a = record("arxiv:2101.00001", source=Source.ARXIV, kind=Kind.PREPRINT,
+               authors=(author("Ana Lima"), author("Bo Kim")))  # fmt: skip
+    b = record("doi:10.31219/osf.io/ab", kind=Kind.PREPRINT, authors=(author("Cy Berg"), author("Bo Kim")))
+    groups, events = cl.cluster([], reg(a, b), Curated())
+    assert len(groups) == 2
+    assert [(e.kind, e.id, e.detail) for e in events] == [
+        ("link_proposal", "arxiv:2101.00001", "doi:10.31219/osf.io/ab ratio=1.00")
+    ]
+
+
+@pytest.mark.parametrize(("shared", "groups"), [(4, 1), (3, 2)])
+def test_four_shared_authors_of_five_join_versions_under_another_lead(shared: int, groups: int) -> None:
+    common = tuple(author(f"{n} Shared{n}") for n in ("Ana", "Bo", "Cy", "Di"))
+    rest = tuple(author(f"Ed Other{n}") for n in range(5 - shared))
+    a = record("arxiv:2101.00001", source=Source.ARXIV, kind=Kind.PREPRINT, authors=(author("Flo Lead"), *common))
+    b = record("doi:10.1234/b", authors=(*rest, *common[:shared]))
+    found, _ = cl.cluster([], reg(a, b), Curated())
+    assert len(found) == groups
+
+
+@pytest.mark.parametrize(("offset", "groups"), [(-3, 2), (-2, 1), (3, 1), (4, 2)])
+def test_a_paper_joins_its_copy_from_two_years_before_it_to_three_after(offset: int, groups: int) -> None:
+    copy = record("arxiv:2101.00001", source=Source.ARXIV, kind=Kind.PREPRINT, year=2022)
+    found, _ = cl.cluster([], reg(copy, record("doi:10.1234/b", year=2022 + offset)), Curated())
+    assert len(found) == groups

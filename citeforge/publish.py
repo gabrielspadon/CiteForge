@@ -2,7 +2,6 @@ import csv
 import io
 import json
 import re
-import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
@@ -18,6 +17,8 @@ FLAGS = (
     Source.OPENALEX, Source.ORCID, Source.DBLP, Source.CROSSREF, Source.DATACITE, Source.CSL, Source.ARXIV,
     Source.CURATED,
 )  # fmt: skip
+_BRACE = re.compile(r"\\.|[{}]", re.DOTALL)  # an escaped brace is text
+_CONTROL = re.compile(r"[\x00-\x09\x0b-\x1f\x7f-\x9f]")
 _ALLOWED_FIELDS = frozenset(FIELD_ORDER) | {"ENTRYTYPE", "ID"}
 
 
@@ -36,10 +37,11 @@ def emitted(row: StateRow, member: str) -> bool:
 def bib_paths(state: State, members: Sequence[Member], group: Sequence[Member]) -> dict[Path, str]:
     """Every .bib path the state emits, in member folders and the group folder, mapped to its work key."""
     out: dict[Path, str] = {}
+    roster = {m.dirname for m in members}
     group_names = {m.dirname for m in group}
     for key in sorted(state):
         row = state[key]
-        folders = [m.dirname for m in members if emitted(row, m.dirname)]
+        folders = [name for name in row.members if name in roster and emitted(row, name)]
         if group_names.intersection(folders):
             folders.append(GROUP_DIR)
         for folder in folders:
@@ -76,7 +78,7 @@ def plan(
 
 def _balanced(value: str) -> bool:
     depth = 0
-    for c in re.sub(r"\\.", "", value, flags=re.DOTALL):  # an escaped brace is text
+    for c in _BRACE.findall(value):
         depth += {"{": 1, "}": -1}.get(c, 0)
         if depth < 0:
             return False
@@ -100,7 +102,7 @@ def check(files: Mapping[Path, str]) -> list[str]:
         if lowered in folder_names:
             problems.append(f"{path}: name collides with {folder_names[lowered]}")
         folder_names[lowered] = path
-        if any(unicodedata.category(c) == "Cc" and c != "\n" for c in text):
+        if _CONTROL.search(text):
             problems.append(f"{path}: control character")
         try:
             entry = read_entry(text)
@@ -135,21 +137,16 @@ def check(files: Mapping[Path, str]) -> list[str]:
     return problems
 
 
-def on_disk(output: Path, folders: Iterable[str]) -> frozenset[Path]:
-    """The .bib files under output in the given folders, skipping a symlinked folder."""
-    found: set[Path] = set()
-    for folder in set(folders):
-        directory = output / folder
-        if directory.is_dir() and not directory.is_symlink():
-            found.update(p.relative_to(output) for p in directory.glob("*.bib"))
-    return frozenset(found)
+def on_disk(output: Path) -> frozenset[Path]:
+    """Every .bib file one folder below output, skipping a symlinked folder."""
+    return frozenset(p.relative_to(output) for p in output.glob("*/*.bib") if not p.parent.is_symlink())
 
 
 def write(output: Path, files: Mapping[Path, str], stale: Iterable[Path]) -> None:
     """Write the planned files and delete the stale ones; a .bib file no state row owned is never named stale."""
     for rel, text in sorted(files.items()):
         path = output / rel
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
+        if not path.exists() or path.read_bytes() != text.encode():
             atomic_write(path, text)
     for rel in sorted(set(stale) - files.keys()):
         directory = output / rel.parent

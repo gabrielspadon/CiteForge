@@ -1,8 +1,9 @@
 import dataclasses
 import re
 from collections import defaultdict
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import date
+from functools import cache
 from typing import Literal
 
 from rapidfuzz import fuzz
@@ -25,6 +26,7 @@ from citeforge.model import (
     Registries,
     Rel,
     Source,
+    Work,
 )
 from citeforge.sources import crossref
 from citeforge.state import Searched, State
@@ -151,6 +153,11 @@ class _Profile:
     families: tuple[str, ...]
     record: Record | None = None
 
+    @property
+    def keys(self) -> frozenset[str]:
+        """Every key a shared author could match on."""
+        return frozenset().union(*map(family_keys, self.families))
+
 
 def _profile(records: Sequence[Record], claims: Sequence[Pair]) -> _Profile | None:
     ranked = sorted(
@@ -255,7 +262,7 @@ def cluster(
 ) -> tuple[list[Group], list[Event]]:
     forest = _Forest()
     events: list[Event] = []
-    records: dict[tuple[Source, frozenset[str]], Record] = {}
+    records: dict[RecordKey, Record] = {}
     for r in (*reg.found.values(), *reg.openalex.values(), *curated.records):
         records.setdefault((r.source, r.ids), r)
     for _, c in claims:
@@ -321,9 +328,7 @@ def _crosswalk(
     crosswalk |= {(*_edge(anchor, x), source) for x in version if x != anchor}
 
 
-def _groups(
-    forest: _Forest, records: Mapping[tuple[Source, frozenset[str]], Record], claims: Sequence[Pair]
-) -> list[Group]:
+def _groups(forest: _Forest, records: Mapping[RecordKey, Record], claims: Sequence[Pair]) -> list[Group]:
     members: dict[str, set[str]] = {}
     for x in forest.parent:
         members.setdefault(forest.find(x), set()).add(x)
@@ -390,43 +395,70 @@ def _match(a: _Profile, b: _Profile) -> tuple[float, Literal["link", "propose"] 
     return score, "propose"
 
 
+class _Rivals:
+    """Finds the groups a copy could be a version of: _byline_fit needs a shared author and close years."""
+
+    def __init__(self, keys: Iterable[str], profiles: Mapping[str, _Profile]) -> None:
+        self.order: dict[str, int] = {}
+        self.index: dict[tuple[str, int], list[str]] = defaultdict(list)
+        for key in keys:
+            self.order[key] = len(self.order)
+            p = profiles[key]
+            if p.year is not None:
+                for family in p.keys:
+                    self.index[(family, p.year)].append(key)
+
+    def of(self, p: _Profile, before: int, after: int) -> list[str]:
+        """Groups dated from `before` years before p to `after` years after it, in the order they were given."""
+        if p.year is None:
+            return []
+        years = range(p.year - before, p.year + after + 1)
+        found = {key for family in p.keys for year in years for key in self.index.get((family, year), ())}
+        return sorted(found, key=self.order.__getitem__)
+
+
 def _fuzzy_links(groups: Sequence[Group], events: list[Event], curated: Curated) -> list[tuple[str, str]]:
     profiles = {g.key: p for g in groups if (p := _profile(g.records, g.claims))}
-    pre = [g for g in groups if g.key in profiles and _copy_group(g)]
-    # a notice, an abstract or front matter never absorbs a preprint, however close its title
-    pub = {
-        g.key: w
-        for g in groups
-        if g.key in profiles and _published_group(g) and (w := build(g, curated)[0]).kind not in EXCLUDED_KINDS
-    }
+    pre = [g.key for g in groups if g.key in profiles and _copy_group(g)]
+    pub = {g.key: g for g in groups if g.key in profiles and _published_group(g)}
+
+    @cache
+    def built(key: str) -> Work:
+        return build(pub[key], curated)[0]
+
     links = []
     # copies of one paper on two servers join first, so the pair then links to its published version once
     copies = _Forest()
-    for n, a in enumerate(pre):
-        for b in pre[n + 1 :]:
-            if copies.find(a.key) == copies.find(b.key):
+    rivals = _Rivals(pre, profiles)
+    for a in pre:
+        for b in rivals.of(profiles[a], PREPRINT_YEARS, PREPRINT_YEARS):
+            if rivals.order[b] <= rivals.order[a] or copies.find(a) == copies.find(b):
                 continue
-            older, newer = sorted((profiles[a.key], profiles[b.key]), key=lambda p: p.year or 0)
+            older, newer = sorted((profiles[a], profiles[b]), key=lambda p: p.year or 0)
             score, verdict = _match(older, newer)
             if verdict == "link":
-                copies.union(a.key, b.key, guard=False)
-                links.append((a.key, b.key))
-                events.append(Event(EventKind.FUZZY_LINK, None, a.key, b.key))
+                copies.union(a, b, guard=False)
+                links.append((a, b))
+                events.append(Event(EventKind.FUZZY_LINK, None, a, b))
             elif verdict == "propose":
-                events.append(Event(EventKind.LINK_PROPOSAL, None, a.key, f"{b.key} ratio={score:.2f}"))
+                events.append(Event(EventKind.LINK_PROPOSAL, None, a, f"{b} ratio={score:.2f}"))
     joined: dict[str, list[str]] = defaultdict(list)
-    for g in pre:
-        joined[copies.find(g.key)].append(g.key)
+    for key in pre:
+        joined[copies.find(key)].append(key)
+    versions = _Rivals(pub, profiles)
     for keys in joined.values():
         scored: dict[str, float] = {}
         for key in keys:
-            for q in pub:
+            for q in versions.of(profiles[key], POSTPRINT_YEARS, PREPRINT_YEARS):
                 if q in keys:
                     continue
                 score, verdict = _match(profiles[key], profiles[q])
+                # a notice, an abstract or front matter never absorbs a preprint, however close its title
+                if verdict is None or built(q).kind in EXCLUDED_KINDS:
+                    continue
                 if verdict == "link":
                     scored[q] = max(score, scored.get(q, 0.0))
-                elif verdict == "propose":
+                else:
                     events.append(Event(EventKind.LINK_PROPOSAL, None, key, f"{q} ratio={score:.2f}"))
         if not scored:
             continue
@@ -436,19 +468,21 @@ def _fuzzy_links(groups: Sequence[Group], events: list[Event], curated: Curated)
             # a paper and its extended abstract, or one paper under two DOIs: the longest version absorbs the copy
             # and a person confirms which version is the record
             events.append(Event(EventKind.LINK_PROPOSAL, None, keys[0], " ".join(tied)))
-        target = min(tied, key=lambda q: (-(page_span(pub[q].primary.pages) or 0), q))
+        target = min(tied, key=lambda q: (-(page_span(built(q).primary.pages) or 0), q))
         links.append((keys[0], target))
         events.append(Event(EventKind.FUZZY_LINK, None, keys[0], target))
     return links
 
 
 def _search_ok(profile: _Profile, found: Record, identity: Identity) -> bool:
-    year_ok = profile.year is None or found.year is None or abs(found.year - profile.year) <= 1
-    named = any(name_matches(identity.names, a) for a in found.authors)
     counts = [n for n in (len(profile.families), len(found.authors)) if n]
-    count_ok = len(counts) < 2 or min(counts) / max(counts) >= 0.5
-    title_ok = ratio(profile.title, found.title) >= SEARCH_ACCEPT and not _distinct_titles(profile.title, found.title)
-    return title_ok and year_ok and named and count_ok
+    return (
+        (profile.year is None or found.year is None or abs(found.year - profile.year) <= 1)
+        and (len(counts) < 2 or min(counts) / max(counts) >= 0.5)
+        and ratio(profile.title, found.title) >= SEARCH_ACCEPT
+        and not _distinct_titles(profile.title, found.title)
+        and any(name_matches(identity.names, a) for a in found.authors)
+    )
 
 
 def previous_links(previous: State) -> dict[str, Record]:
@@ -473,6 +507,52 @@ def _other_listing(listings: Mapping[str, frozenset[str]], own: frozenset[str], 
     return other[0] if own and other else None
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class _Pending:
+    member: str
+    group: Group
+    profile: _Profile
+    identity: Identity
+    query: tuple[str, str, int | None]
+    before: Searched | None
+
+
+def _earlier_link(
+    g: Group, profile: _Profile, identity: Identity, linked: Mapping[str, Record], reg: Registries,
+    listings: Mapping[str, frozenset[str]],
+) -> tuple[str, Record] | None:  # fmt: skip
+    """The DOI an earlier run linked and its record as the registry returns it now, if it still fits the group."""
+    prior = next((linked[i] for i in sorted(g.ids) if i in linked), None)
+    doi = first_id(prior.ids, "doi") if prior is not None else None
+    if doi is None:
+        return None
+    record = reg.found.get(doi) or (prior if doi in reg.failed else None)
+    if record is None or not _search_ok(profile, record, identity):
+        return None
+    doi = first_id(record.ids, "doi") or ""
+    return None if _other_listing(listings, _dblp_listings(g), doi) else (doi, record)
+
+
+def _judge_hits(
+    p: _Pending, hits: Sequence[Record], listings: Mapping[str, frozenset[str]]
+) -> tuple[Record | None, str | None]:
+    """The hit that is the searched work, or else what a person should review; neither when no title is close."""
+    scored = sorted(
+        ((ratio(p.profile.title, r.title), doi, r) for r in hits if (doi := first_id(r.ids, "doi"))),
+        key=lambda t: (-t[0], is_copy_id(t[1]), t[1]),
+    )
+    close = [doi for score, doi, _ in scored if score >= SEARCH_REVIEW]
+    if not close:
+        return None, None
+    score, doi, best = scored[0]
+    review = f"{doi} ratio={score:.2f}"
+    if rivals := {d for d in close if not is_copy_id(d)} - {doi}:
+        return None, f"{review} rivals={' '.join(sorted(rivals))}"
+    if (other := _other_listing(listings, _dblp_listings(p.group), doi)) is not None:
+        return None, f"{review} listed={other}"
+    return (best, None) if _search_ok(p.profile, best, p.identity) else (None, review)
+
+
 def search_unidentified(
     groups: Sequence[Group],
     http: Http,
@@ -491,14 +571,19 @@ def search_unidentified(
     events: list[Event] = []
     found: list[tuple[str, Record]] = []
     keep: dict[str, Searched] = {}
-    results: dict[tuple[str, str, int | None], Result[tuple[Record, ...]]] = {}
     listings = {i: keys for g in groups if (keys := _dblp_listings(g)) for i in g.ids}
     listed: dict[str, list[Record]] = defaultdict(list)
     for g in groups:
         if not is_bare(g.ids) and (p := _profile(g.records, g.claims)) is not None and p.record is not None:
             for m in sorted({m for m, _ in g.claims}):
                 listed[m].append(p.record)
-    pending: list[tuple[str, Group, _Profile, Identity, tuple[str, str, int | None], Searched | None]] = []
+
+    def settle(member: str, key: str, result: Searched) -> None:
+        keep[key] = result
+        kind = EventKind.SEARCH_REVIEW if result.review is not None else EventKind.SEARCH_MISSED
+        events.append(Event(kind, member, key, result.review or ""))
+
+    pending: list[_Pending] = []
     for g in groups:
         if ids_of(g.ids, "doi") or (ids_of(g.ids, "arxiv") and not _listed_version(g)) or not g.claims:
             continue
@@ -510,14 +595,9 @@ def search_unidentified(
         # a match must land within a year of the group, and anything before min_year is cut anyway
         if profile.year is not None and profile.year < min_year - 1:
             continue
-        own = _dblp_listings(g)
-        prior = next((linked[i] for i in sorted(g.ids) if i in linked), None)
-        if prior is not None and (doi := first_id(prior.ids, "doi")) is not None:
-            prior = reg.found.get(doi) or (prior if doi in reg.failed else None)
-        doi = first_id(prior.ids, "doi") if prior is not None else None
-        if prior is not None and _search_ok(profile, prior, identity) and not _other_listing(listings, own, doi or ""):
-            events.append(Event(EventKind.SEARCH_LINKED, member, g.key, doi or ""))
-            found.append((g.key, prior))
+        if (link := _earlier_link(g, profile, identity, linked, reg, listings)) is not None:
+            events.append(Event(EventKind.SEARCH_LINKED, member, g.key, link[0]))
+            found.append((g.key, link[1]))
             continue
         if is_bare(g.ids):
             same = [r for r in listed[member] if _search_ok(profile, r, identity)]
@@ -529,52 +609,34 @@ def search_unidentified(
         query = (profile.title, fold(split_literal(identity.member.name)[1]), profile.year)
         before = next((searched[i] for i in sorted(g.ids) if i in searched), None)
         if before is not None and before.query == query and 0 <= (today - before.on).days < SEARCH_REUSE_DAYS:
-            keep[g.key] = before
-            kind = EventKind.SEARCH_REVIEW if before.review is not None else EventKind.SEARCH_MISSED
-            events.append(Event(kind, member, g.key, before.review or ""))
+            settle(member, g.key, before)
             continue
-        pending.append((member, g, profile, identity, query, before))
-    pending.sort(key=lambda t: (t[0], -(t[2].year or 0), t[1].key))
-    for member, g, profile, identity, query, before in pending:
-        if query not in results:
-            with on_behalf_of(member):
+        pending.append(_Pending(member, g, profile, identity, query, before))
+
+    results: dict[tuple[str, str, int | None], Result[tuple[Record, ...]]] = {}
+    for p in sorted(pending, key=lambda p: (p.member, -(p.profile.year or 0), p.group.key)):
+        key = p.group.key
+        if p.query not in results:
+            with on_behalf_of(p.member):
                 spare = http.can_spend()
                 if spare:
-                    results[query] = crossref.search(http, *query)
+                    results[p.query] = crossref.search(http, *p.query)
             if not spare:
-                events.append(Event(EventKind.SEARCH_DEFERRED, member, g.key, "member request cap reached"))
-                if before is not None:
-                    keep[g.key] = before
+                events.append(Event(EventKind.SEARCH_DEFERRED, p.member, key, "member request cap reached"))
+                if p.before is not None:
+                    keep[key] = p.before
                 continue
-        result = results[query]
+        result = results[p.query]
         if result.fetch is not Fetch.OK or result.value is None:
-            events += [
-                Event(EventKind.SEARCH_FAILED, m, g.key, result.reason) for m in sorted({m for m, _ in g.claims})
-            ]
-            if before is not None:
-                keep[g.key] = before
+            claimants = sorted({m for m, _ in p.group.claims})
+            events += [Event(EventKind.SEARCH_FAILED, m, key, result.reason) for m in claimants]
+            if p.before is not None:
+                keep[key] = p.before
             continue
-        own = _dblp_listings(g)
-        scored = sorted(
-            ((ratio(profile.title, r.title), doi, r) for r in result.value if (doi := first_id(r.ids, "doi"))),
-            key=lambda t: (-t[0], is_copy_id(t[1]), t[1]),
-        )
-        close = [(score, doi) for score, doi, _ in scored if score >= SEARCH_REVIEW]
-        review = None
-        if close:
-            score, doi, best = scored[0]
-            rivals = {d for _, d in close if not is_copy_id(d)} - {doi}
-            if rivals:
-                review = f"{doi} ratio={score:.2f} rivals={' '.join(sorted(rivals))}"
-            elif (other := _other_listing(listings, own, doi)) is not None:
-                review = f"{doi} ratio={score:.2f} listed={other}"
-            elif _search_ok(profile, best, identity):
-                events.append(Event(EventKind.SEARCH_LINKED, member, g.key, doi))
-                found.append((g.key, best))
-                continue
-            else:
-                review = f"{doi} ratio={score:.2f}"
-        kind = EventKind.SEARCH_REVIEW if review is not None else EventKind.SEARCH_MISSED
-        events.append(Event(kind, member, g.key, review or ""))
-        keep[g.key] = Searched(query, review, today)
+        best, review = _judge_hits(p, result.value, listings)
+        if best is None:
+            settle(p.member, key, Searched(p.query, review, today))
+            continue
+        events.append(Event(EventKind.SEARCH_LINKED, p.member, key, first_id(best.ids, "doi") or ""))
+        found.append((key, best))
     return found, events, keep

@@ -21,30 +21,41 @@ _YEAR_FIELDS = (("published-print",), ("journal-issue", "published-print"), ("is
 
 
 def by_doi(http: Http, ids: Sequence[str]) -> Batch:
+    """Look up doi: ids, 50 per call; an id a short reply left out is asked for once more before it counts as failed."""
     found: dict[str, Record] = {}
     missing: set[str] = set()
     failed: set[str] = set()
-    wanted = sorted(set(ids))
-    singles = [i for i in wanted if "," in split_id(i)[1]]
-    for chunk in batched([i for i in wanted if i not in singles], CHUNK, strict=False):
-        params = {"filter": ",".join(f"doi:{split_id(i)[1]}" for i in chunk), "rows": str(2 * CHUNK)}
-        reply = http.get(HOST, "/works", params)
-        if reply.status == 400 and len(chunk) > 1:
-            singles.extend(chunk)
-            continue
-        if reply.fetch is not Fetch.OK:
-            failed.update(chunk)
-            continue
-        try:
-            items, complete = _items(reply.body)
-        except ParseError:
-            failed.update(chunk)
-            continue
-        got, bad = _match(items, set(chunk))
-        found |= got
-        unmatched = set(chunk) - got.keys() - bad
-        failed |= bad
-        (missing if complete else failed).update(unmatched)
+    singles: list[str] = []
+    batches: list[str] = []
+    for work_id in sorted(set(ids)):
+        (singles if "," in split_id(work_id)[1] else batches).append(work_id)
+    for last in (False, True):
+        left_out: list[str] = []
+        for chunk in batched(batches, CHUNK, strict=False):
+            params = {"filter": ",".join(f"doi:{split_id(i)[1]}" for i in chunk), "rows": str(2 * CHUNK)}
+            reply = http.get(HOST, "/works", params)
+            if reply.status == 400 and len(chunk) > 1:
+                singles.extend(chunk)
+                continue
+            if reply.fetch is not Fetch.OK:
+                failed.update(chunk)
+                continue
+            try:
+                items, complete = _items(reply.body)
+            except ParseError:
+                failed.update(chunk)
+                continue
+            got, bad = _match(items, set(chunk))
+            found |= got
+            failed |= bad
+            unmatched = set(chunk) - got.keys() - bad
+            if complete:
+                missing |= unmatched
+            elif last:
+                failed |= unmatched
+            else:
+                left_out += sorted(unmatched)
+        batches = left_out
     for work_id in singles:
         res = _one(http, work_id)
         if res.value is not None:

@@ -311,3 +311,12 @@ def test_repository_copy_is_a_variant_of_the_publisher_doi() -> None:
         (Rel.VARIANT_OF, "doi:10.1038/s41588-025-02485-8"),
         (Rel.IDENTICAL, "doi:10.1038/s41586-025-09820-3"),
     }
+
+
+def test_a_list_shorter_than_its_total_is_a_failure_and_not_an_absence() -> None:
+    wanted = ["doi:10.5281/zenodo.1", "doi:10.5281/zenodo.2"]
+    listed = {"id": "10.5281/zenodo.1", "attributes": {"doi": "10.5281/zenodo.1", "titles": [{"title": "Tracks"}]}}
+    for total, failed in ((2, set(wanted)), (1, set())):
+        http = make_http(lambda r, t=total: json_response({"data": [listed], "meta": {"total": t}}))
+        batch = datacite.by_doi(http, wanted)
+        assert batch.failed == failed and batch.missing == (set() if failed else {wanted[1]})

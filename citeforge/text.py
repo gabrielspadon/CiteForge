@@ -26,7 +26,13 @@ _SUBSCRIPT = str.maketrans("0123456789+-=()ni", "₀₁₂₃₄₅₆₇₈₉�
 _SCRIPT_LEFT = re.compile(r"(?<!\\)[\^_]")
 _ESCAPED_DOLLAR = re.compile(r"(?<!\\)((?:\\\\)*)\\\$")
 _MATH_ALNUM = re.compile("[\U0001d400-\U0001d7ff]")
-_INVISIBLE = dict.fromkeys(map(ord, "­​‌‍⁠﻿"))
+# what plain text drops: format characters that print nothing, and the braces and backslashes LaTeX leaves behind;
+# a control character separates words
+_PLAIN: dict[int, str | None] = {
+    **dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff{}\\")),
+    **dict.fromkeys((*range(0x20), *range(0x7F, 0xA0)), " "),
+}
+_MARKUP = re.compile(r"[<&\\{}$\x00-\x1f\x7f]")
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 _PARTICLES = frozenset({"de", "da", "do", "dos", "das", "van", "von", "der", "den", "du", "la", "le", "del", "di"})
 _GROUP = re.compile(
@@ -80,7 +86,16 @@ def _latex_source(s: str) -> str:
     return "".join(parts) + _LATEX_SPECIAL.sub(r"\\\1", s[last:])
 
 
+def _latex_text(s: str) -> str:
+    try:
+        return _latex.latex_to_text(_latex_source(s))
+    except AttributeError, IndexError, KeyError, RecursionError, TypeError, ValueError:
+        return s  # pylatexenc fails on a macro without its argument, such as a title that ends in \sqrt
+
+
 def clean(s: str) -> str:
+    if s.isascii() and not _MARKUP.search(s):
+        return " ".join(s.split())
     out = _clean_once(s)
     # Dollars a pass leaves as text can pair into math once braces between them are gone.
     while (again := _clean_once(out)) != out:
@@ -91,12 +106,9 @@ def clean(s: str) -> str:
 def _clean_once(s: str) -> str:
     s = _strip_markup(s)
     if "\\" in s or "{" in s or "}" in s or "$" in s:
-        s = _latex.latex_to_text(_latex_source(s))
+        s = _latex_text(s)
     s = _MATH_ALNUM.sub(lambda m: unicodedata.normalize("NFKC", m.group(0)), s)
-    s = unicodedata.normalize("NFC", s).translate(_INVISIBLE)
-    s = "".join(" " if unicodedata.category(c) == "Cc" else c for c in s)
-    s = s.replace("{", "").replace("}", "").replace("\\", "")
-    return " ".join(s.split())
+    return " ".join(unicodedata.normalize("NFC", s).translate(_PLAIN).split())
 
 
 def affiliation(s: str) -> str:
@@ -104,6 +116,7 @@ def affiliation(s: str) -> str:
     return clean(_EMPTY_PART.sub("", _EMAIL.sub(" ", clean(s)))).strip(" ,;:")
 
 
+@lru_cache(maxsize=1 << 16)
 def fold(s: str) -> str:
     return " ".join(_NON_ALNUM.sub(" ", unidecode(s).casefold()).split())
 
@@ -135,6 +148,7 @@ def _family_parts(family: str) -> tuple[frozenset[str], frozenset[str]]:
     return frozenset(whole), frozenset(t for t in core if len(t) >= 3)
 
 
+@lru_cache(maxsize=1 << 16)
 def family_keys(family: str) -> frozenset[str]:
     whole, tokens = _family_parts(family)
     return whole | tokens
@@ -166,6 +180,7 @@ def first_given(given: str) -> str:
     return folded if written else ""
 
 
+@lru_cache(maxsize=1 << 16)
 def name_key(given: str, family: str) -> NameKey:
     whole, tokens = _family_parts(family)
     return NameKey(whole | tokens, initials(given), whole, first_given(given))

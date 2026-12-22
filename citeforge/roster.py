@@ -138,7 +138,7 @@ def _id_list(value: str, row: int, field: str) -> tuple[str, ...]:
 
 
 def _rows(path: Path, required: Sequence[str]) -> list[tuple[int, dict[str, str]]]:
-    with path.open(newline="", encoding="utf-8") as fh:
+    with path.open(newline="", encoding="utf-8-sig") as fh:
         reader = csv.reader(fh)
         header = next(reader, None)
         if header is None:
@@ -201,9 +201,16 @@ def load(path: Path, strict: bool = True) -> tuple[Member, ...]:
 
 
 def load_group(path: Path, members: Sequence[Member]) -> tuple[Member, ...]:
-    by_name = {normalize_name(m.name): m for m in members}
+    by_name: dict[str, list[Member]] = {}
+    for m in members:
+        by_name.setdefault(normalize_name(m.name), []).append(m)
     rows = _rows(path, ("Name",))
-    found = [by_name[n] for _, raw in rows if (n := normalize_name(raw["Name"])) in by_name]
+    found = []
+    for row, raw in rows:
+        named = by_name.get(normalize_name(raw["Name"]), [])
+        if len(named) > 1:
+            raise RosterError(f"{path}: row {row}: {raw['Name'].strip()!r} names {len(named)} enabled authors")
+        found += named
     if rows and len(found) * 2 < len(rows):
         raise RosterError(f"{path}: only {len(found)} of {len(rows)} group members match an enabled author")
     return tuple(dict.fromkeys(found))

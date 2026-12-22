@@ -1,5 +1,6 @@
 import dataclasses
 import json
+import math
 import random
 import re
 import threading
@@ -35,22 +36,24 @@ _SECRET_QS = re.compile(r"(?i)([?&](?:access_token|api_key|apikey|api-key|token|
 class Host:
     name: str
     base: str
-    min_interval_s: float
-    budget: int
+    min_interval_s: float  # from the start of one request to the start of the next, one request at a time
+    budget: int  # requests in one run of up to BUDGET_MEMBERS members
     expect: Literal["json", "xml", "any"]
     key_param: str | None = None
 
 
+# Published limits without an e-mail address: Crossref 1 list request/s and one at a time, DataCite 500 in 5 minutes,
+# arXiv one every 3 s, ORCID 12/s, OpenAlex 10/s; DBLP asks for a gap of 1 to 2 s.
 HOSTS: Mapping[str, Host] = {
     h.name: h
     for h in (
         Host("api.openalex.org", "https://api.openalex.org", 0.1, 1500, "json", "api_key"),
         Host("pub.orcid.org", "https://pub.orcid.org", 0.125, 600, "json"),
-        Host("dblp.org", "https://dblp.org", 1.0, 300, "xml"),
-        Host("api.crossref.org", "https://api.crossref.org", 1.0, 1500, "json"),
-        Host("api.datacite.org", "https://api.datacite.org", 0.35, 300, "json"),
+        Host("dblp.org", "https://dblp.org", 1.5, 300, "xml"),
+        Host("api.crossref.org", "https://api.crossref.org", 1.05, 1500, "json"),
+        Host("api.datacite.org", "https://api.datacite.org", 0.6, 300, "json"),
         Host("doi.org", "https://doi.org", 0.5, 200, "any"),
-        Host("export.arxiv.org", "https://export.arxiv.org", 3.0, 60, "xml"),
+        Host("export.arxiv.org", "https://export.arxiv.org", 3.1, 60, "xml"),
     )
 }
 ALLOWED = frozenset(HOSTS) | CSL_HOSTS
@@ -58,7 +61,7 @@ FIXED_PARAMS: Mapping[str, Mapping[str, str]] = {"dblp.org": {"app": "citeforge"
 _MEMBER: ContextVar[str | None] = ContextVar("member", default=None)
 # the spec's cap on one member's requests in a cold run; title searches and byline refetches spend what is left
 MEMBER_REQUESTS = 25
-
+BUDGET_MEMBERS = 100
 
 REDIRECT = "redirect"
 REDIRECT_BLOCKED = "redirect_blocked"
@@ -168,13 +171,16 @@ class Http:
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
         rng: random.Random | None = None,
+        members: int = 1,
     ) -> None:
+        """members is the roster size: each host's request budget grows with every BUDGET_MEMBERS of them."""
         self._log = log
         self._log_lock = threading.Lock()
         self._keys = dict(keys)
         self._clock = clock
         self._sleep = sleep
         self._rng = rng or random.Random(0)
+        self._budget_scale = max(1, math.ceil(members / BUDGET_MEMBERS))
         self._states = {name: _HostState() for name in HOSTS}
         self._by_member: Counter[str | None] = Counter()
         self._client = httpx.Client(
@@ -261,7 +267,7 @@ class Http:
         for attempt in range(1, MAX_ATTEMPTS + 1):
             if st.down is not None:
                 return Reply(Fetch.FAILED, reply.status, reply.headers, b"", "down")
-            if st.used >= host.budget:
+            if st.used >= host.budget * self._budget_scale:
                 st.down = "budget"
                 return Reply(Fetch.FAILED, None, {}, b"", "budget")
             wait = st.next_at - self._clock()
@@ -274,7 +280,7 @@ class Http:
             started = self._clock()
             reply, retry_after = self._once(host, st, target, headers)
             ms = (self._clock() - started) * 1000
-            st.next_at = self._clock() + host.min_interval_s
+            st.next_at = started + host.min_interval_s
             self._write_log(host, target, reply, attempt, retry_after, ms)
             retryable = reply.reason in ("timeout", "conn_error", "decode_error") or (
                 reply.status is not None and reply.status in RETRY_STATUS
