@@ -362,6 +362,11 @@ def test_year_rule(dates: dict[str, Any], year: int | None) -> None:
         (["  ", "Graph networks"], None, "Graph networks"),
         ([], ["Only a subtitle"], "Only a subtitle"),
         (["Fe<sub>3</sub>O<sub>4</sub> &amp; \n water"], None, "Fe3O4 & water"),
+        # 10.1089/cmb.2019.0316, 10.1101/2022.08.09.503358, 10.1111/exsy.70358 and 10.1093/gbe/evaf183
+        (["Many Genomes with the\n    <i>r</i>\n    -Index"], None, "Many Genomes with the r-Index"),
+        (["MONI-\n    <i>k</i>\n    : An index"], None, "MONI-k : An index"),
+        (["Recognition (\n    <scp>NER</scp>\n    ) With"], None, "Recognition (NER) With"),
+        (["<i>De Novo</i>\n    Genome of\n    <i>Paramecium</i>\n    186b"], None, "De Novo Genome of Paramecium 186b"),
     ],
 )
 def test_title_and_subtitle(title: list[str], subtitle: list[str] | None, expected: str) -> None:
@@ -614,6 +619,12 @@ EDITOR = [{"given": "Stan", "family": "Matwin"}]
 )
 def test_kind_by_type(source_type: str, extra: dict[str, Any], kind: Kind) -> None:
     assert classify(crossref.parse_work(item("10.1000/k", type=source_type, **extra))) is kind
+
+
+def test_an_ssrn_paper_deposited_as_an_article_is_a_preprint() -> None:
+    # 10.2139/ssrn.3607894
+    record = crossref.parse_work(item("10.2139/ssrn.3607894", **{"container-title": ["SSRN Electronic Journal"]}))
+    assert classify(record) is Kind.PREPRINT and preprint_server(record) == "SSRN"
 
 
 def test_bilingual_titles_are_kept_as_alternates() -> None:

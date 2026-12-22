@@ -5,7 +5,7 @@ from typing import Any
 from urllib.parse import quote
 
 from citeforge.http import HOSTS, Batch, Http, ParseError, Result, parsed
-from citeforge.ids import norm_orcid, norm_ror, split_id, to_id
+from citeforge.ids import is_preprint_doi, norm_orcid, norm_ror, split_id, to_id
 from citeforge.model import Author, Fetch, Kind, Record, Rel, Source, Status
 from citeforge.tables import (
     AUTHOR_NAME_SUFFIXES,
@@ -21,6 +21,8 @@ HOST = HOSTS["api.crossref.org"]
 FILTER_CHARS = 6800
 MIN_ROWS = 100
 _CONFERENCE = re.compile(r"\b(proceedings|conference|workshop|symposium)\b", re.IGNORECASE)
+# Crossref indents the markup in a title; between a tag and a hyphen or bracket that line break is no space
+_INDENT = re.compile(r"(?<=[-\u2010(\[])\s*\n\s*(?=<)|(?<=>)\s*\n\s*(?=[-\u2010)\].,])")
 SEARCH_ROWS = 5
 _STATUS = {Rel.RETRACTS: Status.RETRACTED, Rel.WITHDRAWS: Status.WITHDRAWN}
 # issued is Crossref's earliest publication date; approved and posted stand in when a deposit leaves it empty.
@@ -138,7 +140,7 @@ def parse_work(item: Mapping[str, Any]) -> Record:
     return Record(
         source=Source.CROSSREF,
         ids=frozenset({doi}),
-        kind=_kind(source_type, authors, editors, event, container),
+        kind=_kind(doi, source_type, authors, editors, event, container),
         source_type=source_type,
         title=title,
         alt_titles=_alt_titles(item, title),
@@ -164,12 +166,16 @@ def parse_work(item: Mapping[str, Any]) -> Record:
 
 
 def _kind(
+    doi: str,
     source_type: str,
     authors: tuple[Author, ...],
     editors: tuple[Author, ...],
     event: str | None,
     container: tuple[str, ...],
 ) -> Kind:
+    # SSRN deposited its papers as articles of an "SSRN Electronic Journal" before preprints had a type
+    if source_type == "journal-article" and is_preprint_doi(split_id(doi)[1]):
+        return Kind.PREPRINT
     if source_type == "edited-book" and authors and not editors:
         return Kind.BOOK
     # an edited volume with no authors of its own is the proceedings, whichever book type the publisher chose
@@ -222,9 +228,13 @@ def _one(http: Http, work_id: str) -> Result[Record]:
     return parsed(reply, lambda body: parse_work(_items(body)[0][0]))
 
 
+def _titles(value: object) -> list[str]:
+    return [t for t in (clean(_INDENT.sub("", v)) for v in _strs(value)) if t]
+
+
 def _title(item: Mapping[str, Any]) -> str:
-    title = next((t for t in map(clean, _strs(item.get("title"))) if t), "")
-    subtitle = next((t for t in map(clean, _strs(item.get("subtitle"))) if t), "")
+    title = next(iter(_titles(item.get("title"))), "")
+    subtitle = next(iter(_titles(item.get("subtitle"))), "")
     if not title or not subtitle or fold(subtitle) in fold(title):
         return title or subtitle
     return f"{title}: {subtitle}"
@@ -233,7 +243,7 @@ def _title(item: Mapping[str, Any]) -> str:
 def _alt_titles(item: Mapping[str, Any], title: str) -> tuple[str, ...]:
     """Every other title and original-title entry, as bilingual journals deposit both languages."""
     own = fold(title)
-    found = (t for key in ("title", "original-title") for t in map(clean, _strs(item.get(key))))
+    found = (t for key in ("title", "original-title") for t in _titles(item.get(key)))
     return tuple(t for t in dict.fromkeys(found) if not own.startswith(fold(t)))
 
 
