@@ -57,6 +57,7 @@ _RETRACTION = re.compile(r"^retraction\b", re.I)
 _PAGE_RANGE = re.compile(r"(\d+)\s*[-\u2013\u2014]+\s*(\d+)")
 _ABSTRACT = re.compile(r"^[A-Z]{0,2}\d{1,4}(?:\.\d{1,3}\.?|\.)\s+(?=[A-Z])")
 _ABSTRACT_PAGES = re.compile(r"^(S\d|e?\d+$)")
+_ELECTRONIC_PAGES = re.compile(r"\be(?=\d)")
 _CONFERENCE_SUFFIX = re.compile(r"conference|workshop|symposium")
 _CONFERENCE_JOURNAL = re.compile(r"^(proceedings of|proc\.|conference|international conference|workshop)\b")
 _PRIMARY_KIND_RANK = (
@@ -137,8 +138,9 @@ def classify(r: Record) -> Kind:
     # a study of retractions starts its title the same way; notices run a page or two and research runs longer
     if _RETRACTION.match(title) and not _research_paper(r, kind):
         return Kind.NOTICE
-    one_page = bool(r.pages and _ABSTRACT_PAGES.match(r.pages)) or "suppl" in (r.number or "").lower()
-    if _ABSTRACT.match(title) and one_page:
+    span = page_span(_ELECTRONIC_PAGES.sub("", r.pages or ""))
+    short = bool(r.pages and _ABSTRACT_PAGES.match(r.pages)) or (span is not None and span <= 2)
+    if _ABSTRACT.match(title) and (short or "suppl" in (r.number or "").lower()):
         return Kind.ABSTRACT
     venue = (r.container[0] if r.container else "").strip().lower()
     if venue:

@@ -99,7 +99,21 @@ VENUE_CASE_CORRECTIONS: dict[str, str] = {
     "Genome biology and evolution": "Genome Biology and Evolution",
 }
 
-ACRONYM_CASE_CORRECTIONS: dict[str, str] = {"Ai": "AI", "Iot": "IoT", "Nims": "NIMS"}
+ACRONYM_CASE_CORRECTIONS: dict[str, str] = {
+    "Adhd": "ADHD",
+    "Ai": "AI",
+    "Dna": "DNA",
+    "Gwas": "GWAS",
+    "Iot": "IoT",
+    "Nims": "NIMS",
+    "Ocd": "OCD",
+    "Pgc": "PGC",
+    "Ptsd": "PTSD",
+    "Rna": "RNA",
+}
+
+# IGI Global deposits English as "ng", and the EU Publications Office uses three letters
+LANGUAGE_CORRECTIONS: dict[str, str] = {"eng": "en", "ng": "en"}
 
 GENERIC_SERIES_NAMES: frozenset[str] = frozenset(
     [

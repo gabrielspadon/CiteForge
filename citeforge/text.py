@@ -45,6 +45,8 @@ _AFFILIATION = re.compile(
 )
 _ACRONYMS = [(re.compile(rf"\b{re.escape(k)}\b"), v) for k, v in ACRONYM_CASE_CORRECTIONS.items()]
 _WORD = re.compile(r"\S+")
+_CLAUSE_END = re.compile(r"(?:[:?!.]|\s[-\u2013\u2014])\s+$")
+_SPACED_MARK = re.compile(r"\s+([:;,?!])(?=\s|$)")
 _EMAIL = re.compile(
     r"(?:\b(?:electronic address|e-?mail(?: address)?)\s*[:.]?\s*)?[\w.%+-]+@[\w-]+(?:\.[\w-]+)+\.?", re.I
 )
@@ -160,19 +162,20 @@ def _title_word(given: str) -> re.Match[str] | None:
     return m if m and given[m.end() :] and fold(m[1]) in NAME_HONORIFICS and not m[1].isupper() else None
 
 
-def _untitled(given: str) -> str:
+def untitled(given: str) -> str:
+    """A given name without the honorific a source put before it."""
     while m := _title_word(given):
-        given = given[m.end() :]
+        given = given[m.end() :].lstrip(". ")
     return given
 
 
 def initials(given: str) -> str:
-    return "".join(t[0] for t in fold(_untitled(given)).split() if t not in AUTHOR_NAME_SUFFIXES)
+    return "".join(t[0] for t in fold(untitled(given)).split() if t not in AUTHOR_NAME_SUFFIXES)
 
 
 def first_given(given: str) -> str:
     """The folded first given name when it is written out; "" for an initial, "GS" or "Md"."""
-    m = _GIVEN_TOKEN.search(_untitled(given))
+    m = _GIVEN_TOKEN.search(untitled(given))
     if m is None:
         return ""
     token, folded = m[0], fold(m[0])
@@ -245,6 +248,16 @@ def is_affiliation(name: str) -> bool:
     return bool(_AFFILIATION.search(name)) and not is_group(name)
 
 
+def tidy_title(s: str, language: str | None = None) -> str:
+    """Drop the space some deposits put before punctuation, which French keeps, and a full stop that ends the title."""
+    if language != "fr":
+        s = _SPACED_MARK.sub(r"\1", s)
+    last = s[:-1].split()[-1:] if s.endswith(".") else []
+    # a short last word or one with its own dots (Inc., U.S.) is an abbreviation, and dots in a row an ellipsis
+    ends = any("." not in w and (len(w) > 3 or w.isupper()) for w in last)
+    return s[:-1] if ends else s
+
+
 def recase_title(s: str) -> str:
     letters = [c for c in s if c.isalpha()]
     if len(letters) < 4 or sum(c.isupper() for c in letters) < 0.8 * len(letters):
@@ -253,7 +266,7 @@ def recase_title(s: str) -> str:
     def word(m: re.Match[str]) -> str:
         w = m.group(0)
         lower = w.lower()
-        if m.start() > 0 and lower in STOPWORDS:
+        if lower in STOPWORDS and m.start() > 0 and not _CLAUSE_END.search(s, 0, m.start()):
             return lower
         return "-".join(p[:1].upper() + p[1:] for p in lower.split("-"))
 

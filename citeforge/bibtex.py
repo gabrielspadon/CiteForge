@@ -8,11 +8,12 @@ from citeforge.tables import (
     BIBTEX_ESCAPES,
     ENTRY_TYPES,
     GENERIC_SERIES_NAMES,
+    LANGUAGE_CORRECTIONS,
     PREPRINT_ONLY_PUBLISHERS,
     PUBLISHER_CORRECTIONS,
     VENUE_CASE_CORRECTIONS,
 )
-from citeforge.text import ascii_family, clean, fold, is_group, recase_title, slug_words
+from citeforge.text import ascii_family, clean, fold, is_group, recase_title, slug_words, tidy_title, untitled
 
 FIELD_ORDER = (
     "title", "author", "year", "journal", "booktitle", "howpublished", "publisher", "volume", "number", "pages",
@@ -103,7 +104,7 @@ def _name(a: Author) -> str:
     if not family:
         literal = escape(clean(a.literal or a.given), "author")
         return "{" + literal + "}" if literal else ""
-    given, family = escape(clean(a.given).strip(",; "), "author"), escape(family, "author")
+    given, family = escape(untitled(clean(a.given)).strip(",; "), "author"), escape(family, "author")
     if len(family.split()) > 1 or _breaks_slot(family):
         family = "{" + family + "}"
     if _breaks_slot(given):
@@ -163,8 +164,9 @@ def fields(w: Work) -> dict[str, str]:
     arxiv = _value(first_id(w.eprint.ids if w.eprint else r.ids, "arxiv"))
     primary_class = (w.eprint or r).primary_class
     doi = _value(first_id(r.ids, "doi"))
+    language = LANGUAGE_CORRECTIONS.get(clean(r.language), clean(r.language)) if r.language else None
     out = {
-        "title": protect(escape(recase_title(clean(r.title)), "title")),
+        "title": protect(escape(recase_title(tidy_title(clean(r.title), language)), "title")),
         "author": _names(r.authors),
         "year": str(w.year) if w.year is not None else None,
         "journal": venue_case(journal) if journal else None,
@@ -182,7 +184,7 @@ def fields(w: Work) -> dict[str, str]:
         "editor": _names(r.editors),
         "school": clean(r.school) if r.school and w.kind in (Kind.PHDTHESIS, Kind.MASTERSTHESIS) else None,
         "institution": clean(r.institution) if r.institution and w.kind is Kind.TECHREPORT else None,
-        "language": clean(r.language) if r.language else None,
+        "language": language,
     }
     escaped_already = {"title", "author", "editor"}
     return {k: v if k in escaped_already else escape(v, k) for k, v in out.items() if v is not None and v.strip()}

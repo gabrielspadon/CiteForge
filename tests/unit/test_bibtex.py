@@ -336,3 +336,11 @@ def test_a_stem_takes_words_until_no_other_title_starts_the_same(titles: list[st
         while n < len(mine) and any(o[:n] == mine[:n] for o in others):
             n += 1
         assert names[w.key].stem.startswith(f"Spadon2023-{''.join(mine[:n])}")
+
+
+def test_an_honorific_is_no_part_of_a_name_and_a_language_code_is_normalised() -> None:
+    r = record("doi:10.1234/a", language="ng", title="A framework for games.",
+               authors=(Author("Dr. Marzia", "Zaman"), Author("Dr.Jaume", "Manero"), Author("MS", "Lee")))  # fmt: skip
+    entry = read_entry(render(work(r), Names("A2023-X", "A2023:X")))
+    assert entry["author"] == "Marzia Zaman and Jaume Manero and MS Lee"
+    assert (entry["language"], entry["title"]) == ("en", "A framework for games")
