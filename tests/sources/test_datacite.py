@@ -320,3 +320,25 @@ def test_a_list_shorter_than_its_total_is_a_failure_and_not_an_absence() -> None
         http = make_http(lambda r, t=total: json_response({"data": [listed], "meta": {"total": t}}))
         batch = datacite.by_doi(http, wanted)
         assert batch.failed == failed and batch.missing == (set() if failed else {wanted[1]})
+
+
+def test_a_dagstuhl_paper_names_the_conference_and_not_the_volume_label() -> None:
+    # 10.4230/lipics.cpm.2021.13
+    label = {"title": "LIPIcs, Volume 191, CPM 2021"}
+    full = "32nd Annual Symposium on Combinatorial Pattern Matching (CPM 2021)"
+    attrs = {
+        "titles": [{"title": "A Fast and Small Subsampled R-Index", "lang": "en"}],
+        "types": {"resourceTypeGeneral": "ConferencePaper"},
+        "container": {"type": "Series", "volume": "191", **label},
+        "relatedItems": [
+            {"relationType": "IsPublishedIn", "titles": [label, {"title": full, "titleType": "Subtitle"}]},
+            {
+                "relationType": "IsPublishedIn",
+                "titles": [{"title": "Leibniz International Proceedings in Informatics"}],
+            },
+        ],
+    }
+    r = datacite.parse_work("doi:10.4230/lipics.cpm.2021.13", attrs)
+    assert (r.container, r.volume) == ((full,), "191")
+    without = datacite.parse_work("doi:10.4230/lipics.cpm.2021.13", {**attrs, "relatedItems": None})
+    assert without.container == (label["title"],)
