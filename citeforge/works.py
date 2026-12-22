@@ -49,7 +49,7 @@ _EDITORIAL = re.compile(r"^((guest|series) )?editorial\b", re.IGNORECASE)
 _FRONT = re.compile(
     r"^(preface\b|foreword\b|front matter\b|message from\b|table of contents\b"
     r"|welcome(\W*$| message\b| from\b| address\b| to the \d+(st|nd|rd|th)\b)"
-    r"|conclusions?( and future works?)?$|dear |proceedings of\b)",
+    r"|conclusions?( and future works?)?$|dear |proceedings of\b|[a-z]$)",
     re.IGNORECASE,
 )
 _NOTICE = re.compile(r"^(corrections? to|correction:|erratum|corrigendum|expression of concern)\b", re.I)
@@ -57,7 +57,10 @@ _RETRACTION = re.compile(r"^retraction\b", re.I)
 _PAGE_RANGE = re.compile(r"(\d+)\s*[-\u2013\u2014]+\s*(\d+)")
 _ABSTRACT = re.compile(r"^[A-Z]{0,2}\d{1,4}(?:\.\d{1,3}\.?|\.)\s+(?=[A-Z])")
 _ABSTRACT_PAGES = re.compile(r"^(S\d|e?\d+$)")
+_BOOK_DOI = re.compile(r"(?<!\d)97[89](?:-?\d){10}(?!\d)")
 _ELECTRONIC_PAGES = re.compile(r"\be(?=\d)")
+_SUPPLEMENT_PAGES = re.compile(r"\bS(?=\d)")
+_ONE_PAGE = re.compile(r"\d{1,4}")
 _CONFERENCE_SUFFIX = re.compile(r"conference|workshop|symposium")
 _CONFERENCE_JOURNAL = re.compile(r"^(proceedings of|proc\.|conference|international conference|workshop)\b")
 _PRIMARY_KIND_RANK = (
@@ -138,9 +141,14 @@ def classify(r: Record) -> Kind:
     # a study of retractions starts its title the same way; notices run a page or two and research runs longer
     if _RETRACTION.match(title) and not _research_paper(r, kind):
         return Kind.NOTICE
-    span = page_span(_ELECTRONIC_PAGES.sub("", r.pages or ""))
+    pages = _ELECTRONIC_PAGES.sub("", r.pages or "")
+    span = page_span(pages)
     short = bool(r.pages and _ABSTRACT_PAGES.match(r.pages)) or (span is not None and span <= 2)
     if _ABSTRACT.match(title) and (short or "suppl" in (r.number or "").lower()):
+        return Kind.ABSTRACT
+    # an unnumbered one gives itself away on one or two supplement pages, or with its title in capitals
+    bare = _SUPPLEMENT_PAGES.sub("", pages)
+    if (_ONE_PAGE.fullmatch(bare) or (page_span(bare) or 3) <= 2) and (bare != pages or title.isupper()):
         return Kind.ABSTRACT
     venue = (r.container[0] if r.container else "").strip().lower()
     if venue:
@@ -372,6 +380,12 @@ def _families(w: Work) -> frozenset[str]:
     return frozenset(fold(a.family) for a in w.primary.authors if a.family)
 
 
+def _isbn(w: Work) -> str:
+    """The ISBN a book's DOI and its chapters' DOIs share, or an empty string."""
+    m = _BOOK_DOI.search(w.key)
+    return m.group().replace("-", "") if m else ""
+
+
 def apply_links(works: Sequence[Work]) -> list[Work]:
     by_alias = {alias: w.key for w in works for alias in w.aliases}
     linked: dict[str, set[str]] = {}
@@ -391,11 +405,13 @@ def apply_links(works: Sequence[Work]) -> list[Work]:
             elif rel is Rel.TRANSLATION_OF:
                 linked.setdefault(target_key, set()).add(w.key)
                 excluded.setdefault(w.key, f"translation_of:{target_key}")
-    books = {title_key(w.primary.title): w for w in works if w.kind is Kind.BOOK and w.excluded is None}
+    published = [w for w in works if w.kind is Kind.BOOK and w.excluded is None]
+    books = {title_key(w.primary.title): w for w in published} | {n: w for w in published if (n := _isbn(w))}
     for w in works:
-        # Crossref lists a chapter's series before its book title, so every container name is tried
-        titles = (title_key(c) for c in w.primary.container) if w.kind is Kind.INCOLLECTION else ()
-        book = next((books[t] for t in titles if t in books), None)
+        # Crossref lists a chapter's series before its book title, so every container name is tried, and the ISBN
+        # in the DOI covers a container that leaves out the book's subtitle
+        names = (_isbn(w), *(title_key(c) for c in w.primary.container)) if w.kind is Kind.INCOLLECTION else ()
+        book = next((books[t] for t in names if t in books), None)
         if book is not None and book.key != w.key and _families(w) and _families(w) <= _families(book):
             linked.setdefault(book.key, set()).add(w.key)
             excluded.setdefault(w.key, f"chapter_of:{book.key}")
