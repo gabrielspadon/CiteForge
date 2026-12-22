@@ -171,7 +171,7 @@ def _decide(
     s: Settings, by_key: Mapping[str, Work], group_of: Mapping[str, Group], identities: Mapping[str, Identity],
     curated: Curated,
 ) -> dict[str, dict[str, Decision]]:  # fmt: skip
-    """Judge every case, then judge again with the institutions a member's certain works show."""
+    """Judge every case, then judge again with the institutions and co-authors a member's certain works show."""
     cases = _cases(((w, group_of[k]) for k, w in by_key.items()), identities, curated)
 
     def judge(identity: Identity) -> dict[str, Decision]:
@@ -184,8 +184,8 @@ def _decide(
     for member, identity in identities.items():
         mine = judge(identity)
         accepted = ((by_key[k], d.rule) for k, d in mine.items() if d.verdict is Verdict.ACCEPT)
-        learned = resolve.learn_institutions(identity, accepted)
-        if learned is not identity:
+        learned = resolve.learn(identity, accepted)
+        if learned != identity:
             mine = judge(learned)
         out[member] = {k: _windowed(d, by_key[k], s) for k, d in mine.items()}
     return out

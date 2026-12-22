@@ -102,11 +102,19 @@ def resolve(
     return identity, orcid_result, person, lookup, tuple(events)
 
 
-def learn_institutions(identity: Identity, accepted: Iterable[tuple[Work, str]]) -> Identity:
-    counts: Counter[str] = Counter()
+def learn(identity: Identity, accepted: Iterable[tuple[Work, str]]) -> Identity:
+    """Add the institutions and co-authors that enough of the member's certain works show."""
+    rors: Counter[str] = Counter()
+    coauthors: Counter[str] = Counter()
     for work, rule in accepted:
         if rule not in STRONG_RULES:
             continue
-        counts.update({r for a in work.primary.authors if is_own(identity, a) for r in a.rors})
-    learned = {ror for ror, n in counts.items() if n >= LEARN_MIN_WORKS}
-    return dataclasses.replace(identity, rors=identity.rors | learned) if learned - identity.rors else identity
+        own = [is_own(identity, a) for a in work.primary.authors]
+        rors.update({r for a, mine in zip(work.primary.authors, own, strict=True) if mine for r in a.rors})
+        others = [a for a, mine in zip(work.primary.authors, own, strict=True) if not mine]
+        coauthors.update({x for a in others for x in (a.orcid, a.openalex) if x})
+    return dataclasses.replace(
+        identity,
+        rors=identity.rors | {r for r, n in rors.items() if n >= LEARN_MIN_WORKS},
+        coauthors=frozenset(x for x, n in coauthors.items() if n >= LEARN_MIN_WORKS),
+    )

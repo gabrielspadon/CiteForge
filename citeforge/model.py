@@ -156,6 +156,7 @@ class Identity:
     names: tuple[NameKey, ...]
     rors: frozenset[str]
     inst_names: frozenset[str]
+    coauthors: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True, slots=True)

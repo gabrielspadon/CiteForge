@@ -81,9 +81,19 @@ def test_learn_institutions_needs_three_strong_works() -> None:
     me = author("Gabriel Spadon", orcid=ME, rors=(new,))
     works = [work(record(f"doi:10.1234/{n}", authors=(me,))) for n in range(3)]
     i = identity(rors=frozenset())
-    assert new not in res.learn_institutions(i, [(w, "orcid_claim") for w in works]).rors
-    assert new not in res.learn_institutions(i, [(w, "authorship_orcid") for w in works[:2]]).rors
-    assert new in res.learn_institutions(i, [(w, "authorship_orcid") for w in works]).rors
+    assert new not in res.learn(i, [(w, "orcid_claim") for w in works]).rors
+    assert new not in res.learn(i, [(w, "authorship_orcid") for w in works[:2]]).rors
+    assert new in res.learn(i, [(w, "authorship_orcid") for w in works]).rors
+
+
+def test_learn_coauthors_needs_three_strong_works_and_never_the_member() -> None:
+    me = author("Gabriel Spadon", orcid=ME, openalex="A1")
+    lima = author("Ana Lima", openalex="A5021635660")
+    works = [work(record(f"doi:10.1234/{n}", authors=(me, lima, author("Jo Doe")))) for n in range(3)]
+    i = identity(rors=frozenset())
+    assert res.learn(i, [(w, "dblp_listed") for w in works[:2]]).coauthors == frozenset()
+    assert res.learn(i, [(w, "orcid_claim") for w in works]) == i
+    assert res.learn(i, [(w, "dblp_listed") for w in works]).coauthors == {"A5021635660"}
 
 
 def claims(n: int, source: Source, year: int = 2023) -> tuple[Claim, ...]:

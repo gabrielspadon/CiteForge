@@ -211,3 +211,33 @@ def test_a_titled_or_swapped_byline_is_the_member_only_on_a_listed_work() -> Non
     swapped = w(author("Chuan He"), Author("He", "Meng"))
     assert verdict(he, swapped, [claim(Source.ORCID)]) == (Verdict.ACCEPT, "orcid_claim")
     assert verdict(he, swapped) == (Verdict.REJECT, "not_named")
+
+
+def test_an_orcid_claim_whose_registry_affiliation_is_unknown_falls_back_to_the_openalex_evidence() -> None:
+    """Rudzicz claims doi:10.1177/2055668320968482, whose byline spells "University of Toronto" without a ROR."""
+    toronto = "https://ror.org/03dbr7087"
+    slot = author("Gabriel Spadon", affiliations=("University of Toronto",), rors=(toronto,), openalex="A5023888391")
+    wk = dataclasses.replace(w(slot), provenance=(("author_rors:0", Source.OPENALEX),))
+    assert verdict(identity(), wk, [claim(Source.ORCID)]) == (Verdict.REVIEW, "orcid_affil_contra")
+    learned = identity(rors=frozenset({LAB, toronto}))
+    assert verdict(learned, wk, [claim(Source.ORCID)]) == (Verdict.ACCEPT, "openalex_affil")
+    # without the member's own OpenAlex slot the ROR says nothing of who the person is
+    other = dataclasses.replace(wk, primary=dataclasses.replace(wk.primary, authors=(
+        dataclasses.replace(slot, openalex=None),)))  # fmt: skip
+    assert verdict(learned, other, [claim(Source.ORCID)]) == (Verdict.REVIEW, "orcid_affil_contra")
+
+
+def test_a_known_coauthor_settles_an_openalex_work_and_nothing_else() -> None:
+    """Gagie's doi:10.1016/j.csbj.2021.06.047 names Helsinki, and Boucher, who shares 22 of his certain works."""
+    known = identity(coauthors=frozenset({"A5021635660", OTHER}))
+    me = author("Gabriel Spadon", openalex="A5023888391", affiliations=("University of Helsinki",))
+    boucher, namesake = author("Ana Lima", openalex="A5021635660"), author("Ana Lima", openalex="A5000000001")
+    d = decide(known, w(me, boucher), [claim(Source.OPENALEX)], NO_CURATION)
+    assert (d.verdict, d.rule, d.evidence) == (Verdict.ACCEPT, "openalex_coauthor", {"A5021635660"})
+    assert verdict(known, w(me, author("Ana Lima", orcid=OTHER)), []) == (Verdict.ACCEPT, "openalex_coauthor")
+    assert verdict(known, w(me, namesake), [claim(Source.OPENALEX)]) == (Verdict.REVIEW, "openalex_only")
+    assert verdict(known, w(me, boucher), [claim(Source.ORCID)]) == (Verdict.ACCEPT, "openalex_coauthor")
+    # a co-author never stands in for the member's own OpenAlex id, nor outweighs another person's ORCID
+    assert verdict(known, w(author("Gabriel Spadon"), boucher)) == (Verdict.REJECT, "no_evidence")
+    other = dataclasses.replace(me, orcid=OTHER)
+    assert verdict(known, w(other, boucher), [claim(Source.OPENALEX)]) == (Verdict.REJECT, "orcid_contra")
