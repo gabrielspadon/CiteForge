@@ -115,7 +115,6 @@ PUBLISHER_NAMES: dict[str, str] = {
 VENUE_CORRECTIONS: dict[str, str] = {
     "AI & SOCIETY": "AI & Society",
     "CEUR WORKSHOP PROCEEDINGS": "CEUR Workshop Proceedings",
-    "DIGITAL HEALTH": "Digital Health",
     "Genome biology and evolution": "Genome Biology and Evolution",
     "Int. J. Inf. Comput. Secur.": "International Journal of Information and Computer Security",
     "J. Mach. Learn. Res.": "Journal of Machine Learning Research",
@@ -137,17 +136,23 @@ ACRONYM_CASE_CORRECTIONS: dict[str, str] = {
 
 # The names babel, biblatex and IEEEtran know; a bare code is printed as text. IGI Global deposits English as "ng".
 LANGUAGE_NAMES: dict[str, str] = {
+    "ar": "arabic",
     "de": "german",
     "en": "english",
     "eng": "english",
     "es": "spanish",
     "fr": "french",
     "fre": "french",
+    "it": "italian",
     "ja": "japanese",
     "ko": "korean",
     "ng": "english",
     "nl": "dutch",
+    "pl": "polish",
     "pt": "portuguese",
+    "ru": "russian",
+    "tr": "turkish",
+    "zh": "chinese",
 }
 
 GENERIC_SERIES_NAMES: frozenset[str] = frozenset(
