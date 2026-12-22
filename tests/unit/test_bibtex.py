@@ -18,7 +18,7 @@ from citeforge.text import clean
 from tests.factories import author, bib_problems, record, work
 
 printable = st.text(
-    st.characters(categories=["L", "N", "P", "S"], exclude_characters="\\\u02c6"), min_size=1, max_size=40
+    st.characters(categories=["L", "N", "P", "S"], exclude_characters="\\\u02c6\u2010\u2011"), min_size=1, max_size=40
 ).map(lambda s: s.strip())
 LIGATURES = ("--", "``", "''", "!`", "?`")
 _latex = LatexNodes2Text()
@@ -344,3 +344,36 @@ def test_an_honorific_is_no_part_of_a_name_and_a_language_code_is_normalised() -
     entry = read_entry(render(work(r), Names("A2023-X", "A2023:X")))
     assert entry["author"] == "Marzia Zaman and Jaume Manero and MS Lee"
     assert (entry["language"], entry["title"]) == ("en", "A framework for games")
+
+
+def _entry(**kw) -> dict[str, str]:
+    return read_entry(render(work(record("doi:10.1234/a", **kw)), Names("A2023-X", "A2023:X")))
+
+
+def test_greek_letters_and_signs_are_set_as_math() -> None:
+    # the default fonts of pdfTeX, XeTeX and LuaTeX hold none of these, and stop or print a gap
+    assert _entry(title="Identifying a novel β-lactamase")["title"] == r"Identifying a novel {$\beta$}-lactamase"
+    assert _entry(title="μ-PBWT and ΔFosB")["title"] == r"{{$\mu$}-PBWT} and {{$\Delta$}FosB}"
+    assert _entry(container=("Faster ϕ queries",))["journal"] == r"Faster {$\phi$} queries"
+
+
+@pytest.mark.parametrize(
+    ("given", "family", "expected"),
+    [
+        ("Fanny-Ève", "Bordeleau", r"Fanny-{\`E}ve Bordeleau"),
+        ("Gültekin", "Ünal", r"Gültekin {\"U}nal"),
+        ("Ana", "Ávila Santos", r"Ana {{\'A}vila Santos}"),
+        ("Juan Pablo", "Sandoval\u2010Alcocer", "Juan Pablo Sandoval-Alcocer"),
+        ("Carole\u2010Anne", "Gillis", "Carole-Anne Gillis"),
+    ],
+)
+def test_bibtex_can_abbreviate_an_accented_or_hyphenated_name(given: str, family: str, expected: str) -> None:
+    assert _entry(authors=(Author(given, family),))["author"] == expected
+
+
+def test_a_thesis_and_a_report_name_the_school_and_institution_that_issued_them() -> None:
+    thesis = _entry(kind=Kind.PHDTHESIS, publisher="University of British Columbia")
+    assert thesis["school"] == "University of British Columbia" and "publisher" not in thesis
+    report = _entry(kind=Kind.TECHREPORT, publisher="Zenodo", institution="Dalhousie University")
+    assert report["institution"] == "Dalhousie University" and report["publisher"] == "Zenodo"
+    assert _entry(kind=Kind.TECHREPORT, publisher="Zenodo")["institution"] == "Zenodo"

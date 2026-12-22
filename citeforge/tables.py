@@ -183,6 +183,9 @@ BIBTEX_ESCAPES = {
     "_": r"\_",
     "{": r"\{",
     "}": r"\}",
+    # BibTeX splits a name at the plain hyphen only
+    "\u2010": "-",
+    "\u2011": "-",
 }
 
 DBLP_KINDS = {
