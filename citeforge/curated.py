@@ -28,6 +28,9 @@ _SECTIONS = {**_REQUIRED, "lab": {"ror"}, "reject": {"member", "id", "reason"}}
 _SECTIONS["record"] = _REQUIRED["record"] | _RECORD_OPTIONAL
 
 
+FIRST_YEAR, LAST_YEAR = 1900, 2100
+
+
 class CuratedError(ValueError):
     pass
 
@@ -118,8 +121,8 @@ def _record(where: str, entry: Mapping[str, Any]) -> tuple[Record, frozenset[str
     if not isinstance(members, list) or not members or not all(isinstance(m, str) for m in members):
         raise CuratedError(f"{where}: members must be a non-empty list of folder names")
     year = entry["year"]
-    if not isinstance(year, int) or isinstance(year, bool) or not 1900 <= year <= 2100:
-        raise CuratedError(f"{where}: year must be an integer between 1900 and 2100")
+    if not isinstance(year, int) or isinstance(year, bool) or not FIRST_YEAR <= year <= LAST_YEAR:
+        raise CuratedError(f"{where}: year must be an integer between {FIRST_YEAR} and {LAST_YEAR}")
     optional: dict[str, Any] = {
         k: _str(entry, k, where) for k in ("school", "institution", "url", "publisher", "howpublished") if k in entry
     }
@@ -165,7 +168,10 @@ def load(path: Path) -> Curated:
         name = _str(e, "field", w)
         if name not in OVERRIDE_FIELDS:
             raise CuratedError(f"{w}: field {name!r} cannot be overridden")
-        overrides.setdefault(_id(e["id"], w), []).append((name, _str(e, "value", w)))
+        value = _str(e, "value", w)
+        if name == "year" and not (value.isdecimal() and FIRST_YEAR <= int(value) <= LAST_YEAR):
+            raise CuratedError(f"{w}: year {value!r} must be between {FIRST_YEAR} and {LAST_YEAR}")
+        overrides.setdefault(_id(e["id"], w), []).append((name, value))
     records, record_members = [], {}
     for w, e in _entries(data, "record"):
         record, members = _record(w, e)

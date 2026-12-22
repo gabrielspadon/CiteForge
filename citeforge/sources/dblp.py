@@ -1,4 +1,3 @@
-import pyexpat
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -7,12 +6,9 @@ from urllib.parse import urlsplit
 from citeforge.http import HOSTS, Http, ParseError, Result, parsed
 from citeforge.ids import norm_orcid, to_id
 from citeforge.model import Author, Claim, Kind, Record, Rel, Source, Status
+from citeforge.sources import parse_xml
 from citeforge.tables import DBLP_KINDS
 from citeforge.text import split_literal
-
-# Expat 2.6 bounds entity amplification and token size, which makes the stdlib parser safe on untrusted XML.
-if pyexpat.version_info < (2, 6, 0):
-    raise ImportError(f"expat {pyexpat.version_info} is too old to parse DBLP XML safely; 2.6.0 or newer is required")
 
 HOST = HOSTS["dblp.org"]
 MAX_BODY_BYTES = 50 * 1024 * 1024
@@ -35,10 +31,7 @@ def person(http: Http, pid: str) -> Result[DblpPerson]:
 def parse_person(body: bytes) -> DblpPerson:
     if len(body) > MAX_BODY_BYTES:
         raise ParseError(f"DBLP body of {len(body)} bytes exceeds {MAX_BODY_BYTES}")
-    try:
-        root = ET.fromstring(body)  # noqa: S314
-    except ET.ParseError as exc:
-        raise ParseError(f"DBLP XML: {exc}") from exc
+    root = parse_xml(body, "dblp")
     if root.tag != "dblpperson":
         raise ParseError(f"DBLP root is <{root.tag}>, expected <dblpperson>")
     pid = root.get("pid")

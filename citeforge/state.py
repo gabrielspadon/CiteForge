@@ -1,7 +1,6 @@
 import builtins
 import json
 import os
-import tempfile
 from collections import abc
 from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, is_dataclass
@@ -94,28 +93,30 @@ def load(directory: Path) -> dict[str, StateRow]:
     if not path.exists():
         return {}
     rows: dict[str, StateRow] = {}
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
-        if not line.strip():
-            continue
-        try:
-            row = decode(line)
-        except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError(f"{path}:{n}: unreadable state row: {exc}") from exc
-        if row.work.key in rows:
-            raise ValueError(f"{path}:{n}: work {row.work.key} repeats")
-        rows[row.work.key] = row
+    # read by file line, since str.splitlines also breaks at a U+2028 or U+0085 that JSON leaves inside a string
+    with path.open(encoding="utf-8", newline="\n") as fh:
+        for n, line in enumerate(fh, start=1):
+            if not line.strip():
+                continue
+            try:
+                row = decode(line)
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ValueError(f"{path}:{n}: unreadable state row: {exc}") from exc
+            if row.work.key in rows:
+                raise ValueError(f"{path}:{n}: work {row.work.key} repeats")
+            rows[row.work.key] = row
     return rows
 
 
 def atomic_write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    # not tempfile, whose files only their owner can read
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(text)
-        os.replace(tmp, path)
+        tmp.write_text(text, encoding="utf-8", newline="\n")
+        tmp.replace(path)
     finally:
-        Path(tmp).unlink(missing_ok=True)
+        tmp.unlink(missing_ok=True)
 
 
 def save(directory: Path, state: State) -> None:

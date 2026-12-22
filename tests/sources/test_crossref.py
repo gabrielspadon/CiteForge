@@ -573,3 +573,20 @@ def test_bilingual_titles_are_kept_as_alternates() -> None:
     two = crossref.parse_work(item("10.1590/x", title=["Main", "Principal"], subtitle=["A sub"]))
     assert (two.title, two.alt_titles) == ("Main: A sub", ("Principal",))
     assert crossref.parse_work(item("10.1590/y", **{"original-title": ["", "Graph neural networks"]})).alt_titles == ()
+
+
+def test_dois_a_short_reply_left_out_are_asked_for_once_more(clock: FakeClock) -> None:
+    ids = [f"doi:10.1000/{n:03d}" for n in range(120)]
+    asked: list[list[str]] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        dois = filter_dois(request)
+        asked.append(dois)
+        known = [d for d in dois if d != "10.1000/007"]
+        shown = known[3:] if len(asked) in (1, 3) else known
+        return json_response(work_list(*map(item, shown), total=len(known)))
+
+    batch = crossref.by_doi(make_http(handle, clock), ids)
+    assert [len(a) for a in asked] == [50, 50, 20, 7]
+    assert asked[3] == [f"10.1000/{n:03d}" for n in (0, 1, 2, 7, 100, 101, 102)]
+    assert batch.missing == {"doi:10.1000/007"} and not batch.failed and len(batch.found) == 119

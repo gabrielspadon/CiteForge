@@ -1,21 +1,27 @@
 import dataclasses
 import functools
 import json
+import os
 import re
+import runpy
 import shutil
-from datetime import date
+from collections.abc import Sequence
+from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from citeforge import cli, run
+from citeforge import cli, run, works
 from citeforge.bibtex import read_entry
 from citeforge.http import Batch, Http, Result
 from citeforge.model import Claim, Decision, Fetch, Kind, Record, Rel, Source, Status, Verdict
-from citeforge.sources import crossref, openalex, orcid
+from citeforge.report import markdown
+from citeforge.sources import crossref, datacite, dblp, doiorg, openalex, orcid
+from citeforge.sources.dblp import DblpPerson
 from tests.conftest import FakeClock
 from tests.factories import record, work
 from tests.world import (
@@ -28,7 +34,9 @@ from tests.world import (
     SPADON_ORCID,
     STRANGER_ORCID,
     YE,
+    YE_AUTHOR,
     YE_ORCID,
+    World,
     cr,
     default_world,
     install,
@@ -162,8 +170,9 @@ def test_crossref_503_marks_the_host_down_and_exits_3(workdir: Path, monkeypatch
     monkeypatch.setattr(crossref, "by_doi", real_by_doi)
     clock = FakeClock()
     unavailable = httpx.MockTransport(lambda r: httpx.Response(503, headers={"retry-after": "600"}))
-    monkeypatch.setattr(cli, "Http", functools.partial(Http, transport=unavailable, clock=clock, sleep=clock.sleep))
-    assert cli.main([]) == 3
+    monkeypatch.setattr(cli, "Http", functools.partial(Http, clock=clock, sleep=clock.sleep))
+    args = cli.parser().parse_args([])
+    assert cli.build(run.Settings.from_args(args, os.environ, date(2026, 12, 1)), transport=unavailable) == 3
     report = _assert_outage_kept_everything(workdir, before)
     assert report["sources"]["api.crossref.org"]["down"] == "retry_after 600s"
 
@@ -429,6 +438,7 @@ def test_work_absorbed_into_a_doi_is_removed_as_merged(workdir: Path, monkeypatc
     )
     assert cli.main([]) == 0
     assert removed(workdir, SPADON) == {old: f"merged_into:{doi}"}
+    assert doi.removeprefix("doi:") in (workdir / "output" / SPADON / "Spadon2023-MaritimeTraffic.bib").read_text()
 
 
 def test_held_doi_review_keeps_the_earlier_file(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -790,3 +800,393 @@ def test_a_deprecated_orcid_names_its_primary_id_in_the_report(workdir: Path, mo
     stable = json.loads((workdir / "state/report.json").read_text())
     assert ["orcid_status", YE, YE_ORCID, f"deprecated:{primary}"] in stable["events"]["items"]
     assert f"{YE}: {YE_ORCID} is deprecated:{primary}" in (workdir / "run/report.md").read_text()
+
+
+def test_the_folder_of_a_member_who_left_is_kept_and_reported(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    install(monkeypatch, default_world())
+    assert cli.main([]) == 0
+    folder = workdir / "output" / YE
+    before = tree(folder)
+    (workdir / "data/input.csv").write_text(INPUT.replace(f"{YE_ORCID},,true,", f"{YE_ORCID},,false,Left"))
+    assert cli.main([]) == 3
+    assert tree(folder) == before
+    report = json.loads((workdir / "state/report.json").read_text())
+    assert report["untracked"] == [f"{YE}/{name}" for name in before]
+
+
+def test_an_override_with_a_bad_year_stops_the_run_before_any_request(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    with (workdir / "data/curated.toml").open("a", encoding="utf-8") as f:
+        f.write('\n[[override]]\nid = "doi:10.1234/ye"\nfield = "year"\nvalue = "20x4"\n')
+    assert cli.main([]) == 2
+    assert sum(world.calls.values()) == 0
+
+
+def test_a_preprint_copy_is_not_shipped_while_its_paper_is_held(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = default_world()
+    title = "Wireless channel estimation with transformers"
+    copy = dataclasses.replace(world.arxiv["arxiv:2310.18948"], ids=frozenset({"arxiv:2401.00001"}), title=title,
+                               authors=world.crossref["doi:10.1234/ye"].authors, year=2024)  # fmt: skip
+    world.arxiv["arxiv:2401.00001"] = copy
+    world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, copy.ids, title, 2024))
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before = tree(workdir / "output")
+    assert [k for k in before if k.startswith(YE)] == [f"{YE}/Ye2024-WirelessChannel.bib"]
+    world.crossref_down = True
+    assert cli.main([]) == 3
+    assert tree(workdir / "output") == before
+    items = json.loads((workdir / "state/report.json").read_text())["events"]["items"]
+    assert ["pending", YE, "arxiv:2401.00001", "pending:registry"] in items
+
+
+def test_the_module_runs_as_a_program(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setattr("sys.argv", ["citeforge", "--help"])
+    with pytest.raises(SystemExit) as stop:
+        runpy.run_module("citeforge", run_name="__main__")
+    assert stop.value.code == 0 and "identify" in capsys.readouterr().out
+
+
+def test_institutions_shown_by_certain_works_settle_an_openalex_only_one(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    away = "https://ror.org/02nr0ka47"
+    here = person("Gabriel Spadon", SPADON_ORCID, rors=(away,))
+    for n in range(3):
+        doi = f"doi:10.1234/bulk{n}"
+        world.crossref[doi] = dataclasses.replace(world.crossref[doi], authors=(here,))
+    doi, title = "doi:10.1234/oaonly", "Sea ice drift from vessel tracks"
+    named = person("Gabriel Spadon", openalex="A5023888391", rors=(away,))
+    world.crossref[doi] = cr(doi, title, (person("Gabriel Spadon"),), year=2023)
+    oa = record(doi, "openalex:W9", title=title, authors=(named,), source=Source.OPENALEX, year=2023)
+    world.openalex_claims.append(Claim(Source.OPENALEX, oa.ids, title, 2023, record=oa))
+    install(monkeypatch, world)
+
+    def rule() -> str:
+        rows = [json.loads(line) for line in (workdir / "state/works.jsonl").read_text().splitlines()]
+        return next(r["members"][SPADON]["rule"] for r in rows if r["work"]["key"] == doi)
+
+    assert cli.main([]) == 0
+    assert rule() == "openalex_affil"
+    world.crossref["doi:10.1234/bulk0"] = dataclasses.replace(world.crossref["doi:10.1234/bulk0"], authors=(SP,))
+    assert cli.main([]) == 0
+    assert rule() == "openalex_affil"  # a doubt about a published work never undoes it
+    shutil.rmtree(workdir / "state")
+    shutil.rmtree(workdir / "output")
+    assert cli.main([]) == 0
+    assert rule() == "openalex_only"
+
+
+def test_one_failed_lookup_of_a_new_work_marks_only_its_member(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    doi = "doi:10.1234/new"
+    world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({doi}), "A new channel model", 2024))
+    monkeypatch.setattr(crossref, "by_doi", lambda http, ids: Batch(
+        {i: world.crossref[i] for i in ids if i in world.crossref}, frozenset(), frozenset(ids) - world.crossref.keys()
+    ))  # fmt: skip
+    assert cli.main([]) == 3
+    assert (status(workdir, YE), status(workdir, SPADON)) == ("partial:registry", "complete")
+
+
+def test_a_new_first_author_renames_the_file_and_the_report_says_so(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    doi = "doi:10.1234/ye"
+    lead = person("Ana Lima")
+    world.crossref[doi] = dataclasses.replace(world.crossref[doi], authors=(lead, *world.crossref[doi].authors))
+    assert cli.main([]) == 0
+    member = json.loads((workdir / "state/report.json").read_text())["members"][YE]
+    assert member["renamed"] == [[doi, "Ye2024-WirelessChannel", "Lima2024-WirelessChannel"]]
+    assert member["added"] == member["removed"] == []
+    assert [p.name for p in (workdir / "output" / YE).iterdir()] == ["Lima2024-WirelessChannel.bib"]
+
+
+@pytest.mark.parametrize(("per_year", "state"), [(2, "complete"), (1, "over_cap")])
+def test_the_cap_counts_every_year_of_the_window(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch, per_year: int, state: str
+) -> None:
+    install(monkeypatch, default_world())
+    monkeypatch.setattr("citeforge.run.PER_YEAR_CAP", per_year)
+    monkeypatch.setenv("CITEFORGE_MIN_YEAR", str(datetime.now(UTC).year - 3))
+    world = default_world()
+    year = datetime.now(UTC).year
+    for n in range(8):
+        doi = f"doi:10.1234/cap{n}"
+        world.crossref[doi] = cr(doi, f"Harbour traffic survey number {n}", (YE_AUTHOR,), year=year)
+        world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({doi}), world.crossref[doi].title, year))
+    world.orcid_works[YE_ORCID] = world.orcid_works[YE_ORCID][1:]
+    install(monkeypatch, world)
+    assert cli.main([]) == (0 if state == "complete" else 3)
+    assert status(workdir, YE) == state
+
+
+def test_a_claim_from_the_first_year_of_the_window_is_counted(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = default_world()
+    world.orcid_works[YE_ORCID] = [
+        Claim(Source.ORCID, frozenset({f"doi:10.1234/w{year}"}), f"Work of {year}", year) for year in (2019, 2020)
+    ]
+    install(monkeypatch, world)
+    cli.main([])
+    items = json.loads((workdir / "state/report.json").read_text())["coverage"]["items"]
+    assert [i["id"] for i in items if i["member"] == YE] == ["doi:10.1234/w2020"]
+
+
+def test_two_groups_under_one_key_stop_the_run(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    install(monkeypatch, default_world())
+    real = works.build
+    same = work(record("doi:10.1234/same"))
+    monkeypatch.setattr(works, "build", lambda g, c: (same, real(g, c)[1]))
+    assert cli.main([]) == 1
+    assert not (workdir / "output").exists()
+
+
+@pytest.mark.parametrize(("value", "kept"), [("1899", False), ("1900", True), ("next", True), ("after", False)])
+def test_min_year_bounds(monkeypatch: pytest.MonkeyPatch, workdir: Path, value: str, kept: bool) -> None:
+    raw = {"next": str(TODAY.year + 1), "after": str(TODAY.year + 2)}.get(value, value)
+    args = cli.parser().parse_args([])
+    env = {"CITEFORGE_MIN_YEAR": raw, "OPENALEX_API_KEY": "k"}
+    if kept:
+        assert run.Settings.from_args(args, env, TODAY).min_year == int(raw)
+    else:
+        with pytest.raises(run.ConfigError, match="is not a year"):
+            run.Settings.from_args(args, env, TODAY)
+
+
+def test_over_cap_keeps_the_last_run_whatever_this_one_found(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before = tree(workdir / "output")
+    world.orcid_works[SPADON_ORCID] = world.orcid_works[SPADON_ORCID][:-1]
+    for n in range(8):
+        doi = f"doi:10.1234/flood{n}"
+        world.crossref[doi] = cr(doi, f"Flood of vessel papers volume {n}", (SP,), year=2023)
+        world.orcid_works[SPADON_ORCID].append(Claim(Source.ORCID, frozenset({doi}), world.crossref[doi].title, 2023))
+    monkeypatch.setattr("citeforge.run.PER_YEAR_CAP", 1)
+    for _ in range(3):
+        assert cli.main([]) == 3
+        assert tree(workdir / "output") == before
+    assert status(workdir, SPADON) == "over_cap"
+
+
+def test_a_plan_with_a_problem_writes_nothing(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    install(monkeypatch, default_world())
+    monkeypatch.setattr("citeforge.publish.check", lambda files: ["a.bib: doi repeats b.bib"])
+    assert cli.main([]) == 1
+    assert "PlanError: a.bib: doi repeats b.bib" in capsys.readouterr().err
+    assert not (workdir / "output").exists() and not (workdir / "state").exists()
+
+
+def test_the_report_explains_each_claim_that_did_not_ship(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = default_world()
+    reviewed, rejected, dead = "doi:10.1234/reviewed", "doi:10.1234/rejected", "doi:10.1234/dead"
+    world.crossref[reviewed] = cr(
+        reviewed, "Graph networks for ship trajectory forecasts at sea", (person("Xiang Ye"),)
+    )
+    world.crossref[rejected] = cr(rejected, "Sea ice in winter", (person("Xiang Ye", STRANGER_ORCID),))
+    titles = {reviewed: "Graph neural networks for vessel trajectory forecasting", rejected: "Sea ice in winter",
+              dead: "A paper that was never registered"}  # fmt: skip
+    world.orcid_works[YE_ORCID] += [Claim(Source.ORCID, frozenset({d}), t, 2024) for d, t in titles.items()]
+    install(monkeypatch, world)
+    monkeypatch.setattr(doiorg, "agency", lambda http, ids: Result(Fetch.OK, dict.fromkeys(ids)))
+    assert cli.main([]) == 0
+    coverage = json.loads((workdir / "state/report.json").read_text())["coverage"]
+    assert {i["id"]: i["reason"] for i in coverage["items"] if i["member"] == YE} == {
+        reviewed: "doi_review", rejected: "reject:orcid_contra", dead: "doi_dead",
+    }  # fmt: skip
+
+
+def test_the_markdown_lists_five_items_and_counts_the_rest(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    install(monkeypatch, default_world())
+    assert cli.main([]) == 0
+    lines = (workdir / "run/report.md").read_text().splitlines()
+    added = lines.index(next(line for line in lines if line.startswith("### Added")))
+    assert lines[added] == "### Added (3)" and lines[added + 5] == ""  # the website member is listed on its own
+    assert not [line for line in lines if line.startswith("### Members not complete")]
+    report = json.loads((workdir / "run/report.json").read_text())
+    report["review"] = [
+        {"member": YE, "id": f"doi:10.1234/{n}", "rule": "no_year", "title": f"T{n}"} for n in range(7)
+    ]  # fmt: skip
+    text = markdown(report)
+    assert "### Review (7)" in text and "T4" in text and "T5" not in text and "- and 2 more" in text
+
+
+BIRCH, ALDER = "Ye (4OQaVGUAAAAJ)", MATWIN
+
+
+def _pair(world: World, paper: str, copy: str, *, title: str = "Learning how ice moves") -> None:
+    """A paper of Xiang Ye and Stan Matwin whose arXiv copy, under another title, only the paper's record names."""
+    authors = (YE_AUTHOR, MW)
+    world.crossref[paper] = cr(paper, "Sea ice kinematics from drifting buoys", authors,
+                               relations=frozenset({(Rel.HAS_PREPRINT, copy)}))  # fmt: skip
+    world.arxiv[copy] = Record(Source.ARXIV, frozenset({copy}), Kind.PREPRINT, "arxiv", title, authors, year=2024)
+
+
+def _dblp(key: str, title: str, *ids: str) -> Claim:
+    r = Record(Source.DBLP, frozenset({key, *ids}), Kind.INPROCEEDINGS, "inproceedings", title, (YE_AUTHOR, MW),
+               year=2024, container=("ICE",))  # fmt: skip
+    return Claim(Source.DBLP, r.ids, title, 2024, record=r)
+
+
+def _fail(monkeypatch: pytest.MonkeyPatch, world: World, doi: str) -> None:
+    def by_doi(http: Http, ids: Sequence[str]) -> Batch:
+        found = {i: world.crossref[i] for i in ids if i in world.crossref and i != doi}
+        return Batch(found, frozenset(ids) - found.keys() - {doi}, frozenset({doi}) & set(ids))
+
+    monkeypatch.setattr(crossref, "by_doi", by_doi)
+
+
+def bibs(root: Path) -> dict[str, bytes]:
+    return {k: v for k, v in tree(root / "output").items() if k.endswith(".bib")}
+
+
+def test_a_held_paper_costs_another_member_no_file(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = default_world()
+    paper, copy, key = "doi:10.1234/ice", "arxiv:2401.00007", "dblp:conf/ice/YeM24"
+    _pair(world, paper, copy)
+    world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({paper}), world.crossref[paper].title, 2024))
+    world.crossref[paper] = dataclasses.replace(world.crossref[paper], authors=(YE_AUTHOR,))
+    world.dblp_claims["m/StanMatwin"] = [_dblp(key, "Learning how ice moves")]
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    assert any(k.startswith(f"{ALDER}/") for k in before)
+    world.dblp_claims["m/StanMatwin"] = [_dblp(key, "Learning how ice moves", copy)]
+    _fail(monkeypatch, world, paper)
+    for _ in range(3):
+        assert cli.main([]) == 3
+        assert bibs(workdir) == before
+    assert status(workdir, ALDER) == status(workdir, BIRCH) == "partial:registry"
+
+
+def test_a_copy_two_papers_name_stays_with_the_held_one(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = default_world()
+    copy = "arxiv:2401.00007"
+    papers = ("doi:10.1234/ice-a", "doi:10.1234/ice-b")
+    for n, doi in enumerate(papers):
+        _pair(world, doi, copy)
+        world.crossref[doi] = dataclasses.replace(world.crossref[doi], title=f"Ice drift from {('buoys', 'radar')[n]}")
+        world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({doi}), world.crossref[doi].title, 2024))
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    for doi in papers:
+        _fail(monkeypatch, world, doi)
+        assert cli.main([]) == 3
+        assert bibs(workdir) == before
+
+
+def test_a_failed_listing_never_trades_a_paper_for_its_copy(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    csv = INPUT.replace(f"4OQaVGUAAAAJ,,{YE_ORCID}", f"4OQaVGUAAAAJ,https://dblp.org/pid/7/7,{YE_ORCID}")
+    (workdir / "data/input.csv").write_text(csv, encoding="utf-8")
+    world = default_world()
+    paper, copy, title = "doi:10.5281/thesis.7", "arxiv:2401.00007", "Sea ice kinematics from drifting buoys"
+    _pair(world, paper, copy, title=title)
+    issued = dataclasses.replace(world.crossref.pop(paper), source=Source.DATACITE,
+                                 relations=frozenset({(Rel.VERSION_OF, copy)}))  # fmt: skip
+    world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({paper}), title, 2024))
+    world.dblp_claims["7/7"] = [_dblp("dblp:journals/corr/abs-2401-00007", title, copy)]
+    world.dblp_claims["m/StanMatwin"] = []
+    install(monkeypatch, world)
+    names = {"192/1659": "Gabriel Spadon", "m/StanMatwin": "Stan Matwin", "7/7": "Xiang Ye"}
+    monkeypatch.setattr(
+        dblp, "person", lambda h, p: Result(Fetch.OK, DblpPerson((names[p],), (), tuple(world.dblp_claims[p])))
+    )
+    monkeypatch.setattr(datacite, "by_doi", lambda h, ids: Batch(
+        {i: issued for i in ids if i == paper}, frozenset(ids) - {paper}, frozenset()
+    ))  # fmt: skip
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    assert sum(b"kinematics" in v for v in before.values()) == 1
+    real = orcid.record
+    monkeypatch.setattr(
+        orcid, "record", lambda h, o: Result(Fetch.FAILED, None, "http_error") if o == YE_ORCID else real(h, o)
+    )
+    for _ in range(3):
+        assert cli.main([]) == 3
+        assert bibs(workdir) == before
+    assert removed(workdir, YE) == {}
+
+
+def test_a_published_copy_moves_to_its_paper_even_when_the_paper_is_in_doubt(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    paper, copy, title = "doi:10.1234/ice", "arxiv:2401.00007", "Sea ice kinematics from drifting buoys"
+    away = person("Xiang Ye", rors=("https://ror.org/02nr0ka47",), affiliations=("Elsewhere University",))
+    _pair(world, paper, copy, title=title)
+    later = dataclasses.replace(world.crossref.pop(paper), authors=(away,))
+    world.arxiv[copy] = dataclasses.replace(world.arxiv[copy], authors=(person("Xiang Ye"),))
+    world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({copy}), title, 2024))
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    assert any(b"2401.00007" in v for k, v in bibs(workdir).items() if k.startswith(YE))
+    world.crossref[paper] = later
+    world.arxiv[copy] = dataclasses.replace(world.arxiv[copy], relations=frozenset({(Rel.PUBLISHED_AS, paper)}))
+    for _ in range(3):
+        assert cli.main([]) == 0
+        (entry,) = [v for k, v in bibs(workdir).items() if k.startswith(YE) and b"kinematics" in v]
+        assert b"10.1234/ice" in entry and b"2401.00007" in entry
+
+
+def test_a_copy_of_a_paper_only_a_former_member_had_is_published(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    paper, copy = "doi:10.1234/ice", "arxiv:2401.00007"
+    _pair(world, paper, copy)
+    world.crossref[paper] = dataclasses.replace(world.crossref[paper], authors=(YE_AUTHOR,))
+    world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({paper}), world.crossref[paper].title, 2024))
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    left = INPUT.replace(f"{YE_ORCID},,true,", f"{YE_ORCID},,false,Left")
+    (workdir / "data/input.csv").write_text(left, encoding="utf-8")
+    world.dblp_claims["m/StanMatwin"].append(_dblp("dblp:conf/ice/YeM24", "Learning how ice moves", copy))
+    _fail(monkeypatch, world, paper)
+    assert cli.main([]) == 3
+    assert any(b"2401.00007" in v for k, v in bibs(workdir).items() if k.startswith(MATWIN))
+
+
+def test_the_roster_size_reaches_the_request_budget(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    install(monkeypatch, default_world())
+    sizes: list[int] = []
+
+    def http(*args: Any, members: int, **kw: Any) -> Http:
+        sizes.append(members)
+        return Http(*args, members=members, **kw)
+
+    monkeypatch.setattr(cli, "Http", http)
+    assert cli.main([]) == 0
+    assert sizes == [3]
+
+
+def test_a_listing_that_gains_a_doi_moves_its_file_while_another_listing_is_down(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    title, doi, key = "Maritime traffic graphs at scale", "doi:10.1234/kdd23", "dblp:conf/kdd/SpadonM23"
+    world.crossref[doi] = cr(doi, title, (SP, MW), year=2023, container=("Proceedings of KDD",))
+    for pid in ("192/1659", "m/StanMatwin"):
+        conf, gnn = world.dblp_claims[pid]
+        assert conf.record is not None
+        moved = dataclasses.replace(conf.record, ids=conf.ids | {doi})
+        world.dblp_claims[pid] = [dataclasses.replace(conf, ids=moved.ids, record=moved), gnn]
+    monkeypatch.setattr(orcid, "record", lambda http, o: Result(Fetch.FAILED, None, "http_error"))
+    assert cli.main([]) == 3
+    assert status(workdir, SPADON) == "partial:orcid"
+    assert removed(workdir, SPADON) == {key: f"merged_into:{doi}"}
+    (entry,) = [v for k, v in bibs(workdir).items() if k.startswith(SPADON) and b"Maritime traffic" in v]
+    assert b"10.1234/kdd23" in entry

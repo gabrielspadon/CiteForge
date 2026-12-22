@@ -3,7 +3,10 @@ import os
 import sys
 import traceback
 from collections.abc import Sequence
+from contextlib import closing
 from datetime import UTC, datetime
+
+import httpx
 
 from citeforge import curated as curated_mod
 from citeforge import identify, publish, report, roster, state
@@ -11,21 +14,24 @@ from citeforge.http import Http
 from citeforge.run import ConfigError, Settings, run
 
 
-def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="citeforge", description="Build per-author BibTeX from open registries.")
-    parser.add_argument("--input", default="data/input.csv")
-    parser.add_argument("--output", default="output")
-    parser.set_defaults(command="build", group="data/a2i2.csv", curated="data/curated.toml", state="state", run="run")
-    sub = parser.add_subparsers(dest="command")
+def parser() -> argparse.ArgumentParser:
+    out = argparse.ArgumentParser(prog="citeforge", description="Build per-author BibTeX from open registries.")
+    out.add_argument("--input", default="data/input.csv")
+    out.add_argument("--output", default="output")
+    out.set_defaults(command="build", group="data/a2i2.csv", curated="data/curated.toml", state="state", run="run")
+    sub = out.add_subparsers(dest="command")
     ident = sub.add_parser("identify", help="print ORCID and OpenAlex proposals for the roster; writes nothing")
     ident.add_argument("--input", default=argparse.SUPPRESS)
-    return parser
+    return out
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    ns = _parser().parse_args(argv)
+    ns = parser().parse_args(argv)
+    # identify reads one author filter per ORCID, which OpenAlex serves without a key
+    keyless = ns.command == "identify"
     try:
-        return _identify(ns) if ns.command == "identify" else _build(ns)
+        settings = Settings.from_args(ns, os.environ, datetime.now(UTC).date(), keyless=keyless)
+        return _identify(settings) if keyless else build(settings)
     except (roster.RosterError, curated_mod.CuratedError, ConfigError) as exc:
         print(f"citeforge: {exc}", file=sys.stderr)
         return 2
@@ -34,37 +40,31 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
 
-def _identify(ns: argparse.Namespace) -> int:
-    # identify reads one author filter per ORCID, which OpenAlex serves without a key
-    settings = Settings.from_args(ns, os.environ, datetime.now(UTC).date(), keyless=True)
+def _identify(settings: Settings) -> int:
     members = roster.load(settings.input, strict=False)
     lab = curated_mod.load(settings.curated).lab_rors
-    with open(os.devnull, "w", encoding="utf-8") as log:
-        http = Http(log, {"api.openalex.org": settings.openalex_key})
-        try:
-            proposals = identify.propose(members, http, lab)
-        finally:
-            http.close()
+    keys = {"api.openalex.org": settings.openalex_key}
+    with open(os.devnull, "w", encoding="utf-8") as log, closing(Http(log, keys, members=len(members))) as http:
+        proposals = identify.propose(members, http, lab)
     identify.print_table(proposals, sys.stdout)
     return 3 if any(p.failed for p in proposals) else 0
 
 
-def _build(ns: argparse.Namespace) -> int:
-    settings = Settings.from_args(ns, os.environ, datetime.now(UTC).date())
+def build(settings: Settings, transport: httpx.BaseTransport | None = None) -> int:
+    """Run the pipeline and write output, report and state; every input is checked before the first request."""
     members = roster.load(settings.input)
     group = roster.load_group(settings.group, members)
     curated = curated_mod.load(settings.curated)
     curated.check_members(members)
     previous = state.load(settings.state)
-    folders = [*(m.dirname for m in members), publish.GROUP_DIR]
-    existing = publish.on_disk(settings.output, folders)
+    existing = publish.on_disk(settings.output)
     settings.run.mkdir(parents=True, exist_ok=True)
-    with (settings.run / "requests.jsonl").open("w", encoding="utf-8") as log:
-        http = Http(log, {"api.openalex.org": settings.openalex_key})
-        try:
-            result = run(settings, members, group, curated, http, previous, existing)
-        finally:
-            http.close()
+    keys = {"api.openalex.org": settings.openalex_key}
+    with (
+        (settings.run / "requests.jsonl").open("w", encoding="utf-8") as log,
+        closing(Http(log, keys, transport=transport, members=len(members))) as http,
+    ):
+        result = run(settings, members, group, curated, http, previous, existing)
     publish.write(settings.output, result.files, result.stale)
     report.write(result.report, settings.run, settings.state)
     state.save(settings.state, result.state)

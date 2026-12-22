@@ -61,6 +61,9 @@ def test_plan_and_check() -> None:
         ),
         (lambda f, p: f.__setitem__(p, f[p][:-2]), "not a CiteForge"),
         (lambda f, p: f.pop(publish.BASELINE), "baseline.json"),
+        (lambda f, p: f.pop(publish.SUMMARY), "summary.csv"),
+        (lambda f, p: f.__setitem__(p.with_name("S" * 61 + ".bib"), f[p]), "name longer than 60"),
+        (lambda f, p: f.__setitem__(p, f[p].replace("Gabriel Spadon", "{}")), "empty name in author"),
     ],
 )
 def test_check_catches_violations(mutate, message: str) -> None:
@@ -82,9 +85,7 @@ def test_write_replaces_and_deletes_only_stale_files(tmp_path: Path) -> None:
     publish.write(out, files, [])
     assert {path: path.stat().st_mtime_ns for path in out.rglob("*.bib")} == written
     planned = {p for p in files if p.suffix == ".bib"}
-    assert publish.on_disk(out, ["Spadon (bfdGsGUAAAAJ)", "Matwin (rCoJeuYAAAAJ)", "a2i2"]) == planned | {
-        Path("Spadon (bfdGsGUAAAAJ)/Hand2019-Y.bib")
-    }
+    assert publish.on_disk(out) == planned | {Path("Spadon (bfdGsGUAAAAJ)/Hand2019-Y.bib")}
     assert set(publish.bib_paths(state(), [SP, MW], [MW])) == planned
     (out / "Spadon (bfdGsGUAAAAJ)/Hand2019-Y.bib").unlink()
     publish.write(out, publish.plan({}, [SP], []), planned)
@@ -152,4 +153,21 @@ def test_write_never_prunes_through_a_symlinked_member_folder(tmp_path: Path) ->
     (output / SP.dirname).symlink_to(outside, target_is_directory=True)
     publish.write(output, {}, [Path(SP.dirname) / "Keep2020-A.bib"])
     assert (outside / "Keep2020-A.bib").exists()
-    assert publish.on_disk(output, [SP.dirname]) == frozenset()
+    assert publish.on_disk(output) == frozenset()
+
+
+@pytest.mark.parametrize("found", [b"\xff\xfe not text", b"@misc{k}\r\n"])
+def test_write_replaces_a_file_whose_bytes_differ(tmp_path: Path, found: bytes) -> None:
+    path = tmp_path / "M (x)/A2023-B.bib"
+    path.parent.mkdir()
+    path.write_bytes(found)
+    publish.write(tmp_path, {Path("M (x)/A2023-B.bib"): "@misc{k}\n"}, [])
+    assert path.read_bytes() == b"@misc{k}\n"
+
+
+@pytest.mark.parametrize(
+    ("value", "balanced"),
+    [("a {B} c", True), (r"a \{ c", True), (r"\\{x}", True), ("a {B", False), ("}{", False), (r"\}}", False)],
+)
+def test_brace_balance_skips_escaped_braces(value: str, balanced: bool) -> None:
+    assert publish._balanced(value) is balanced

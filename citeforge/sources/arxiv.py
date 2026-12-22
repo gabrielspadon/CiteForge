@@ -1,4 +1,3 @@
-import pyexpat
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Sequence
@@ -7,10 +6,8 @@ from itertools import batched
 from citeforge.http import HOSTS, Batch, Http, ParseError
 from citeforge.ids import norm_arxiv, split_id, to_id
 from citeforge.model import Author, Fetch, Kind, Record, Rel, Source, Status
+from citeforge.sources import parse_xml
 from citeforge.text import affiliation, clean, is_affiliation, is_group, split_literal
-
-if pyexpat.version_info < (2, 6, 0):
-    raise ImportError(f"expat {pyexpat.version_info} is too old to parse arXiv XML safely; 2.6.0 or newer is required")
 
 HOST = HOSTS["export.arxiv.org"]
 CHUNK = 100
@@ -99,10 +96,7 @@ def parse_entry(node: ET.Element, ids: frozenset[str]) -> Record:
 
 def parse_feed(body: bytes) -> list[ET.Element]:
     """Entries of one Atom feed. An error entry, a wrong root or a totalResults mismatch is a ParseError."""
-    try:
-        root = ET.fromstring(body)  # noqa: S314
-    except ET.ParseError as e:
-        raise ParseError(f"arxiv: {e}") from e
+    root = parse_xml(body, "arxiv")
     if root.tag != f"{{{NS['a']}}}feed":
         raise ParseError(f"arxiv: unexpected root {root.tag}")
     entries = root.findall("a:entry", NS)

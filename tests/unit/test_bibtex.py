@@ -321,3 +321,18 @@ def test_cold_spring_harbor_journal_keeps_its_publisher_and_a_research_square_ar
     )
     rs = record("doi:10.21203/rs.3.rs-1/v1", container=("Some Journal",), publisher="Research Square")
     assert "publisher" not in render(work(rs), Names("Lima2023-X", "Lima2023:X"))
+
+
+_words = st.lists(st.sampled_from(("Sea", "Ice", "Drift", "Noise")), min_size=1, max_size=5).map(" ".join)
+
+
+@given(st.lists(_words, min_size=1, max_size=8))
+def test_a_stem_takes_words_until_no_other_title_starts_the_same(titles: list[str]) -> None:
+    works = [work(record(f"doi:10.1234/{n}", title=t)) for n, t in enumerate(titles)]
+    names = assign_names(works, {})
+    for w, title in zip(works, titles, strict=True):
+        mine, others = title.split(), [t.split() for t in titles if t != title]
+        n = min(2, len(mine))
+        while n < len(mine) and any(o[:n] == mine[:n] for o in others):
+            n += 1
+        assert names[w.key].stem.startswith(f"Spadon2023-{''.join(mine[:n])}")

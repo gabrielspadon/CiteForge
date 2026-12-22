@@ -9,10 +9,8 @@ from pathlib import Path
 
 import httpx
 
-from citeforge import curated, publish, report, roster, state
-from citeforge.cli import _parser
-from citeforge.http import Http
-from citeforge.run import Settings, run
+from citeforge.cli import build, parser
+from citeforge.run import Settings
 from tests.conftest import FIXTURES, fixture_path
 
 _EMAIL = re.compile(rb"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -62,39 +60,24 @@ class Recorder(httpx.BaseTransport):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--roster", type=Path, required=True)
-    parser.add_argument("--curated", type=Path, default=Path("data/curated.toml"))
-    parser.add_argument("--group", type=Path, default=Path("tests/golden/a2i2.csv"))
-    parser.add_argument("--fixtures", type=Path, default=FIXTURES / "golden")
-    parser.add_argument("--work", type=Path, required=True, help="output/, state/ and run/; a fresh one is a cold run")
-    args = parser.parse_args()
-    ns = _parser().parse_args(["--input", str(args.roster), "--output", str(args.work / "output")])
+    options = argparse.ArgumentParser(description=__doc__)
+    options.add_argument("--roster", type=Path, required=True)
+    options.add_argument("--curated", type=Path, default=Path("data/curated.toml"))
+    options.add_argument("--group", type=Path, default=Path("tests/golden/a2i2.csv"))
+    options.add_argument("--fixtures", type=Path, default=FIXTURES / "golden")
+    options.add_argument("--work", type=Path, required=True, help="output/, state/ and run/; a fresh one is a cold run")
+    args = options.parse_args()
+    ns = parser().parse_args(["--input", str(args.roster), "--output", str(args.work / "output")])
     ns.curated, ns.group = str(args.curated), str(args.group)
     ns.state, ns.run = str(args.work / "state"), str(args.work / "run")
     settings = Settings.from_args(ns, {"OPENALEX_API_KEY": ""}, datetime.now(UTC).date(), keyless=True)
-    members = roster.load(settings.input)
-    cur = curated.load(settings.curated)
-    cur.check_members(members)
-    settings.run.mkdir(parents=True, exist_ok=True)
     recorder = Recorder(args.fixtures)
-    with (settings.run / "requests.jsonl").open("w", encoding="utf-8") as log:
-        http = Http(log, {}, transport=recorder)
-        try:
-            group = roster.load_group(settings.group, members)
-            folders = [*(m.dirname for m in members), publish.GROUP_DIR]
-            existing = publish.on_disk(settings.output, folders)
-            result = run(settings, members, group, cur, http, state.load(settings.state), existing)
-        finally:
-            http.close()
-    publish.write(settings.output, result.files, result.stale)
-    report.write(result.report, settings.run, settings.state)
-    state.save(settings.state, result.state)
+    exit_code = build(settings, transport=recorder)
     stale = [p for p in args.fixtures.rglob("*.json.gz") if p not in recorder.served]
     for path in stale:  # a reply this run no longer asks for would only hide a missing fixture
         path.unlink()
-    print(f"recorded on {settings.today}, exit {result.exit_code}, {recorder.misses} fetched live, {len(stale)} pruned")
-    return result.exit_code
+    print(f"recorded on {settings.today}, exit {exit_code}, {recorder.misses} fetched live, {len(stale)} pruned")
+    return exit_code
 
 
 if __name__ == "__main__":
