@@ -1190,3 +1190,74 @@ def test_a_listing_that_gains_a_doi_moves_its_file_while_another_listing_is_down
     assert removed(workdir, SPADON) == {key: f"merged_into:{doi}"}
     (entry,) = [v for k, v in bibs(workdir).items() if k.startswith(SPADON) and b"Maritime traffic" in v]
     assert b"10.1234/kdd23" in entry
+
+
+def _paper_and_copy(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[World, str, str]:
+    """A DataCite paper only ORCID lists, and its preprint, which DBLP lists too; the paper's record links them."""
+    csv = INPUT.replace(f"4OQaVGUAAAAJ,,{YE_ORCID}", f"4OQaVGUAAAAJ,https://dblp.org/pid/7/7,{YE_ORCID}")
+    (workdir / "data/input.csv").write_text(csv, encoding="utf-8")
+    world = default_world()
+    paper, copy, title = "doi:10.4230/lipics.ice.7", "arxiv:2401.00007", "Sea ice kinematics from drifting buoys"
+    _pair(world, paper, copy, title=title)
+    issued = dataclasses.replace(world.crossref.pop(paper), source=Source.DATACITE,
+                                 relations=frozenset({(Rel.VERSION_OF, copy)}))  # fmt: skip
+    world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({paper}), title, 2024))
+    world.dblp_claims["7/7"] = [_dblp("dblp:journals/corr/abs-2401-00007", title, copy)]
+    install(monkeypatch, world)
+    names = {"192/1659": "Gabriel Spadon", "m/StanMatwin": "Stan Matwin", "7/7": "Xiang Ye"}
+    monkeypatch.setattr(
+        dblp, "person", lambda h, p: Result(Fetch.OK, DblpPerson((names[p],), (), tuple(world.dblp_claims[p])))
+    )
+    monkeypatch.setattr(datacite, "by_doi", lambda h, ids: Batch(
+        {i: issued for i in ids if i == paper}, frozenset(ids) - {paper}, frozenset()
+    ))  # fmt: skip
+    return world, paper, copy
+
+
+def test_a_paper_its_listing_drops_waits_a_run_before_its_preprint_replaces_it(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world, paper, copy = _paper_and_copy(workdir, monkeypatch)
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    listed = world.orcid_works[YE_ORCID].pop()
+    assert cli.main([]) == 0
+    assert bibs(workdir) == before
+    assert status(workdir, YE) == "complete"
+    world.orcid_works[YE_ORCID].append(listed)
+    assert cli.main([]) == 0  # back in time, so the count starts again
+    world.orcid_works[YE_ORCID].pop()
+    assert cli.main([]) == 0
+    assert bibs(workdir) == before
+    assert cli.main([]) == 0
+    assert removed(workdir, YE) == {paper: f"merged_into:{copy}"}
+    (entry,) = [v for k, v in bibs(workdir).items() if k.startswith(YE) and b"kinematics" in v]
+    assert b"2401.00007" in entry and b"10.4230" not in entry
+
+
+def test_a_dropped_paper_is_kept_for_as_long_as_another_lookup_of_its_member_fails(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world, _, _ = _paper_and_copy(workdir, monkeypatch)
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    world.orcid_works[YE_ORCID].pop()
+    _fail(monkeypatch, world, "doi:10.1234/ye")
+    for _ in range(4):
+        assert cli.main([]) == 3
+        assert bibs(workdir) == before
+    assert status(workdir, YE) == "partial:registry"
+
+
+def test_the_wait_for_a_dropped_paper_costs_a_co_author_no_file(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world, _, copy = _paper_and_copy(workdir, monkeypatch)
+    key = "dblp:conf/ice/M24"
+    world.dblp_claims["m/StanMatwin"] = [_dblp(key, "Learning how ice moves")]
+    assert cli.main([]) == 0
+    before = {k: v for k, v in bibs(workdir).items() if k.startswith((MATWIN, "a2i2"))}
+    assert any(b"Learning how ice moves" in v for v in before.values())
+    world.orcid_works[YE_ORCID].pop()
+    world.dblp_claims["m/StanMatwin"] = [_dblp(key, "Learning how ice moves", copy)]
+    assert cli.main([]) == 0
+    assert {k: v for k, v in bibs(workdir).items() if k.startswith((MATWIN, "a2i2"))} == before
+    assert (removed(workdir, MATWIN), status(workdir, MATWIN)) == ({}, "complete")
