@@ -911,3 +911,30 @@ def test_a_paper_joins_its_copy_from_two_years_before_it_to_three_after(offset: 
     copy = record("arxiv:2101.00001", source=Source.ARXIV, kind=Kind.PREPRINT, year=2022)
     found, _ = cl.cluster([], reg(copy, record("doi:10.1234/b", year=2022 + offset)), Curated())
     assert len(found) == groups
+
+
+def test_letters_that_trade_places_are_a_typing_slip_and_not_another_paper() -> None:
+    title = "Think outside the box: Making up {} hypotheses from unreliable evidence"
+    a = record("doi:10.31234/osf.io/rqexa_v1", kind=Kind.PREPRINT, title=title.format("causal"))
+    b = record("dblp:conf/cogsci/D25", source=Source.DBLP, kind=Kind.INPROCEEDINGS, title=title.format("casual"))
+    groups, events = cl.cluster([(ME, claim(*b.ids, source=Source.DBLP, rec=b))], reg(a), Curated())
+    assert len(groups) == 1 and [e.kind for e in events] == ["fuzzy_link"]
+
+
+@pytest.mark.parametrize(
+    ("preprint_lead", "paper_lead", "groups"),
+    [
+        (Author("Ignacio Tampe", "Palma"), Author("Ignacio", "Tampe"), 1),
+        (Author("Ignacio", "Tampe"), Author("Ignacio", "Tampe Palma"), 1),
+        (Author("Ignacio", "Tampe"), Author("Rosa Tampe", "Palma"), 1),
+        (Author("Ignacio", "Palma"), Author("Rosa", "Tampe"), 2),
+    ],
+)
+def test_a_surname_split_two_ways_still_names_one_lead_author(
+    preprint_lead: Author, paper_lead: Author, groups: int
+) -> None:
+    rest = (author("Marcelo Mendoza"), author("Evangelos Milios"))
+    a = record("arxiv:2106.03953", source=Source.ARXIV, kind=Kind.PREPRINT, authors=(preprint_lead, *rest))
+    b = record("doi:10.1007/978-3-030-82196-8_60", authors=(paper_lead, *rest))
+    found, _ = cl.cluster([], reg(a, b), Curated())
+    assert len(found) == groups

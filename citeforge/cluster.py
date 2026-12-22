@@ -152,6 +152,7 @@ class _Profile:
     year: int | None
     families: tuple[str, ...]
     record: Record | None = None
+    lead: frozenset[str] = frozenset()  # every word of the first author's name
 
     @property
     def keys(self) -> frozenset[str]:
@@ -171,7 +172,7 @@ def _profile(records: Sequence[Record], claims: Sequence[Pair]) -> _Profile | No
     )
     for r in ranked:
         if r.title:
-            return _Profile(r.title, r.year, _families(r), r)
+            return _Profile(r.title, r.year, _families(r), r, _lead_words(r))
     for _, c in sorted(claims, key=lambda p: (p[1].source.value, sorted(p[1].ids))):
         if c.title:
             return _Profile(c.title, c.year, ())
@@ -182,6 +183,18 @@ def _families(r: Record) -> tuple[str, ...]:
     # an organiser or consortium credited by name is no person, so it never counts as the first author
     people = [a.family for a in r.authors if a.family] or [a.literal for a in r.authors if a.literal]
     return tuple(map(fold, people))
+
+
+def _lead_words(r: Record) -> frozenset[str]:
+    lead = next((a for a in r.authors if a.family), None)
+    return family_keys(f"{lead.given} {lead.family}") if lead else frozenset()
+
+
+def _same_lead(a: _Profile, b: _Profile) -> bool:
+    """Whether one person leads both bylines, though a source may take a middle name for part of the surname."""
+    return bool(family_keys(a.families[0]) & (family_keys(b.families[0]) | b.lead)) or bool(
+        family_keys(b.families[0]) & a.lead
+    )
 
 
 def _shared_authors(a: Sequence[str], b: Sequence[str]) -> float:
@@ -205,7 +218,7 @@ def _byline_fit(pre: _Profile, pub: _Profile) -> Literal["link", "propose"] | No
     if shared < 0.5:
         return None
     # versions often reorder their byline, so a near-identical byline links whoever leads it
-    if shared >= 0.8 or family_keys(pre.families[0]) & family_keys(pub.families[0]):
+    if shared >= 0.8 or _same_lead(pre, pub):
         return "link"
     return "propose"
 
@@ -380,9 +393,9 @@ def _distinct_titles(a: str, b: str) -> bool:
     if len(swaps) != 1:
         return False
     x, y = swaps[0]
-    # a same-length word on another stem (minimum, maximum) names a sibling paper; retitles swap unlike words,
-    # and a number other than a part or a year is a count
-    return len(x) == len(y) and x[:4] != y[:4] and not x.isdigit()
+    # a same-length word on another stem (minimum, maximum) names a sibling paper; retitles swap unlike words, letters
+    # that trade places (casual, causal) are a typing slip, and a number other than a part or a year is a count
+    return len(x) == len(y) and x[:4] != y[:4] and sorted(x) != sorted(y) and not x.isdigit()
 
 
 def _match(a: _Profile, b: _Profile) -> tuple[float, Literal["link", "propose"] | None]:
