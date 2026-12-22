@@ -40,6 +40,8 @@ _PARTICLES = frozenset({
 })  # fmt: skip
 # written with a capital these still open a surname; Van, La and Le are also given names, as in Hai Van Nguyen
 _CAPITAL_PARTICLES = frozenset({"De", "Del", "Di", "El"})
+# the particles a given name in capitals can hold; VAN in "PHAM VAN" and DO in "DO KYUNG" are names
+_GIVEN_PARTICLES = frozenset({"da", "de", "del", "della", "den", "der", "dos", "von"})
 _GROUP = re.compile(
     r"\b(consortium|collaboration|group|network|initiative|committee|team|study|investigators)\b", re.IGNORECASE
 )
@@ -69,7 +71,8 @@ _EMPTY_PART = re.compile(r"\(\s*\)|\[\s*\]|(?<=[,;])\s*[,;]")
 _GIVEN_TOKEN = re.compile(r"[^\W\d_]+")
 _JOINED_INITIALS = re.compile(r"(?<![^\W\d_])[^\W\d_](?:\.[^\W\d_])+(?![^\W\d_])")
 _BARE_INITIALS = re.compile(r"(?<!\S)([^\W\d_a-z]{2,4})\.?(?!\S)")
-_NOT_INITIALS = frozenset({"ii", "iii", "iv", "yu"})  # generations, and one Cyrillic letter
+_NOT_INITIALS = frozenset({"ii", "iii", "iv", "md", "yu"})  # generations, short Mohammed, one Cyrillic letter
+_CONSONANTS = re.compile(r"(?!MD)[B-DF-HJ-NP-TV-XZ]{2,3}")  # initials, as in MJ Adamson
 _LEAKED_INITIAL = re.compile(r"((?:[^\W\d_]\.\s*)+)(?=[^\W\d_]{2})")
 _LEADING_WORD = re.compile(r"\s*([^\W\d_]+)\.?(?![^\W\d_])\s*")
 _latex = LatexNodes2Text()
@@ -222,8 +225,13 @@ def _spaced_initials(given: str) -> str:
     return _BARE_INITIALS.sub(_bare_initials, _JOINED_INITIALS.sub(lambda m: m[0].replace(".", ". "), given))
 
 
-def _recase_name(name: str) -> str:
-    return re.sub(r"[^\W\d_]+", lambda m: w if (w := m[0].lower()) in _PARTICLES else m[0].capitalize(), name)
+def _recase_name(name: str, particles: frozenset[str]) -> str:
+    def word(m: re.Match[str]) -> str:
+        w = m[0].lower()
+        # str.lower() leaves a loose dot behind the dotted capital I of a Turkish name
+        return w if w in particles else m[0][0] + m[0][1:].replace("\u0130", "i").lower()
+
+    return re.sub(r"[^\W\d_]+", word, name)
 
 
 def name_parts(a: Author) -> tuple[str, str]:
@@ -235,7 +243,10 @@ def name_parts(a: Author) -> tuple[str, str]:
         return f"{given} {family}".strip(), ""
     whole = f"{given} {family}"
     if given and whole.isupper() and max(map(len, _GIVEN_TOKEN.findall(whole))) > 3:
-        given, family = _recase_name(given), _recase_name(family)
+        # a particle opens a longer surname; DAS or LE alone is the surname
+        opening = _PARTICLES if " " in family else frozenset()
+        family = _recase_name(family, opening)
+        given = " ".join(w if _CONSONANTS.fullmatch(w) else _recase_name(w, _GIVEN_PARTICLES) for w in given.split())
     elif family.islower() and family.isalpha() and family not in _PARTICLES and given[:1].isupper():
         family = family.capitalize()
     # a middle initial deposited with the family name, and a particle deposited with the given name
