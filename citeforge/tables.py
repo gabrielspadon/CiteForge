@@ -168,7 +168,7 @@ GENERIC_SERIES_NAMES: frozenset[str] = frozenset(
     ]
 )
 
-# the names a style must not lower-case, taken from the titles of the corpus
+# the names a style must not lower-case, taken from the titles of the corpus, but not one that is also a plant
 PROPER_NOUNS: frozenset[str] = frozenset([
     "Ableton", "Adriatic", "Afghanistan", "Africa", "African", "Africans", "Afrocentric", "Alzheimer", "America",
     "American", "Android", "Arabia", "Arabic", "Araucaria", "Arctic", "Asian", "Atlantic", "Bayesian", "Beirut",
@@ -177,17 +177,18 @@ PROPER_NOUNS: frozenset[str] = frozenset([
     "Enterococcus", "Ethiopia", "Ethiopian", "Euler", "European", "Eurorack", "Facebook", "Flickr", "Fourier",
     "Foursquare", "Frechet", "Friedreich", "Fundy", "Gaussian", "Gilead", "Gumbel", "Hanabi", "Hausa", "Hensel",
     "Hessian", "Huntington", "Illumina", "India", "Indian", "Iranian", "Jacobian", "Kalman", "Kenya",
-    "Lachnoanaerobaculum", "Lagrangian", "Landsat", "Langdon", "Latin", "Latinos", "Lempel", "Linux", "Maple",
+    "Lachnoanaerobaculum", "Lagrangian", "Landsat", "Langdon", "Latin", "Latinos", "Lempel", "Linux",
     "Markov", "Markovian", "Mexico", "Microsoft", "Newton", "Nigeria", "Nigerian", "Nordic", "Nova", "Odocoileus",
     "Omicron", "Ontario", "Oore", "Paramecium", "Pareto", "Parkinson", "Parler", "Peromyscus", "Portuguese",
-    "Pseudomonas", "Pyrus", "Python", "Raspberry", "Reddit", "Riemannian", "Rocketbox", "Saharan", "Sarand", "Saudi",
+    "Pseudomonas", "Pyrus", "Python", "Reddit", "Riemannian", "Rocketbox", "Saharan", "Sarand", "Saudi",
     "Scotia", "Scotian", "Serbian", "Shanghai", "Shanxi", "Spanish", "Stackelberg", "Streptococcus", "Swedish",
     "Thalassolituus", "Toronto", "Tourette", "Twitter", "Ubuntu", "Urdu", "Vuitton", "Wasserstein", "Weibo",
     "Weierstrass", "Wheeler", "Wuhan", "Yale", "Zambia", "Ziv",
 ])  # fmt: skip
 REGION_WORDS: frozenset[str] = frozenset(
-    ["East", "Eastern", "New", "North", "Northern", "South", "Southern", "Sub", "West", "Western"]
+    ["East", "Eastern", "North", "Northern", "South", "Southern", "Sub", "West", "Western"]
 )
+NEW_PLACES: frozenset[str] = frozenset(["Brunswick", "Mexico"])  # "New" before "Bayesian" is an adjective
 
 AUTHOR_NAME_SUFFIXES: frozenset[str] = frozenset(["ii", "iii", "iv", "jr", "sr", "v"])
 NAME_HONORIFICS: frozenset[str] = frozenset(["dr", "prof", "mr", "mrs", "ms", "sir"])
