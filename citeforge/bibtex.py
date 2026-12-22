@@ -15,7 +15,7 @@ from citeforge.tables import (
     PUBLISHER_CORRECTIONS,
     VENUE_CASE_CORRECTIONS,
 )
-from citeforge.text import ascii_family, clean, fold, is_group, recase_title, slug_words, tidy_title, untitled
+from citeforge.text import ascii_family, clean, fold, is_group, name_parts, recase_title, slug_words, tidy_title
 
 FIELD_ORDER = (
     "title", "author", "year", "journal", "booktitle", "howpublished", "publisher", "volume", "number", "pages",
@@ -27,6 +27,8 @@ PAGES_MAX_DIGITS = 8
 _ESCAPE_RE = re.compile(r"[\\~^&%$#_{}\u2010\u2011]")
 _SYMBOL = re.compile(r"[\u0370-\u03ff\u2070-\u209c\u2190-\u22ff]")
 _ENSUREMATH = re.compile(r"\{\\ensuremath\{(.+)\}\}")
+# BibTeX takes the first byte of a curly quote for the initial of a nickname, and passes over a plain one
+_NAME_QUOTES = str.maketrans({"\u2018": "`", "\u2019": "'", "\u201c": "``", "\u201d": "''"})
 _INITIAL = re.compile(r"(?<![^\W\d_])[\u00c0-\u024f]")
 _PAGE_DASH = re.compile(r"\s*[-‐-―−]+\s*")  # noqa: RUF001
 _PAGE_PART_SPLIT = re.compile(r"[-–—,\s]+")  # noqa: RUF001
@@ -124,16 +126,22 @@ def _breaks_slot(part: str) -> bool:
     return "," in part or any(w[:1].islower() or w.lower() == "and" for w in re.split(r"[\s~-]+", part) if w)
 
 
+def _brace_words(given: str) -> str:
+    """Brace the words that would end the given names, and only those, so a style still abbreviates every other word."""
+    if _breaks_slot(given) and ("," in given or not re.match(r"[^\W\d_]", given)):
+        return "{" + given + "}"
+    return " ".join("{" + w + "}" if _breaks_slot(w) else w for w in given.split())
+
+
 def _name(a: Author) -> str:
-    family = clean(a.family).strip(",; ")
+    given, family = name_parts(a)
     if not family:
-        literal = escape(clean(a.literal or a.given), "author")
+        literal = escape(given, "author")
         return "{" + literal + "}" if literal else ""
-    given, family = escape(untitled(clean(a.given)).strip(",; "), "author"), escape(family, "author")
+    given, family = (escape(part, "author").translate(_NAME_QUOTES) for part in (given, family))
     if len(family.split()) > 1 or _breaks_slot(family):
         family = "{" + family + "}"
-    if _breaks_slot(given):
-        given = "{" + given + "}"
+    given = _brace_words(given)
     return _tex_initials(f"{given} {family}" if given else family)
 
 
