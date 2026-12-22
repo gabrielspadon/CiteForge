@@ -1,7 +1,6 @@
 import json
 import re
-from collections.abc import Iterable, Mapping, Sequence
-from itertools import batched
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from typing import Any
 from urllib.parse import quote
 
@@ -12,7 +11,9 @@ from citeforge.tables import CROSSREF_KINDS, CROSSREF_RELATIONS, CROSSREF_UPDATE
 from citeforge.text import affiliation, clean, fold
 
 HOST = HOSTS["api.crossref.org"]
-CHUNK = 50
+# A list request takes about 5 s for 1 DOI or 200, so each carries as many as the server's URL limit of 8000 allows.
+FILTER_CHARS = 6800
+MIN_ROWS = 100
 _CONFERENCE = re.compile(r"\b(proceedings|conference|workshop|symposium)\b", re.IGNORECASE)
 SEARCH_ROWS = 5
 _STATUS = {Rel.RETRACTS: Status.RETRACTED, Rel.WITHDRAWS: Status.WITHDRAWN}
@@ -20,8 +21,23 @@ _STATUS = {Rel.RETRACTS: Status.RETRACTED, Rel.WITHDRAWS: Status.WITHDRAWN}
 _YEAR_FIELDS = (("published-print",), ("journal-issue", "published-print"), ("issued",), ("approved",), ("posted",))
 
 
+def _chunks(ids: Iterable[str]) -> Iterator[list[str]]:
+    """Consecutive ids whose percent-encoded filter stays under FILTER_CHARS."""
+    chunk: list[str] = []
+    size = 0
+    for work_id in ids:
+        need = len(quote(f"{work_id},", safe=""))
+        if chunk and size + need > FILTER_CHARS:
+            yield chunk
+            chunk, size = [], 0
+        chunk.append(work_id)
+        size += need
+    if chunk:
+        yield chunk
+
+
 def by_doi(http: Http, ids: Sequence[str]) -> Batch:
-    """Look up doi: ids, 50 per call; an id a short reply left out is asked for once more before it counts as failed."""
+    """Look up doi: ids in batches; an id a short reply left out is asked for once more, then on its own."""
     found: dict[str, Record] = {}
     missing: set[str] = set()
     failed: set[str] = set()
@@ -31,11 +47,17 @@ def by_doi(http: Http, ids: Sequence[str]) -> Batch:
         (singles if "," in split_id(work_id)[1] else batches).append(work_id)
     for last in (False, True):
         left_out: list[str] = []
-        for chunk in batched(batches, CHUNK, strict=False):
-            params = {"filter": ",".join(f"doi:{split_id(i)[1]}" for i in chunk), "rows": str(2 * CHUNK)}
+        chunks = list(_chunks(batches))
+        for chunk in chunks:
+            params = {"filter": ",".join(chunk), "rows": str(max(MIN_ROWS, 2 * len(chunk)))}
             reply = http.get(HOST, "/works", params)
-            if reply.status == 400 and len(chunk) > 1:
-                singles.extend(chunk)
+            if reply.status == 400:
+                # one DOI Crossref refuses fails the whole request, so halve down to it
+                if len(chunk) == 1:
+                    singles += chunk
+                else:
+                    half = len(chunk) // 2
+                    chunks += [chunk[:half], chunk[half:]]
                 continue
             if reply.fetch is not Fetch.OK:
                 failed.update(chunk)
@@ -52,7 +74,8 @@ def by_doi(http: Http, ids: Sequence[str]) -> Batch:
             if complete:
                 missing |= unmatched
             elif last:
-                failed |= unmatched
+                # the filter can count a DOI and still leave it out, while its own route serves it
+                singles += sorted(unmatched)
             else:
                 left_out += sorted(unmatched)
         batches = left_out

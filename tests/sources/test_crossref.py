@@ -150,16 +150,35 @@ def test_request_shape_is_generic_and_chunked(clock: FakeClock) -> None:
         seen.append(request)
         return answer_filter(request)
 
-    ids = [f"doi:10.1000/x{n:03d}" for n in range(120)]
+    ids = [f"doi:10.1000/x{n:03d}(é)" for n in range(420)]
     batch = crossref.by_doi(make_http(handle, clock), list(reversed(ids)))
     assert set(batch.found) == set(ids) and not batch.missing and not batch.failed
-    assert [len(filter_dois(r)) for r in seen] == [50, 50, 20]
+    assert [len(filter_dois(r)) for r in seen] == [194, 194, 32]
+    assert [r.url.params["rows"] for r in seen] == ["388", "388", "100"]
     assert [i for r in seen for i in filter_dois(r)] == [i.removeprefix("doi:") for i in ids]
     for r in seen:
-        assert r.url.path == "/works" and r.url.params["rows"] == "100"
+        # Crossref answers 431 to a URL of 8033 characters and 414 to one of 11333
+        assert r.url.path == "/works" and len(str(r.url)) < 7000
         assert r.headers["user-agent"] == USER_AGENT
         assert "mailto" not in str(r.url) and "mailto" not in r.headers.get("user-agent", "")
     assert crossref.by_doi(make_http(handle, clock), []) == crossref.Batch({}, frozenset(), frozenset())
+
+
+def test_one_refused_doi_costs_its_batch_a_few_halvings_and_not_a_lookup_per_doi(clock: FakeClock) -> None:
+    singles: list[str] = []
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        if request.url.path != "/works":
+            singles.append(request.url.path)
+            return httpx.Response(404, headers={"content-type": "text/plain"}, content=b"Resource not found.")
+        return synthetic("validation_400") if "10.1000/x077" in filter_dois(request) else answer_filter(request)
+
+    ids = {f"doi:10.1000/x{n:03d}" for n in range(128)}
+    http = make_http(handle, clock)
+    batch = crossref.by_doi(http, sorted(ids))
+    assert batch.missing == {"doi:10.1000/x077"} and set(batch.found) == ids - batch.missing and not batch.failed
+    assert singles == ["/works/10.1000/x077"]
+    assert http.stats()["api.crossref.org"]["requests"] == 16
 
 
 def test_rejected_chunk_falls_back_to_single_lookups(clock: FakeClock) -> None:
@@ -202,10 +221,11 @@ def test_unreadable_chunk_fails_without_reading_as_missing(clock: FakeClock, pay
         calls += 1
         return synthetic(payload) if "x000" in request.url.params["filter"] else answer_filter(request)
 
-    ids = [f"doi:10.1000/x{n:03d}" for n in range(60)]
+    ids = [f"doi:10.1000/x{n:03d}" for n in range(300)]
     batch = crossref.by_doi(make_http(handle, clock), ids)
-    assert batch.failed == set(ids[:50])
-    assert set(batch.found) == set(ids[50:])
+    first = next(crossref._chunks(ids))
+    assert batch.failed == set(first) and len(first) < 300
+    assert set(batch.found) == set(ids) - batch.failed
     assert not batch.missing
 
 
@@ -214,11 +234,27 @@ def test_empty_result_reads_as_missing(clock: FakeClock) -> None:
     assert batch.missing == {"doi:10.1000/a", "doi:10.1000/b"} and not batch.failed and not batch.found
 
 
-def test_truncated_listing_marks_unmatched_failed(clock: FakeClock) -> None:
-    batch = crossref.by_doi(
-        make_http(respond(work_list(item("10.1000/a"), total=2)), clock), ["doi:10.1000/a", "doi:10.1000/b"]
-    )
-    assert set(batch.found) == {"doi:10.1000/a"} and batch.failed == {"doi:10.1000/b"} and not batch.missing
+@pytest.mark.parametrize(
+    ("reply", "outcome"),
+    [
+        (json_response({"status": "ok", "message-type": "work", "message": item("10.1145/3375890")}), "found"),
+        (httpx.Response(404, headers={"content-type": "text/plain"}, content=b"Resource not found."), "missing"),
+        (httpx.Response(200, headers={"content-type": "application/json"}, content=b"{"), "failed"),
+    ],
+)
+def test_a_doi_the_filter_counts_but_leaves_out_is_looked_up_on_its_own(
+    clock: FakeClock, reply: httpx.Response, outcome: str
+) -> None:
+    def handle(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/works":
+            found = [d for d in filter_dois(request) if d != "10.1145/3375890"]
+            return json_response(work_list(*map(item, found), total=len(filter_dois(request))))
+        return reply
+
+    batch = crossref.by_doi(make_http(handle, clock), ["doi:10.1000/a", "doi:10.1145/3375890"])
+    assert "doi:10.1000/a" in batch.found
+    for name in ("found", "missing", "failed"):
+        assert ("doi:10.1145/3375890" in getattr(batch, name)) is (name == outcome), name
 
 
 def test_malformed_item_fails_only_its_doi(clock: FakeClock) -> None:
@@ -577,7 +613,7 @@ def test_bilingual_titles_are_kept_as_alternates() -> None:
 
 
 def test_dois_a_short_reply_left_out_are_asked_for_once_more(clock: FakeClock) -> None:
-    ids = [f"doi:10.1000/{n:03d}" for n in range(120)]
+    ids = [f"doi:10.1000/{n:03d}" for n in range(700)]
     asked: list[list[str]] = []
 
     def handle(request: httpx.Request) -> httpx.Response:
@@ -588,9 +624,9 @@ def test_dois_a_short_reply_left_out_are_asked_for_once_more(clock: FakeClock) -
         return json_response(work_list(*map(item, shown), total=len(known)))
 
     batch = crossref.by_doi(make_http(handle, clock), ids)
-    assert [len(a) for a in asked] == [50, 50, 20, 7]
-    assert asked[3] == [f"10.1000/{n:03d}" for n in (0, 1, 2, 7, 100, 101, 102)]
-    assert batch.missing == {"doi:10.1000/007"} and not batch.failed and len(batch.found) == 119
+    assert [len(a) for a in asked] == [309, 309, 82, 7]
+    assert asked[3] == [f"10.1000/{n:03d}" for n in (0, 1, 2, 7, 618, 619, 620)]
+    assert batch.missing == {"doi:10.1000/007"} and not batch.failed and len(batch.found) == 699
 
 
 @pytest.mark.parametrize(
