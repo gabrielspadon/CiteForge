@@ -493,6 +493,16 @@ def test_one_publisher_has_one_spelling() -> None:
     assert preprint_server(preprint) == "Zenodo"
 
 
+def test_a_new_stem_is_long_enough_to_read_and_an_old_one_stays() -> None:
+    a = _w("10.1234/a", "“I Let Depression and Anxiety Drown Me”: A study", "Oduntan")
+    b = _w("10.1234/b", "It’s not the arrow, it’s the archer", "Lia")  # noqa: RUF001
+    names = assign_names([a, b], {})
+    assert names[a.key].stem == "Oduntan2023-ILetDepression"
+    assert names[b.key].stem == "Lia2023-ItsNotArrow"
+    old = {b.key: Names("Lia2023-ItS", "Lia2023:ItSNotArrow")}
+    assert assign_names([a, b], old)[b.key] == old[b.key]
+
+
 @pytest.mark.parametrize(
     ("tag", "printed"),
     [("en", "english"), ("pt-BR", "portuguese"), ("fre", "french"), ("Hausa", "hausa"), ("xx", None)],

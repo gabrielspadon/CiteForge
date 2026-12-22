@@ -36,6 +36,7 @@ FIELD_ORDER = (
     "doi", "url", "eprint", "archiveprefix", "primaryclass", "editor", "school", "institution", "language",
 )  # fmt: skip
 STEM_MAX = 60
+STEM_WORDS_MIN = 10
 FAMILY_MAX = 40
 PAGES_MAX_DIGITS = 8
 _ESCAPE_RE = re.compile(r"[\\~^&%$#_{}\u2010\u2011]")
@@ -348,7 +349,7 @@ def assign_names(works: Sequence[Work], previous: Mapping[str, Names]) -> dict[s
         for w in group:
             mine = tuple(words[w.key])
             n = min(2, len(mine))
-            while n < len(mine) and shared[mine[:n]] > 1:
+            while n < len(mine) and (shared[mine[:n]] > 1 or len("".join(mine[:n])) < STEM_WORDS_MIN):
                 n += 1
             stem = _claim(f"{base}-{''.join(mine[:n])}" if mine else base, taken, STEM_MAX)
             citekey = _claim(f"{base}:{''.join(mine[: max(n, 4)])}" if mine else base, keys, None)
