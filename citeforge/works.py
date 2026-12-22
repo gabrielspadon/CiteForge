@@ -54,7 +54,8 @@ _FRONT = re.compile(
 )
 _NOTICE = re.compile(r"^(corrections? to|correction:|erratum|corrigendum|expression of concern)\b", re.I)
 _RETRACTION = re.compile(r"^retraction\b", re.I)
-_PAGE_RANGE = re.compile(r"(\d+)\s*[-\u2013\u2014]+\s*(\d+)")
+# LIPIcs numbers a paper's pages as 57:1-57:5
+_PAGE_RANGE = re.compile(r"(?:\w+:)?(\d+)\s*[-\u2013\u2014]+\s*(?:\w+:)?(\d+)")
 _ABSTRACT = re.compile(r"^[A-Z]{0,2}\d{1,4}(?:\.\d{1,3}\.?|\.)\s+(?=[A-Z])")
 _ABSTRACT_PAGES = re.compile(r"^(S\d|e?\d+$)")
 _BOOK_DOI = re.compile(r"(?<!\d)97[89](?:-?\d){10}(?!\d)")
@@ -122,6 +123,11 @@ def page_span(pages: str | None) -> int | None:
     if len(last) < len(first):
         last = first[: len(first) - len(last)] + last
     return int(last) - int(first) + 1
+
+
+def _first_of_range(first: str, pages: str | None) -> bool:
+    m = _PAGE_RANGE.fullmatch((pages or "").strip())
+    return m is not None and m[1] == first != m[2]
 
 
 def _research_paper(r: Record, kind: Kind) -> bool:
@@ -199,8 +205,10 @@ def _primary(records: Sequence[Record]) -> Record:
             r.source in REGISTRIES and not secondary,
             r.source is Source.CURATED,
             r.source is Source.DBLP and not secondary,
-            r.source in REGISTRIES,
+            # an author's own deposit on ResearchGate or Zenodo is the weaker copy of an arXiv paper
+            r.source in REGISTRIES and not (r.source is Source.DATACITE and kind is Kind.PREPRINT),
             r.source is Source.ARXIV,
+            r.source in REGISTRIES,
             r.source is Source.DBLP,
         )
         tier = next((n for n, hit in enumerate(tiers) if hit), len(tiers))
@@ -298,6 +306,12 @@ def build(g: Group, curated: Curated) -> tuple[Work, tuple[Event, ...]]:
         if donor is not None:
             updates[name] = getattr(donor, name)
             provenance[name] = donor.source
+    # JAMA and Inderscience deposit only the first page of a paper
+    if _ONE_PAGE.fullmatch(first := (primary.pages or "")):
+        ranged = [r for r in records if r.kind is not Kind.PREPRINT and _first_of_range(first, r.pages)]
+        if ranged:
+            whole = min(ranged, key=_record_order)
+            updates["pages"], provenance["pages"] = whole.pages, whole.source
     people = [a for a in primary.authors if a.family]
     if not people:
         donor = next((d for d in donors if any(a.family for a in d.authors)), None)
