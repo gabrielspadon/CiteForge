@@ -1,7 +1,7 @@
 {
   "coverage": {
     "claimed": 1518,
-    "emitted": 1416,
+    "emitted": 1415,
     "items": [
       {
         "id": "doi:10.1093/nar/gkz935",
@@ -304,6 +304,12 @@
         "title": "UNLPSat TextGraphs-16 Natural Language Premise Selection task: Unsupervised Natural Language Premise Selection in mathematical text using sentence-MPNet"
       },
       {
+        "id": "doi:10.20944/preprints202302.0473",
+        "member": "Neethirajan (8VZwF0sAAAAJ)",
+        "reason": "kind:other",
+        "title": "The Significance and Ethics of Digital Livestock Farming"
+      },
+      {
         "id": "doi:10.3389/fanim.2022.1069387",
         "member": "Neethirajan (8VZwF0sAAAAJ)",
         "reason": "kind:editorial",
@@ -402,7 +408,7 @@
       {
         "id": "doi:10.15779/z38s756m3m",
         "member": "Rosborough (kG4oQmsAAAAJ)",
-        "reason": "kind:front_matter",
+        "reason": "kind:other",
         "title": "Toward a Canadian right to repair : opportunities and challenges"
       },
       {
@@ -426,19 +432,19 @@
       {
         "id": "",
         "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "search_deferred",
+        "reason": "search_missed",
         "title": "Multimedia Information Retrieval of Broadcast News"
       },
       {
         "id": "",
         "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "search_deferred",
+        "reason": "search_missed",
         "title": "Postcard Memories: Analysis of preliminary usability studies of a mobile postcard application geared towards older adults with Early Stage Dementia of the Alzheimer's type"
       },
       {
         "id": "",
         "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "search_deferred",
+        "reason": "reject:out_of_window",
         "title": "Manifold Learning for Embedding Multivariate Variable-length Sequences with an Application to Similarity Search"
       },
       {
@@ -450,7 +456,7 @@
       {
         "id": "",
         "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "search_deferred",
+        "reason": "search_missed",
         "title": "Jeanne Sinclair"
       },
       {
@@ -462,7 +468,7 @@
       {
         "id": "",
         "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "search_deferred",
+        "reason": "search_missed",
         "title": "Perceptually induced speech motor representations"
       },
       {
@@ -622,19 +628,18 @@
     "counts": {
       "author_affiliation_dropped": 32,
       "author_repeat_dropped": 1462,
-      "crosswalk_rejected": 2,
-      "doi_dead": 3,
-      "doi_detached": 52,
+      "crosswalk_rejected": 3,
+      "doi_detached": 46,
       "doi_review": 9,
-      "fuzzy_link": 438,
+      "fuzzy_link": 434,
       "group_author": 14,
       "link_proposal": 39,
-      "link_refused": 2,
+      "link_refused": 3,
       "openalex_id_merged": 1,
-      "search_deferred": 14,
-      "search_linked": 450,
-      "search_missed": 212,
-      "search_review": 15
+      "pending": 9,
+      "search_linked": 455,
+      "search_missed": 215,
+      "search_review": 16
     },
     "items": [
       [
@@ -9610,26 +9615,14 @@
       [
         "crosswalk_rejected",
         null,
+        "doi:10.20944/preprints202302.0473",
+        "doi:10.20944/preprints202302.0473.v1 via orcid"
+      ],
+      [
+        "crosswalk_rejected",
+        null,
         "doi:10.60692/8h1pr-ph791",
         "doi:10.60692/spkyy-jzb28 via orcid"
-      ],
-      [
-        "doi_dead",
-        "Neethirajan (8VZwF0sAAAAJ)",
-        "doi:10.20944/preprints202302.0473",
-        "The Significance and Ethics of Digital Livestock Farming"
-      ],
-      [
-        "doi_dead",
-        "Orji (-1cHtBQAAAAJ)",
-        "doi:10.1145/3320435.332047",
-        "Personalization of persuasive technology in higher education"
-      ],
-      [
-        "doi_dead",
-        "Zincir-Heywood (F9nG0F4AAAAJ)",
-        "doi:10.1145/3551662.3560928",
-        "Implementation of a Decentralized Traffic Congestion Avoidance Mechanism for VANETs"
       ],
       [
         "doi_detached",
@@ -9807,12 +9800,6 @@
       ],
       [
         "doi_detached",
-        "Maguire (rHFCtWwAAAAJ)",
-        "doi:10.5281/zenodo.20394760",
-        "beiko-lab/sarand: v2.0.3 | beiko-lab/sarand: v2.0.3"
-      ],
-      [
-        "doi_detached",
         "Mattheisen (uhlDFm4AAAAJ)",
         "doi:10.1038/s41467-017-02769-6",
         "Improving genetic prediction by leveraging genetic correlations among human diseases and traits | Improving genetic prediction by leveraging genetic correlations among human diseases and traits"
@@ -9843,12 +9830,6 @@
       ],
       [
         "doi_detached",
-        "Oore (cI0dYX4AAAAJ)",
-        "doi:10.5281/zenodo.25466238",
-        "SmartLooper: a Framework for Personalized Human-AI Musical Improvisation | SmartLooper: a Framework for Personalized Human-AI Musical Improvisation"
-      ],
-      [
-        "doi_detached",
         "Orji (-1cHtBQAAAAJ)",
         "doi:10.1145/3314183.3323856",
         "Driving persuasive games with personal EEG devices: Strengths and weaknesses | UMAP 2019 HAAPIE (Human Aspects in Adaptive and Personalized Interactive Environments) Workshop Chairs' Welcome"
@@ -9867,18 +9848,6 @@
       ],
       [
         "doi_detached",
-        "Reilly (fZ56s2EAAAAJ)",
-        "doi:10.20380/gi2018.10",
-        "It's the gesture that (re)Counts: Annotating while running to recall affective experience | MLS2: Sharpness Field Extraction Using CNN for Surface Reconstruction"
-      ],
-      [
-        "doi_detached",
-        "Rosborough (kG4oQmsAAAAJ)",
-        "doi:10.15779/z38s756m3m",
-        "Toward a Canadian right to repair : opportunities and challenges | Front Matter – Volume 37, Issue 4"
-      ],
-      [
-        "doi_detached",
         "Rudzicz (elXOB1sAAAAJ)",
         "doi:10.3233/shti190510",
         "AutoScribe: Extracting Clinically Pertinent Information from Patient-Clinician Dialogues | AutoScribe: Extracting Clinically Pertinent Information from Patient-Clinician Dialogues"
@@ -9888,12 +9857,6 @@
         "Rudzicz (elXOB1sAAAAJ)",
         "doi:10.3233/shti190510",
         "AutoScribe: Extracting Clinically Pertinent Information from Patient-Clinician Dialogues | AutoScribe: Extracting Clinically Pertinent Information from Patient-Clinician Dialogues"
-      ],
-      [
-        "doi_detached",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "doi:10.5281/zenodo.20302536",
-        "PREVALENCE OF ANKLE PAIN AND PLANTAR FASCIITIS AMONG TEACHERS | PREVALENCE OF ANKLE PAIN AND PLANTAR FASCIITIS AMONG TEACHERS"
       ],
       [
         "doi_detached",
@@ -9936,12 +9899,6 @@
         "Zincir-Heywood (F9nG0F4AAAAJ)",
         "doi:10.1504/ijics.2021.117401",
         "Modelling and visualising SSH brute force attack behaviours through a hybrid learning framework | Modelling and visualising SSH brute force attack behaviours through a hybrid learning framework"
-      ],
-      [
-        "doi_detached",
-        "Zincir-Heywood (F9nG0F4AAAAJ)",
-        "doi:10.21227/mtqa-sw89",
-        "DALHOUSIE NIMS LAB ATTACK IOT DATASET 2025-2 | \"DALHOUSIE NIMS LAB ATTACK IOT DATASET 2025-2\""
       ],
       [
         "doi_review",
@@ -11992,12 +11949,6 @@
       [
         "fuzzy_link",
         null,
-        "doi:10.21203/rs.3.rs-5258646/v1",
-        "doi:10.2139/ssrn.4699451"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "doi:10.2139/ssrn.4009376",
         "doi:10.1007/978-3-031-60898-8_1"
       ],
@@ -12018,12 +11969,6 @@
         null,
         "doi:10.2139/ssrn.4939071",
         "doi:10.2139/ssrn.4942608"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "doi:10.2139/ssrn.5184930",
-        "doi:10.1007/s42979-026-05507-2"
       ],
       [
         "fuzzy_link",
@@ -12160,20 +12105,8 @@
       [
         "fuzzy_link",
         null,
-        "doi:10.64898/2026.02.10.26345998",
-        "doi:10.7717/peerj.21916"
-      ],
-      [
-        "fuzzy_link",
-        null,
         "doi:10.64898/2026.07.30.741878",
         "doi:10.1016/j.jns.2026.126267"
-      ],
-      [
-        "fuzzy_link",
-        null,
-        "doi:10.64898/2026.08.28.747955",
-        "doi:10.1093/femsmc/xtag061"
       ],
       [
         "fuzzy_link",
@@ -12946,6 +12879,12 @@
       [
         "link_refused",
         null,
+        "arxiv:2005.07644",
+        "doi:10.4230/lipics.isaac.2020.57"
+      ],
+      [
+        "link_refused",
+        null,
         "doi:10.1097/00000658-900000000-95490",
         "doi:10.1097/sla.0000000000002877"
       ],
@@ -12962,88 +12901,58 @@
         "A5030616863"
       ],
       [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771103",
-        "member request cap reached"
+        "pending",
+        "Maguire (rHFCtWwAAAAJ)",
+        "doi:10.5281/zenodo.20394760",
+        "pending:registry"
       ],
       [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771115",
-        "member request cap reached"
+        "pending",
+        "Neethirajan (8VZwF0sAAAAJ)",
+        "doi:10.20944/preprints202302.0473",
+        "pending:registry"
       ],
       [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771170",
-        "member request cap reached"
+        "pending",
+        "Oore (cI0dYX4AAAAJ)",
+        "doi:10.5281/zenodo.25466238",
+        "pending:registry"
       ],
       [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771204",
-        "member request cap reached"
+        "pending",
+        "Orji (-1cHtBQAAAAJ)",
+        "doi:10.1145/3320435.332047",
+        "pending:registry"
       ],
       [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771206",
-        "member request cap reached"
+        "pending",
+        "Reilly (fZ56s2EAAAAJ)",
+        "doi:10.20380/gi2018.10",
+        "pending:registry"
       ],
       [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771218",
-        "member request cap reached"
+        "pending",
+        "Rosborough (kG4oQmsAAAAJ)",
+        "doi:10.15779/z38s756m3m",
+        "pending:registry"
       ],
       [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771235",
-        "member request cap reached"
+        "pending",
+        "Sajjad (t3BH6NkAAAAJ)",
+        "doi:10.5281/zenodo.20302536",
+        "pending:registry"
       ],
       [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771250",
-        "member request cap reached"
+        "pending",
+        "Zincir-Heywood (F9nG0F4AAAAJ)",
+        "doi:10.1145/3551662.3560928",
+        "pending:registry"
       ],
       [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771254",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771256",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771266",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771292",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771384",
-        "member request cap reached"
-      ],
-      [
-        "search_deferred",
-        "Rudzicz (elXOB1sAAAAJ)",
-        "orcidwork:0000-0002-1139-3423/142771385",
-        "member request cap reached"
+        "pending",
+        "Zincir-Heywood (F9nG0F4AAAAJ)",
+        "doi:10.21227/mtqa-sw89",
+        "pending:registry"
       ],
       [
         "search_linked",
@@ -13187,13 +13096,13 @@
         "search_linked",
         "Lahoud (Fnkc3a4AAAAJ)",
         "orcidwork:0000-0003-2218-5088/139525764",
-        "listed doi:10.1109/wcnc.2017.7925934"
+        "doi:10.1109/wcnc.2017.7925934"
       ],
       [
         "search_linked",
         "Maguire (rHFCtWwAAAAJ)",
         "orcidwork:0000-0002-1203-9514/156204748",
-        "listed doi:10.1098/rsob.170184"
+        "doi:10.1098/rsob.170184"
       ],
       [
         "search_linked",
@@ -13325,7 +13234,7 @@
         "search_linked",
         "Maguire (rHFCtWwAAAAJ)",
         "orcidwork:0000-0002-1203-9514/156204775",
-        "listed doi:10.1177/14614448231176777"
+        "doi:10.1177/14614448231176777"
       ],
       [
         "search_linked",
@@ -13361,7 +13270,7 @@
         "search_linked",
         "Maguire (rHFCtWwAAAAJ)",
         "orcidwork:0000-0002-1203-9514/156204784",
-        "listed doi:10.1111/cars.12460"
+        "doi:10.1111/cars.12460"
       ],
       [
         "search_linked",
@@ -13529,7 +13438,7 @@
         "search_linked",
         "Matwin (rCoJeuYAAAAJ)",
         "orcidwork:0000-0001-6629-8434/209426033",
-        "listed doi:10.1007/s41666-021-00111-w"
+        "doi:10.1007/s41666-021-00111-w"
       ],
       [
         "search_linked",
@@ -13637,7 +13546,7 @@
         "search_linked",
         "Matwin (rCoJeuYAAAAJ)",
         "orcidwork:0000-0001-6629-8434/209426133",
-        "listed doi:10.1007/978-3-319-89656-4_42"
+        "doi:10.1007/978-3-319-89656-4_42"
       ],
       [
         "search_linked",
@@ -13655,7 +13564,7 @@
         "search_linked",
         "Matwin (rCoJeuYAAAAJ)",
         "orcidwork:0000-0001-6629-8434/209426143",
-        "listed doi:10.1007/978-3-319-89656-4_24"
+        "doi:10.1007/978-3-319-89656-4_24"
       ],
       [
         "search_linked",
@@ -13667,7 +13576,7 @@
         "search_linked",
         "Matwin (rCoJeuYAAAAJ)",
         "orcidwork:0000-0001-6629-8434/209426146",
-        "listed doi:10.1609/aaai.v32i1.12015"
+        "doi:10.1609/aaai.v32i1.12015"
       ],
       [
         "search_linked",
@@ -13703,7 +13612,7 @@
         "search_linked",
         "Matwin (rCoJeuYAAAAJ)",
         "orcidwork:0000-0001-6629-8434/65511259",
-        "listed doi:10.1609/aaai.v32i1.12015"
+        "doi:10.1609/aaai.v32i1.12015"
       ],
       [
         "search_linked",
@@ -13787,7 +13696,7 @@
         "search_linked",
         "Matwin (rCoJeuYAAAAJ)",
         "orcidwork:0000-0001-6629-8434/91636511",
-        "listed doi:10.18653/v1/w18-5114"
+        "doi:10.18653/v1/w18-5114"
       ],
       [
         "search_linked",
@@ -13901,7 +13810,7 @@
         "search_linked",
         "Neethirajan (8VZwF0sAAAAJ)",
         "orcidwork:0000-0003-0990-0235/152568144",
-        "listed doi:10.1016/b978-0-12-814130-4.00007-5"
+        "doi:10.1016/b978-0-12-814130-4.00007-5"
       ],
       [
         "search_linked",
@@ -14039,7 +13948,7 @@
         "search_linked",
         "Oore (cI0dYX4AAAAJ)",
         "orcidwork:0000-0002-8130-3569/94983170",
-        "listed arxiv:1808.03715"
+        "doi:10.1007/s00521-018-3758-9"
       ],
       [
         "search_linked",
@@ -14123,7 +14032,7 @@
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/102947303",
-        "listed doi:10.1007/s41666-021-00111-w"
+        "doi:10.1007/s41666-021-00111-w"
       ],
       [
         "search_linked",
@@ -14225,103 +14134,103 @@
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571855",
-        "listed doi:10.1007/978-3-319-91244-8_45"
+        "doi:10.1007/978-3-319-91244-8_45"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571869",
-        "listed doi:10.1007/s41666-018-0026-9"
+        "doi:10.1007/s41666-018-0026-9"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571870",
-        "listed doi:10.1145/3213586.3225246"
+        "doi:10.1145/3213586.3225246"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571871",
-        "listed doi:10.1145/3209219.3209240"
+        "doi:10.1145/3209219.3209240"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571872",
-        "listed doi:10.3390/mti2020018"
+        "doi:10.3390/mti2020018"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571874",
-        "listed doi:10.1145/3209219.3209239"
+        "doi:10.1145/3209219.3209239"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571875",
-        "listed doi:10.1145/3283458.3283530"
+        "doi:10.1145/3283458.3283530"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571876",
-        "listed doi:10.1145/3283458.3283467"
+        "doi:10.1145/3283458.3283467"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571877",
-        "listed doi:10.1145/3283458.3283516"
+        "doi:10.1145/3283458.3283516"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571878",
-        "listed doi:10.1145/3283458.3283515"
+        "doi:10.1145/3283458.3283515"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571880",
-        "listed doi:10.1145/3283458.3283490"
+        "doi:10.1145/3283458.3283490"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571881",
-        "listed doi:10.1145/3283458.3283526"
+        "doi:10.1145/3283458.3283526"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571882",
-        "listed doi:10.1145/3283458.3283479"
+        "doi:10.1145/3283458.3283479"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571883",
-        "listed doi:10.1145/3283458.3283463"
+        "doi:10.1145/3283458.3283463"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571884",
-        "listed doi:10.1145/3283458.3283464"
+        "doi:10.1145/3283458.3283464"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571885",
-        "listed doi:10.1145/3283458.3283472"
+        "doi:10.1145/3283458.3283472"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571889",
-        "listed doi:10.14236/ewic/hci2018.15"
+        "doi:10.14236/ewic/hci2018.15"
       ],
       [
         "search_linked",
@@ -14333,31 +14242,31 @@
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571892",
-        "listed doi:10.1097/pr9.0000000000000686"
+        "doi:10.1097/pr9.0000000000000686"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571893",
-        "listed doi:10.1109/iciot.2018.00028"
+        "doi:10.1109/iciot.2018.00028"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571894",
-        "listed doi:10.1504/ijsami.2018.094810"
+        "doi:10.1504/ijsami.2018.094810"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571895",
-        "listed doi:10.1109/fie.2018.8658590"
+        "doi:10.1109/fie.2018.8658590"
       ],
       [
         "search_linked",
         "Orji (-1cHtBQAAAAJ)",
         "orcidwork:0000-0001-6152-8034/71571896",
-        "listed doi:10.1109/fie.2018.8658733"
+        "doi:10.1109/fie.2018.8658733"
       ],
       [
         "search_linked",
@@ -14537,7 +14446,7 @@
         "search_linked",
         "Poitras (TNaVSQwAAAAJ)",
         "orcidwork:0000-0003-0563-7978/94413414",
-        "listed doi:10.4018/978-1-5225-5469-1.ch039"
+        "doi:10.4018/978-1-5225-5469-1.ch039"
       ],
       [
         "search_linked",
@@ -14638,14 +14547,26 @@
       [
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771170",
+        "doi:10.1109/tnnls.2015.2399102"
+      ],
+      [
+        "search_linked",
+        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771200",
-        "listed doi:10.1145/3172944.3172984"
+        "doi:10.1145/3172944.3172984"
+      ],
+      [
+        "search_linked",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771204",
+        "doi:10.1109/icassp.2019.8683393"
       ],
       [
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771205",
-        "listed doi:10.1007/s11517-017-1675-1"
+        "doi:10.1007/s11517-017-1675-1"
       ],
       [
         "search_linked",
@@ -14717,19 +14638,19 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771224",
-        "listed doi:10.1016/j.dsp.2017.07.004"
+        "doi:10.1016/j.dsp.2017.07.004"
       ],
       [
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771225",
-        "listed arxiv:1808.06570"
+        "doi:10.18653/v1/n19-1146"
       ],
       [
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771226",
-        "listed arxiv:1808.03967"
+        "doi:10.18653/v1/n19-1414"
       ],
       [
         "search_linked",
@@ -14741,7 +14662,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771228",
-        "listed doi:10.23889/ijpds.v3i4.761"
+        "doi:10.23889/ijpds.v3i4.761"
       ],
       [
         "search_linked",
@@ -14753,7 +14674,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771230",
-        "listed arxiv:1910.08987"
+        "doi:10.18653/v1/2020.sigmorphon-1.26"
       ],
       [
         "search_linked",
@@ -14777,7 +14698,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771234",
-        "listed doi:10.18653/v1/n19-1367"
+        "doi:10.18653/v1/n19-1367"
       ],
       [
         "search_linked",
@@ -14830,6 +14751,12 @@
       [
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771250",
+        "doi:10.18653/v1/n19-1199"
+      ],
+      [
+        "search_linked",
+        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771251",
         "listed doi:10.18653/v1/w19-1308"
       ],
@@ -14849,7 +14776,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771257",
-        "listed doi:10.1049/iet-ipr.2018.5600"
+        "doi:10.1049/iet-ipr.2018.5600"
       ],
       [
         "search_linked",
@@ -14885,7 +14812,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771265",
-        "listed doi:10.23889/ijpds.v3i4.760"
+        "doi:10.23889/ijpds.v3i4.760"
       ],
       [
         "search_linked",
@@ -14921,7 +14848,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771274",
-        "listed doi:10.1080/02687038.2017.1355439"
+        "doi:10.1080/02687038.2017.1355439"
       ],
       [
         "search_linked",
@@ -15017,7 +14944,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771300",
-        "listed doi:10.14236/ewic/hci2018.125"
+        "doi:10.14236/ewic/hci2018.125"
       ],
       [
         "search_linked",
@@ -15119,7 +15046,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771325",
-        "listed doi:10.2196/10046"
+        "doi:10.2196/10046"
       ],
       [
         "search_linked",
@@ -15173,13 +15100,13 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771335",
-        "listed doi:10.1016/j.dsp.2017.07.004"
+        "doi:10.1016/j.dsp.2017.07.004"
       ],
       [
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771336",
-        "listed doi:10.1145/3211960.3211977"
+        "doi:10.1145/3211960.3211977"
       ],
       [
         "search_linked",
@@ -15227,7 +15154,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771345",
-        "listed doi:10.1016/j.jamcollsurg.2018.08.555"
+        "doi:10.1016/j.jamcollsurg.2018.08.555"
       ],
       [
         "search_linked",
@@ -15275,7 +15202,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771360",
-        "listed doi:10.1007/s41884-022-00089-3"
+        "doi:10.1007/s41884-022-00089-3"
       ],
       [
         "search_linked",
@@ -15323,7 +15250,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771369",
-        "listed doi:10.1016/j.softx.2017.08.004"
+        "doi:10.1016/j.softx.2017.08.004"
       ],
       [
         "search_linked",
@@ -15335,7 +15262,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771371",
-        "listed doi:10.1016/j.rehab.2018.05.953"
+        "doi:10.1016/j.rehab.2018.05.953"
       ],
       [
         "search_linked",
@@ -15347,7 +15274,7 @@
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771373",
-        "listed doi:10.1145/3210240.3210817"
+        "doi:10.1145/3210240.3210817"
       ],
       [
         "search_linked",
@@ -15400,8 +15327,20 @@
       [
         "search_linked",
         "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771384",
+        "doi:10.18653/v1/w19-4303"
+      ],
+      [
+        "search_linked",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771385",
+        "doi:10.18653/v1/d19-5556"
+      ],
+      [
+        "search_linked",
+        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771386",
-        "listed doi:10.18653/v1/d18-1304"
+        "doi:10.18653/v1/d18-1304"
       ],
       [
         "search_linked",
@@ -15557,7 +15496,7 @@
         "search_linked",
         "Sajjad (t3BH6NkAAAAJ)",
         "orcidwork:0000-0002-8584-6595/142363902",
-        "listed doi:10.1017/s1351324920000285"
+        "doi:10.1017/s1351324920000285"
       ],
       [
         "search_linked",
@@ -15659,13 +15598,13 @@
         "search_linked",
         "Sajjad (t3BH6NkAAAAJ)",
         "orcidwork:0000-0002-8584-6595/142363919",
-        "listed arxiv:1812.09359"
+        "doi:10.1609/aaai.v33i01.33019851"
       ],
       [
         "search_linked",
         "Sajjad (t3BH6NkAAAAJ)",
         "orcidwork:0000-0002-8584-6595/142363920",
-        "listed arxiv:1812.09355"
+        "doi:10.1609/aaai.v33i01.33016309"
       ],
       [
         "search_linked",
@@ -15707,7 +15646,7 @@
         "search_linked",
         "Spadon (bfdGsGUAAAAJ)",
         "orcidwork:0000-0001-8437-4349/60542686",
-        "listed doi:10.5753/sbbd.2018.22227"
+        "doi:10.5753/sbbd.2018.22227"
       ],
       [
         "search_linked",
@@ -15995,12 +15934,6 @@
         "search_missed",
         "Lahoud (Fnkc3a4AAAAJ)",
         "openalex:W7137618450",
-        ""
-      ],
-      [
-        "search_missed",
-        "Maguire (rHFCtWwAAAAJ)",
-        "openalex:W7162399999",
         ""
       ],
       [
@@ -16366,12 +16299,6 @@
       [
         "search_missed",
         "Oore (cI0dYX4AAAAJ)",
-        "openalex:W7253172652",
-        ""
-      ],
-      [
-        "search_missed",
-        "Oore (cI0dYX4AAAAJ)",
         "orcidwork:0000-0002-8130-3569/94983150",
         ""
       ],
@@ -16684,7 +16611,43 @@
       [
         "search_missed",
         "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771103",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771115",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771206",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771218",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771235",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771249",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771254",
         ""
       ],
       [
@@ -16696,7 +16659,19 @@
       [
         "search_missed",
         "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771256",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771263",
+        ""
+      ],
+      [
+        "search_missed",
+        "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771266",
         ""
       ],
       [
@@ -16835,12 +16810,6 @@
         "search_missed",
         "Sajjad (t3BH6NkAAAAJ)",
         "dblp:journals/tmlr/HaiderRSJS26",
-        ""
-      ],
-      [
-        "search_missed",
-        "Sajjad (t3BH6NkAAAAJ)",
-        "openalex:W7161854675",
         ""
       ],
       [
@@ -16996,18 +16965,6 @@
       [
         "search_missed",
         "Zincir-Heywood (F9nG0F4AAAAJ)",
-        "dblp:conf/mswim/SanyalMZ22",
-        ""
-      ],
-      [
-        "search_missed",
-        "Zincir-Heywood (F9nG0F4AAAAJ)",
-        "dblp:data/12/AdjeiZHSN26",
-        ""
-      ],
-      [
-        "search_missed",
-        "Zincir-Heywood (F9nG0F4AAAAJ)",
         "openalex:W2994154609",
         ""
       ],
@@ -17098,6 +17055,12 @@
       [
         "search_review",
         "Rudzicz (elXOB1sAAAAJ)",
+        "orcidwork:0000-0002-1139-3423/142771292",
+        "doi:10.1093/jamia/ocaa038 ratio=0.95"
+      ],
+      [
+        "search_review",
+        "Rudzicz (elXOB1sAAAAJ)",
         "orcidwork:0000-0002-1139-3423/142771350",
         "doi:10.18653/v1/2021.findings-emnlp.105 ratio=0.94"
       ],
@@ -17115,33 +17078,17 @@
     "chapter_of:doi:10.1093/oso/9780198828044.001.0001": 11,
     "chapter_of:doi:10.1201/9781003598039": 12,
     "kind:abstract": 42,
-    "kind:dataset": 49,
+    "kind:dataset": 48,
     "kind:editorial": 22,
     "kind:front_matter": 35,
     "kind:notice": 17,
-    "kind:other": 124,
+    "kind:other": 118,
     "kind:peer_review": 2,
     "kind:proceedings": 15,
     "kind:software": 10
   },
   "links": {
-    "doi_dead": [
-      {
-        "detail": "The Significance and Ethics of Digital Livestock Farming",
-        "id": "doi:10.20944/preprints202302.0473",
-        "member": "Neethirajan (8VZwF0sAAAAJ)"
-      },
-      {
-        "detail": "Personalization of persuasive technology in higher education",
-        "id": "doi:10.1145/3320435.332047",
-        "member": "Orji (-1cHtBQAAAAJ)"
-      },
-      {
-        "detail": "Implementation of a Decentralized Traffic Congestion Avoidance Mechanism for VANETs",
-        "id": "doi:10.1145/3551662.3560928",
-        "member": "Zincir-Heywood (F9nG0F4AAAAJ)"
-      }
-    ],
+    "doi_dead": [],
     "doi_detached": [
       {
         "detail": "Interactive Dialogue-Based Patient Education for Juvenile Idiopathic Arthritis Using Argument Theory | Interactive Dialogue-Based Patient Education for Juvenile Idiopathic Arthritis Using Argument Theory",
@@ -17289,11 +17236,6 @@
         "member": "Heywood (_d-AGjUAAAAJ)"
       },
       {
-        "detail": "beiko-lab/sarand: v2.0.3 | beiko-lab/sarand: v2.0.3",
-        "id": "doi:10.5281/zenodo.20394760",
-        "member": "Maguire (rHFCtWwAAAAJ)"
-      },
-      {
         "detail": "Improving genetic prediction by leveraging genetic correlations among human diseases and traits | Improving genetic prediction by leveraging genetic correlations among human diseases and traits",
         "id": "doi:10.1038/s41467-017-02769-6",
         "member": "Mattheisen (uhlDFm4AAAAJ)"
@@ -17319,11 +17261,6 @@
         "member": "Neethirajan (8VZwF0sAAAAJ)"
       },
       {
-        "detail": "SmartLooper: a Framework for Personalized Human-AI Musical Improvisation | SmartLooper: a Framework for Personalized Human-AI Musical Improvisation",
-        "id": "doi:10.5281/zenodo.25466238",
-        "member": "Oore (cI0dYX4AAAAJ)"
-      },
-      {
         "detail": "Driving persuasive games with personal EEG devices: Strengths and weaknesses | UMAP 2019 HAAPIE (Human Aspects in Adaptive and Personalized Interactive Environments) Workshop Chairs' Welcome",
         "id": "doi:10.1145/3314183.3323856",
         "member": "Orji (-1cHtBQAAAAJ)"
@@ -17339,16 +17276,6 @@
         "member": "Rau-Chaplin (-PvfVhgAAAAJ)"
       },
       {
-        "detail": "It's the gesture that (re)Counts: Annotating while running to recall affective experience | MLS2: Sharpness Field Extraction Using CNN for Surface Reconstruction",
-        "id": "doi:10.20380/gi2018.10",
-        "member": "Reilly (fZ56s2EAAAAJ)"
-      },
-      {
-        "detail": "Toward a Canadian right to repair : opportunities and challenges | Front Matter – Volume 37, Issue 4",
-        "id": "doi:10.15779/z38s756m3m",
-        "member": "Rosborough (kG4oQmsAAAAJ)"
-      },
-      {
         "detail": "AutoScribe: Extracting Clinically Pertinent Information from Patient-Clinician Dialogues | AutoScribe: Extracting Clinically Pertinent Information from Patient-Clinician Dialogues",
         "id": "doi:10.3233/shti190510",
         "member": "Rudzicz (elXOB1sAAAAJ)"
@@ -17357,11 +17284,6 @@
         "detail": "AutoScribe: Extracting Clinically Pertinent Information from Patient-Clinician Dialogues | AutoScribe: Extracting Clinically Pertinent Information from Patient-Clinician Dialogues",
         "id": "doi:10.3233/shti190510",
         "member": "Rudzicz (elXOB1sAAAAJ)"
-      },
-      {
-        "detail": "PREVALENCE OF ANKLE PAIN AND PLANTAR FASCIITIS AMONG TEACHERS | PREVALENCE OF ANKLE PAIN AND PLANTAR FASCIITIS AMONG TEACHERS",
-        "id": "doi:10.5281/zenodo.20302536",
-        "member": "Sajjad (t3BH6NkAAAAJ)"
       },
       {
         "detail": "Microarray and Bioinformatics Analysis of Differentially-Expressed MicroRNAs in Wnt/Β-Catenin Signaling-Activated Bovine Skeletal Muscle Satellite Cells | Microarray and Bioinformatics Analysis of Differentially-Expressed MicroRNAs in Wnt/Β-Catenin Signaling-Activated Bovine Skeletal Muscle Satellite Cells",
@@ -17396,11 +17318,6 @@
       {
         "detail": "Modelling and visualising SSH brute force attack behaviours through a hybrid learning framework | Modelling and visualising SSH brute force attack behaviours through a hybrid learning framework",
         "id": "doi:10.1504/ijics.2021.117401",
-        "member": "Zincir-Heywood (F9nG0F4AAAAJ)"
-      },
-      {
-        "detail": "DALHOUSIE NIMS LAB ATTACK IOT DATASET 2025-2 | \"DALHOUSIE NIMS LAB ATTACK IOT DATASET 2025-2\"",
-        "id": "doi:10.21227/mtqa-sw89",
         "member": "Zincir-Heywood (F9nG0F4AAAAJ)"
       }
     ],
@@ -19066,11 +18983,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.2139/ssrn.4699451",
-        "id": "doi:10.21203/rs.3.rs-5258646/v1",
-        "member": null
-      },
-      {
         "detail": "doi:10.1007/978-3-031-60898-8_1",
         "id": "doi:10.2139/ssrn.4009376",
         "member": null
@@ -19088,11 +19000,6 @@
       {
         "detail": "doi:10.2139/ssrn.4942608",
         "id": "doi:10.2139/ssrn.4939071",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1007/s42979-026-05507-2",
-        "id": "doi:10.2139/ssrn.5184930",
         "member": null
       },
       {
@@ -19206,18 +19113,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.7717/peerj.21916",
-        "id": "doi:10.64898/2026.02.10.26345998",
-        "member": null
-      },
-      {
         "detail": "doi:10.1016/j.jns.2026.126267",
         "id": "doi:10.64898/2026.07.30.741878",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1093/femsmc/xtag061",
-        "id": "doi:10.64898/2026.08.28.747955",
         "member": null
       },
       {
@@ -19858,24 +19755,7 @@
         "openalex_affil": 15,
         "orcid_claim": 7
       },
-      "added": [
-        [
-          "doi:10.1080/29933935.2026.2776719",
-          "Dhanani2026-RelationshipsBetween"
-        ],
-        [
-          "doi:10.1093/femsmc/xtag061",
-          "Barawi2026-LateralGene"
-        ],
-        [
-          "doi:10.1093/sumbio/qvag061",
-          "Sun2026-CurrentMicrobiome"
-        ],
-        [
-          "doi:10.1109/oceans55160.2024.10753841",
-          "VanWyngaarden2024-EvaluatingAutonomous"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -19886,12 +19766,7 @@
         "openalex": 58,
         "orcid": 35
       },
-      "removed": [
-        [
-          "doi:10.64898/2026.08.28.747955",
-          "merged_into:doi:10.1093/femsmc/xtag061"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -19902,12 +19777,7 @@
         "openalex_affil": 3,
         "openalex_coauthor": 1
       },
-      "added": [
-        [
-          "doi:10.54941/ahfe1006970",
-          "Alhejaili2025-BridgingGap"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -19919,13 +19789,7 @@
         "orcid": 3
       },
       "removed": [],
-      "renamed": [
-        [
-          "dblp:conf/ircdl/MatteoSVB24",
-          "Matteo2024-BuildingExploiting",
-          "DiMatteo2024-BuildingExploiting"
-        ]
-      ],
+      "renamed": [],
       "status": "complete"
     },
     "Bodorik (wBYq09wAAAAJ)": {
@@ -19935,16 +19799,7 @@
         "openalex_affil": 2,
         "openalex_coauthor": 1
       },
-      "added": [
-        [
-          "doi:10.1109/iceet53442.2021.9659771",
-          "Liu2021-BpmnSmartContracts"
-        ],
-        [
-          "doi:10.12720/jait.13.3.213-223",
-          "Liu2022-AutomatingSmart"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20082,13 +19937,7 @@
         "orcid": 26
       },
       "removed": [],
-      "renamed": [
-        [
-          "doi:10.1016/j.ijcci.2026.100860",
-          "Ansari2026-CoCreating",
-          "Ansari2027-CoCreating"
-        ]
-      ],
+      "renamed": [],
       "status": "complete"
     },
     "Evans (NqlOPkMAAAAJ)": {
@@ -20099,16 +19948,7 @@
         "openalex_affil": 40,
         "openalex_coauthor": 2
       },
-      "added": [
-        [
-          "doi:10.1080/09544828.2025.2549950",
-          "Mubarak2026-SocialProduct"
-        ],
-        [
-          "doi:10.1080/19331681.2025.2548462",
-          "Chen2025-SocialMedia"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20119,19 +19959,8 @@
         "openalex": 142,
         "orcid": 92
       },
-      "removed": [
-        [
-          "doi:10.2196/18382",
-          "merged_into:doi:10.1109/tem.2021.3066564"
-        ]
-      ],
-      "renamed": [
-        [
-          "doi:10.5209/tekn.86912",
-          "RunxiZeng2023-AdaptingMotherhood",
-          "Zeng2023-AdaptingMotherhood"
-        ]
-      ],
+      "removed": [],
+      "renamed": [],
       "status": "complete"
     },
     "Farion (0rINg7EAAAAJ)": {
@@ -20160,12 +19989,7 @@
         "openalex_coauthor": 1,
         "orcid_claim": 4
       },
-      "added": [
-        [
-          "doi:10.1016/j.csbj.2021.06.047",
-          "Alanko2021-BufferingUpdates"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20176,16 +20000,7 @@
         "openalex": 140,
         "orcid": 76
       },
-      "removed": [
-        [
-          "arxiv:2109.02997",
-          "merged_into:doi:10.4230/lipics.esa.2022.57"
-        ],
-        [
-          "doi:10.1101/2021.07.06.451246",
-          "merged_into:doi:10.1089/cmb.2021.0290"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20195,16 +20010,7 @@
         "dblp_listed": 32,
         "openalex_affil": 7
       },
-      "added": [
-        [
-          "arxiv:2612.08957",
-          "Akash2026-MetisWhatIsolates"
-        ],
-        [
-          "doi:10.1109/nfv-sdn70549.2026.11824454",
-          "Ifath2026-CharacterizingPerformancec"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20215,16 +20021,7 @@
         "openalex": 66,
         "orcid": 29
       },
-      "removed": [
-        [
-          "arxiv:2404.10643",
-          "merged_into:doi:10.1109/netsoft60951.2024.10588948"
-        ],
-        [
-          "arxiv:2404.11728",
-          "merged_into:doi:10.1109/noms57970.2025.11073581"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20234,12 +20031,7 @@
         "dblp_listed": 5,
         "orcid_claim": 1
       },
-      "added": [
-        [
-          "doi:10.4230/lipics.isaac.2026.8",
-          "Bai2026-FasterDistance"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20256,7 +20048,7 @@
     },
     "Hernandez-Castillo (rSrWYaIAAAAJ)": {
       "accepted_by_rule": {
-        "authorship_orcid": 10,
+        "authorship_orcid": 9,
         "dblp_listed": 1,
         "openalex_affil": 19,
         "orcid_claim": 2
@@ -20269,13 +20061,13 @@
       },
       "listings": {
         "dblp": 3,
-        "openalex": 40,
+        "openalex": 41,
         "orcid": 13
       },
       "removed": [
         [
-          "doi:10.64898/2026.07.30.741878",
-          "merged_into:doi:10.1016/j.jns.2026.126267"
+          "doi:10.1101/2025.08.08.669370",
+          "missing"
         ]
       ],
       "renamed": [],
@@ -20288,16 +20080,7 @@
         "openalex_affil": 11,
         "orcid_claim": 1
       },
-      "added": [
-        [
-          "doi:10.1007/s42979-026-05507-2",
-          "ONeill2026-SecuringHealthcare"
-        ],
-        [
-          "doi:10.23919/cnsm71600.2026.11814983",
-          "Adjei2026-CybersecurityUnderwater"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20339,16 +20122,7 @@
         "openalex_affil": 9,
         "orcid_claim": 1
       },
-      "added": [
-        [
-          "arxiv:2611.40161",
-          "Chen2026-RevguardTransactional"
-        ],
-        [
-          "doi:10.12720/jait.13.6.562-568",
-          "Balfagih2022-NGramWord2vec"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20359,12 +20133,7 @@
         "openalex": 33,
         "orcid": 14
       },
-      "removed": [
-        [
-          "arxiv:2007.02366",
-          "merged_into:doi:10.1109/infoteh53737.2022.9751309"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20385,12 +20154,7 @@
         "openalex": 28,
         "orcid": 12
       },
-      "removed": [
-        [
-          "doi:10.31234/osf.io/rqexa_v1",
-          "merged_into:dblp:conf/cogsci/DolekRGSK25"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20401,36 +20165,7 @@
         "openalex_affil": 7,
         "openalex_coauthor": 1
       },
-      "added": [
-        [
-          "doi:10.1109/cpere56564.2023.10119632",
-          "Iskandarani2023-NeuralNetwork"
-        ],
-        [
-          "doi:10.1109/imcet53404.2021.9665562",
-          "Yassine2021-PerformanceNarrowband"
-        ],
-        [
-          "doi:10.1109/lcomm.2026.3764420",
-          "Lahoud2026-SemanticSplit"
-        ],
-        [
-          "doi:10.1109/mobiwac71698.2026.11833451",
-          "Khawam2026-ThreeLayer"
-        ],
-        [
-          "doi:10.1109/mobiwac71698.2026.11833467",
-          "Lahoud2026-SemanticCommunication"
-        ],
-        [
-          "doi:10.1201/9781003058434-3",
-          "Khawam2022-SmartResource"
-        ],
-        [
-          "doi:10.23919/cnsm71600.2026.11814983",
-          "Adjei2026-CybersecurityUnderwater"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20441,16 +20176,7 @@
         "openalex": 78,
         "orcid": 44
       },
-      "removed": [
-        [
-          "arxiv:2609.05791",
-          "merged_into:doi:10.1109/mobiwac71698.2026.11833467"
-        ],
-        [
-          "arxiv:2610.07682",
-          "merged_into:doi:10.1109/lcomm.2026.3764420"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20481,28 +20207,7 @@
         "openalex_coauthor": 2,
         "orcid_claim": 22
       },
-      "added": [
-        [
-          "doi:10.1080/29933935.2026.2776719",
-          "Dhanani2026-RelationshipsBetween"
-        ],
-        [
-          "doi:10.1093/ofid/ofac564",
-          "Tozer2022-ComparisonSars"
-        ],
-        [
-          "doi:10.21955/gatesopenres.1116929.1",
-          "Griffiths2022-Pha4geImproving"
-        ],
-        [
-          "doi:10.2471/blt.25.295479",
-          "Uberoi2026-OperationalizingEquity"
-        ],
-        [
-          "doi:10.7717/peerj.21916",
-          "Long2026-GenomicAntigenic"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20513,14 +20218,9 @@
         "openalex": 78,
         "orcid": 61
       },
-      "removed": [
-        [
-          "doi:10.64898/2026.02.10.26345998",
-          "merged_into:doi:10.7717/peerj.21916"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
-      "status": "complete"
+      "status": "partial:registry"
     },
     "Malloch (iQa0leoAAAAJ)": {
       "accepted_by_rule": {
@@ -20567,24 +20267,7 @@
         "openalex_coauthor": 3,
         "orcid_claim": 67
       },
-      "added": [
-        [
-          "doi:10.1001/jamapsychiatry.2021.2099",
-          "Giannakopoulou2021-GeneticArchitecture"
-        ],
-        [
-          "doi:10.1001/jamapsychiatry.2021.3799",
-          "Pardinas2022-InteractionTesting"
-        ],
-        [
-          "doi:10.1016/j.jocrd.2026.101030",
-          "Wagner2026-OcdWithout"
-        ],
-        [
-          "doi:10.1176/appi.ajp.2021.21010101",
-          "Mahjani2022-GeneticArchitecture"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20595,44 +20278,7 @@
         "openalex": 181,
         "orcid": 158
       },
-      "removed": [
-        [
-          "doi:10.1016/j.euroneuro.2021.07.150",
-          "kind:abstract"
-        ],
-        [
-          "doi:10.1016/j.euroneuro.2022.07.086",
-          "kind:abstract"
-        ],
-        [
-          "doi:10.1016/j.euroneuro.2022.07.256",
-          "kind:abstract"
-        ],
-        [
-          "doi:10.1016/j.euroneuro.2024.08.112",
-          "kind:abstract"
-        ],
-        [
-          "doi:10.1016/j.euroneuro.2024.08.193",
-          "kind:abstract"
-        ],
-        [
-          "doi:10.1016/j.euroneuro.2025.08.462",
-          "kind:abstract"
-        ],
-        [
-          "doi:10.1016/j.euroneuro.2025.08.464",
-          "kind:abstract"
-        ],
-        [
-          "doi:10.1101/2022.01.07.475305",
-          "merged_into:doi:10.1038/s41586-022-05275-y"
-        ],
-        [
-          "doi:10.1101/2025.01.31.25321397",
-          "merged_into:doi:10.1038/s44220-026-00698-2"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20675,16 +20321,7 @@
         "dblp_listed": 44,
         "openalex_affil": 9
       },
-      "added": [
-        [
-          "arxiv:2612.27932",
-          "Sadeghi2026-RepresentationRegularization"
-        ],
-        [
-          "arxiv:2612.29946",
-          "Nubah2026-MachineLearning"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20695,12 +20332,7 @@
         "openalex": 82,
         "orcid": 8
       },
-      "removed": [
-        [
-          "arxiv:2106.03953",
-          "merged_into:doi:10.1007/978-3-030-82196-8_60"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20711,24 +20343,7 @@
         "openalex_affil": 12,
         "orcid_claim": 22
       },
-      "added": [
-        [
-          "arxiv:2512.14998",
-          "Parivendan2025-BeyondProximity"
-        ],
-        [
-          "doi:10.1016/j.atech.2026.102824",
-          "Huang2026-DairysocialtwinReplayable"
-        ],
-        [
-          "doi:10.1016/j.atech.2026.102857",
-          "Neethirajan2026-FlocktwinFederation"
-        ],
-        [
-          "doi:10.2139/ssrn.7767498",
-          "Neethirajan2026-WhenDoesPleasure"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20739,22 +20354,9 @@
         "openalex": 158,
         "orcid": 187
       },
-      "removed": [
-        [
-          "doi:10.20944/preprints202107.0326.v1",
-          "merged_into:doi:10.3389/fvets.2021.740253"
-        ],
-        [
-          "doi:10.20944/preprints202506.2417.v1",
-          "merged_into:doi:10.3390/ai6090199"
-        ],
-        [
-          "doi:10.2139/ssrn.7269398",
-          "merged_into:doi:10.1016/j.atech.2026.102857"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
-      "status": "complete"
+      "status": "partial:registry"
     },
     "Oore (cI0dYX4AAAAJ)": {
       "accepted_by_rule": {
@@ -20774,29 +20376,9 @@
         "openalex": 61,
         "orcid": 51
       },
-      "removed": [
-        [
-          "doi:10.1016/j.biopsych.2025.02.113",
-          "kind:abstract"
-        ],
-        [
-          "doi:10.1016/j.biopsych.2025.02.114",
-          "kind:abstract"
-        ]
-      ],
-      "renamed": [
-        [
-          "arxiv:2604.27155",
-          "Silva2026-GeneralizingGeometry",
-          "DaSilva2026-GeneralizingGeometry"
-        ],
-        [
-          "dblp:conf/icml/SilvaDO25",
-          "Silva2025-HideSeek",
-          "DaSilva2025-HideSeekTransformer"
-        ]
-      ],
-      "status": "complete"
+      "removed": [],
+      "renamed": [],
+      "status": "partial:registry"
     },
     "Orji (-1cHtBQAAAAJ)": {
       "accepted_by_rule": {
@@ -20806,28 +20388,7 @@
         "openalex_coauthor": 2,
         "orcid_claim": 1
       },
-      "added": [
-        [
-          "doi:10.1016/j.rineng.2026.114706",
-          "Nwokolo2027-GenerativeAi"
-        ],
-        [
-          "doi:10.1080/10447318.2026.2769660",
-          "Orji2026-ExplainableAi"
-        ],
-        [
-          "doi:10.1109/picom71894.2026.00013",
-          "Olaiya2026-SkinvistaExamining"
-        ],
-        [
-          "doi:10.1201/9781003495147-10",
-          "Orji2024-PersuasiveInterfaces"
-        ],
-        [
-          "doi:10.4314/jcsia.v28i2.3",
-          "Omisore2021-ComparisonApriori"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20835,17 +20396,12 @@
       },
       "listings": {
         "dblp": 289,
-        "openalex": 373,
+        "openalex": 375,
         "orcid": 317
       },
-      "removed": [
-        [
-          "doi:10.2139/ssrn.4699451",
-          "merged_into:doi:10.1002/aaai.12208"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
-      "status": "complete"
+      "status": "partial:registry"
     },
     "Oyebode (-6DsTnMAAAAJ)": {
       "accepted_by_rule": {
@@ -20854,12 +20410,7 @@
         "openalex_affil": 4,
         "openalex_coauthor": 1
       },
-      "added": [
-        [
-          "doi:10.1201/9781003495147-10",
-          "Orji2024-PersuasiveInterfaces"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20882,20 +20433,7 @@
         "openalex_coauthor": 2,
         "orcid_claim": 1
       },
-      "added": [
-        [
-          "doi:10.35542/osf.io/xfcek_v2",
-          "Lin2025-GenerativeAis"
-        ],
-        [
-          "doi:10.4018/978-1-7998-0249-5.ch014",
-          "Lohani2020-FrameworkHuman"
-        ],
-        [
-          "doi:10.4324/9780429433726-32",
-          "Lajoie2023-TechnologyRich"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20926,12 +20464,7 @@
         "openalex": 83,
         "orcid": 39
       },
-      "removed": [
-        [
-          "doi:10.5281/zenodo.5115299",
-          "kind:dataset"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20958,12 +20491,7 @@
         "openalex_affil": 2,
         "openalex_coauthor": 1
       },
-      "added": [
-        [
-          "doi:10.1201/9781003598039",
-          "Sedano2025-SustainableDual"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21003,12 +20531,7 @@
         "dblp_listed": 13,
         "openalex_affil": 2
       },
-      "added": [
-        [
-          "doi:10.21606/drs.2022.417",
-          "Nicholas2022-AugmentedDesign"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21021,18 +20544,18 @@
       },
       "removed": [],
       "renamed": [],
-      "status": "complete"
+      "status": "partial:registry"
     },
     "Rosborough (kG4oQmsAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 5,
-        "openalex_affil": 7,
+        "openalex_affil": 8,
         "orcid_claim": 2
       },
       "added": [
         [
-          "doi:10.1017/9781009685078.023",
-          "Rosborough2026-ConceptualMap"
+          "doi:10.4324/9780429342677-16",
+          "Guibault2020-CopyrightPublicb"
         ]
       ],
       "fetch": {
@@ -21040,12 +20563,12 @@
         "orcid": "ok"
       },
       "listings": {
-        "openalex": 18,
+        "openalex": 19,
         "orcid": 10
       },
       "removed": [],
       "renamed": [],
-      "status": "complete"
+      "status": "partial:registry"
     },
     "Rudzicz (elXOB1sAAAAJ)": {
       "accepted_by_rule": {
@@ -21055,60 +20578,7 @@
         "openalex_coauthor": 2,
         "orcid_claim": 12
       },
-      "added": [
-        [
-          "doi:10.1001/jamanetworkopen.2020.1664",
-          "Khalid2020-EvaluationDeep"
-        ],
-        [
-          "doi:10.1002/lary.29281",
-          "Bensoussan2021-DeepLearning"
-        ],
-        [
-          "doi:10.1007/s00439-022-02512-2",
-          "Luca2023-FindingSweet"
-        ],
-        [
-          "doi:10.1016/j.gim.2024.101122",
-          "Lee2024-GeneticsProviders"
-        ],
-        [
-          "doi:10.1080/10447318.2026.2769660",
-          "Orji2026-ExplainableAi"
-        ],
-        [
-          "doi:10.1097/acm.0000000000005290",
-          "Siddiqui2023-DeepLearning"
-        ],
-        [
-          "doi:10.1097/j.pain.0000000000002613",
-          "Hung2022-DifferentialExpression"
-        ],
-        [
-          "doi:10.1111/abac.12182",
-          "Clarkson2020-TextualAnalysis"
-        ],
-        [
-          "doi:10.1176/appi.prcp.20230003",
-          "Jeong2023-ExploringUse"
-        ],
-        [
-          "doi:10.1177/2055668320968482",
-          "Hussein2020-ExploringInterface"
-        ],
-        [
-          "doi:10.21203/rs.3.rs-1978829/v1",
-          "Khalid2022-OrVisionObjective"
-        ],
-        [
-          "doi:10.21203/rs.3.rs-2459997/v1",
-          "Khalid2023-WildnerfNovel"
-        ],
-        [
-          "doi:10.2471/blt.19.237503",
-          "Smith2020-FourEquity"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21119,28 +20589,7 @@
         "openalex": 246,
         "orcid": 163
       },
-      "removed": [
-        [
-          "arxiv:2209.10399",
-          "merged_into:doi:10.21203/rs.3.rs-2459997/v1"
-        ],
-        [
-          "arxiv:2305.02474",
-          "merged_into:doi:10.1109/access.2024.3521279"
-        ],
-        [
-          "doi:10.1016/j.biopsych.2025.02.113",
-          "kind:abstract"
-        ],
-        [
-          "doi:10.1016/j.biopsych.2025.02.114",
-          "kind:abstract"
-        ],
-        [
-          "doi:10.2139/ssrn.4148223",
-          "merged_into:doi:10.1016/j.annepidem.2022.11.002"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -21150,20 +20599,7 @@
         "dblp_listed": 55,
         "openalex_affil": 3
       },
-      "added": [
-        [
-          "arxiv:2502.03418",
-          "Sadr2025-WhichWords"
-        ],
-        [
-          "arxiv:2612.03340",
-          "Raza2026-SameComponent"
-        ],
-        [
-          "doi:10.52202/087202-0395",
-          "Haider2026-MultiGranular"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21174,26 +20610,9 @@
         "openalex": 81,
         "orcid": 67
       },
-      "removed": [
-        [
-          "arxiv:2201.07434",
-          "merged_into:doi:10.18653/v1/2022.blackboxnlp-1.8"
-        ],
-        [
-          "arxiv:2407.16243",
-          "merged_into:doi:10.1007/s13735-025-00370-y"
-        ],
-        [
-          "arxiv:2512.10903",
-          "merged_into:doi:10.52202/087202-0395"
-        ],
-        [
-          "doi:10.32388/b69sky",
-          "merged_into:doi:10.18653/v1/2025.findings-ijcnlp.93"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
-      "status": "complete"
+      "status": "partial:registry"
     },
     "Sampalli (UCVetfAAAAAJ)": {
       "accepted_by_rule": {
@@ -21202,12 +20621,7 @@
         "openalex_affil": 10,
         "openalex_coauthor": 1
       },
-      "added": [
-        [
-          "doi:10.1201/9781003296034-6",
-          "Ghosh2022-QuantumSafe"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21248,12 +20662,7 @@
         "openalex_affil": 1,
         "orcid_claim": 1
       },
-      "added": [
-        [
-          "doi:10.22037/mhj.v8i1.44601",
-          "BaradaranEftekhari2024-KnowledgeGeneration"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21275,20 +20684,7 @@
         "openalex_affil": 4,
         "orcid_claim": 1
       },
-      "added": [
-        [
-          "doi:10.1109/nfv-sdn70549.2026.11824454",
-          "Ifath2026-CharacterizingPerformancec"
-        ],
-        [
-          "doi:10.1145/3874193",
-          "Saad2026-EfficientInterns"
-        ],
-        [
-          "doi:10.7302/3185",
-          "Kessentini2021-ExplainableSearch"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21299,24 +20695,7 @@
         "openalex": 79,
         "orcid": 41
       },
-      "removed": [
-        [
-          "arxiv:2110.09610",
-          "merged_into:doi:10.1016/j.jss.2023.111934"
-        ],
-        [
-          "arxiv:2412.18035",
-          "merged_into:doi:10.1145/3756681.3756971"
-        ],
-        [
-          "arxiv:2507.14423",
-          "merged_into:doi:10.1109/saner67736.2026.00066"
-        ],
-        [
-          "arxiv:2511.20933",
-          "merged_into:doi:10.1145/3874193"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -21369,12 +20748,7 @@
         "dblp_listed": 18,
         "openalex_affil": 3
       },
-      "added": [
-        [
-          "arxiv:2612.27932",
-          "Sadeghi2026-RepresentationRegularization"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21396,12 +20770,7 @@
         "openalex_affil": 3,
         "orcid_claim": 2
       },
-      "added": [
-        [
-          "doi:10.1007/978-3-319-78262-1_198",
-          "Tang2020-SpectrumSensing"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21424,12 +20793,7 @@
         "openalex_coauthor": 1,
         "orcid_claim": 7
       },
-      "added": [
-        [
-          "doi:10.1097/ypg.0000000000000304",
-          "Wang2022-ScopingReview"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21480,13 +20844,7 @@
         "orcid": 23
       },
       "removed": [],
-      "renamed": [
-        [
-          "doi:10.1016/j.ijcci.2026.100860",
-          "Ansari2026-CoCreating",
-          "Ansari2027-CoCreating"
-        ]
-      ],
+      "renamed": [],
       "status": "complete"
     },
     "Whidden (itc4x9kAAAAJ)": {
@@ -21517,12 +20875,7 @@
         "dblp_listed": 5,
         "openalex_affil": 1
       },
-      "added": [
-        [
-          "doi:10.1007/978-3-642-41610-1_229-1",
-          "Wilde2026-TaskRoleAllocation"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21593,12 +20946,7 @@
         "dblp": 37,
         "openalex": 30
       },
-      "removed": [
-        [
-          "arxiv:2211.00378",
-          "merged_into:doi:10.1016/j.jcss.2023.103477"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -21608,20 +20956,7 @@
         "dblp_listed": 57,
         "openalex_affil": 14
       },
-      "added": [
-        [
-          "doi:10.1007/s42979-026-05507-2",
-          "ONeill2026-SecuringHealthcare"
-        ],
-        [
-          "doi:10.1504/ijics.2021.117401",
-          "Luo2021-ModellingVisualising"
-        ],
-        [
-          "doi:10.23919/cnsm71600.2026.11814983",
-          "Adjei2026-CybersecurityUnderwater"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21632,14 +20967,9 @@
         "openalex": 118,
         "orcid": 17
       },
-      "removed": [
-        [
-          "dblp:journals/ijics/LuoYZ21",
-          "merged_into:doi:10.1504/ijics.2021.117401"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
-      "status": "complete"
+      "status": "partial:registry"
     }
   },
   "review": [
@@ -22035,17 +21365,6 @@
       "reject": "[[reject]]\nmember = \"Neethirajan (8VZwF0sAAAAJ)\"\nid = \"openalex:W7139504414\"",
       "rule": "no_registry",
       "title": "동물질병감지에있어"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Oore (cI0dYX4AAAAJ)\"\nid = \"openalex:W7253172652\"",
-      "evidence": [
-        "openalex"
-      ],
-      "id": "openalex:W7253172652",
-      "member": "Oore (cI0dYX4AAAAJ)",
-      "reject": "[[reject]]\nmember = \"Oore (cI0dYX4AAAAJ)\"\nid = \"openalex:W7253172652\"",
-      "rule": "no_registry",
-      "title": "SmartLooper: a Framework for Personalized Human-AI Musical Improvisation"
     },
     {
       "accept": "[[accept]]\nmember = \"Orji (-1cHtBQAAAAJ)\"\nid = \"openalex:W3089135151\"",
@@ -22460,17 +21779,6 @@
       "reject": "[[reject]]\nmember = \"Rudzicz (elXOB1sAAAAJ)\"\nid = \"openalex:W3130862810\"",
       "rule": "no_registry",
       "title": "Understanding Adversarial Attacks on Autoencoders"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Sajjad (t3BH6NkAAAAJ)\"\nid = \"openalex:W7161854675\"",
-      "evidence": [
-        "openalex"
-      ],
-      "id": "openalex:W7161854675",
-      "member": "Sajjad (t3BH6NkAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Sajjad (t3BH6NkAAAAJ)\"\nid = \"openalex:W7161854675\"",
-      "rule": "no_registry",
-      "title": "PREVALENCE OF ANKLE PAIN AND PLANTAR FASCIITIS AMONG TEACHERS"
     },
     {
       "accept": "[[accept]]\nmember = \"Shakeri (iriAIgsAAAAJ)\"\nid = \"pmid:39539578\"",
@@ -22911,12 +22219,23 @@
     }
   ],
   "run": {
-    "commit": "1a944bcecaae1f58b373827b1e264aefb45d96aa",
-    "exit_code": 0,
+    "commit": "57024e73ef13251a9c72d19126210f4388029211",
+    "exit_code": 3,
     "min_year": 2020,
     "python": "3.14.4",
-    "registry_failed": [],
-    "works": 3445
+    "registry_failed": [
+      "doi:10.1145/3320435.332047",
+      "doi:10.1145/3551662.3560928",
+      "doi:10.15779/z38s756m3m",
+      "doi:10.20380/gi2018.10",
+      "doi:10.20944/preprints202302.0473",
+      "doi:10.21227/mtqa-sw89",
+      "doi:10.4230/lipics.isaac.2020.57",
+      "doi:10.5281/zenodo.20302536",
+      "doi:10.5281/zenodo.20394760",
+      "doi:10.5281/zenodo.25466238"
+    ],
+    "works": 3437
   },
   "sources": {
     "api.crossref.org": {
@@ -22926,22 +22245,22 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 66,
-      "requests": 66,
+      "ok": 49,
+      "requests": 49,
       "retries": 0,
       "timeouts": 0
     },
     "api.datacite.org": {
       "429": 0,
-      "5xx": 0,
+      "5xx": 2,
       "challenges": 0,
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 4,
-      "requests": 4,
-      "retries": 0,
-      "timeouts": 0
+      "ok": 2,
+      "requests": 10,
+      "retries": 6,
+      "timeouts": 6
     },
     "api.openalex.org": {
       "429": 0,
@@ -22950,8 +22269,8 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 141,
-      "requests": 141,
+      "ok": 142,
+      "requests": 142,
       "retries": 0,
       "timeouts": 0
     },
@@ -22986,8 +22305,8 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 8,
-      "requests": 8,
+      "ok": 7,
+      "requests": 7,
       "retries": 0,
       "timeouts": 0
     },
