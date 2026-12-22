@@ -11,6 +11,7 @@ from rapidfuzz import fuzz
 from citeforge.curated import Curated
 from citeforge.http import Http, Result, on_behalf_of
 from citeforge.ids import first_id, ids_of, is_bare, is_copy_id, split_id, work_key
+from citeforge.log import note
 from citeforge.model import (
     REGISTRIES,
     SAME_OBJECT_RELS,
@@ -672,6 +673,7 @@ def search_unidentified(
                     results[p.query] = crossref.search(http, *p.query)
             if not spare:
                 events.append(Event(EventKind.SEARCH_DEFERRED, p.member, key, "member request cap reached"))
+                note("skipped", "crossref", p.query[0], "member_request_cap", member=p.member)
                 if p.before is not None:
                     keep[key] = p.before
                 continue

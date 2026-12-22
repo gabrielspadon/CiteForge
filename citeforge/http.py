@@ -13,9 +13,11 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from typing import Literal, TextIO
+from urllib.parse import unquote
 
 import httpx
 
+from citeforge.log import note
 from citeforge.model import Fetch, Record
 from citeforge.tables import CSL_HOSTS
 
@@ -56,6 +58,16 @@ HOSTS: Mapping[str, Host] = {
         Host("export.arxiv.org", "https://export.arxiv.org", 3.1, 60, "xml"),
     )
 }
+# The names a log line gives the hosts; a content negotiation host doi.org redirects to goes by its own.
+SOURCE_NAMES: Mapping[str, str] = {
+    "api.openalex.org": "openalex",
+    "pub.orcid.org": "orcid",
+    "dblp.org": "dblp",
+    "api.crossref.org": "crossref",
+    "api.datacite.org": "datacite",
+    "doi.org": "doi.org",
+    "export.arxiv.org": "arxiv",
+}
 ALLOWED = frozenset(HOSTS) | CSL_HOSTS
 FIXED_PARAMS: Mapping[str, Mapping[str, str]] = {"dblp.org": {"app": "citeforge"}}
 _MEMBER: ContextVar[str | None] = ContextVar("member", default=None)
@@ -76,6 +88,7 @@ class Reply:
     body: bytes
     reason: str
     url: str = ""
+    detail: str = ""  # the exception behind a request that got no reply
 
     @property
     def location(self) -> str | None:
@@ -116,15 +129,32 @@ def parsed[T](reply: Reply, parse: Callable[[bytes], T]) -> Result[T]:
         return Result(reply.fetch, None, reply.reason)
     try:
         return Result(Fetch.OK, parse(reply.body))
-    except ParseError:
+    except ParseError as exc:
+        unreadable(reply, exc)
         return Result(Fetch.FAILED, None, "parse_error")
+
+
+def unreadable(reply: Reply, exc: Exception) -> None:
+    """Log an OK reply whose body the source's parser rejected."""
+    source, query = _asked(reply.url)
+    note("failed", source, query, "parse_error", member=_MEMBER.get(), status=reply.status, detail=exc)
+
+
+def _asked(url: str | httpx.URL) -> tuple[str, str]:
+    """The source a URL belongs to and its readable path and query, without the key."""
+    url = httpx.URL(url)
+    return SOURCE_NAMES.get(url.host, url.host), unquote(_scrub_secrets(url.raw_path.decode("ascii", "replace")))
 
 
 def _scrub_secrets(text: str) -> str:
     return _SECRET_QS.sub(r"\1REDACTED", text)
 
 
-def _parse_retry_after(value: str | None) -> float:
+def _error(exc: Exception) -> str:
+    return _scrub_secrets(f"{type(exc).__name__}: {exc}".rstrip(": "))
+
+
+def _parse_retry_after(value: str | None, url: str | httpx.URL = "") -> float:
     if not value:
         return 0.0
     try:
@@ -133,7 +163,9 @@ def _parse_retry_after(value: str | None) -> float:
         pass
     try:
         when = parsedate_to_datetime(value)
-    except TypeError, ValueError:
+    except (TypeError, ValueError) as exc:
+        source, query = _asked(url)
+        note("retried", source, query, "bad_retry_after", member=_MEMBER.get(), detail=exc)
         return 0.0
     if when.tzinfo is None:
         when = when.replace(tzinfo=UTC)
@@ -233,10 +265,13 @@ class Http:
         blocked = Reply(Fetch.FAILED, None, {}, b"", REDIRECT_BLOCKED)
         try:
             target = httpx.URL(host.base + path).copy_merge_params(query)
-        except httpx.InvalidURL:
+        except httpx.InvalidURL as exc:
+            note("failed", SOURCE_NAMES[host.name], path, "invalid_url", member=_MEMBER.get(), detail=exc)
             return blocked
+        source, asked = _asked(target)
         reply = blocked
         with st.lock:
+            was_down = st.down
             for hop in range(MAX_REDIRECTS + 1):
                 if target.scheme != "https" or target.host not in ALLOWED or target.port is not None:
                     reply = dataclasses.replace(blocked, url=str(target))
@@ -260,7 +295,27 @@ class Http:
                     st.down = f"circuit after {reply.status or reply.reason}"
             else:
                 st.failures = 0
-            return reply
+            if st.down != was_down:
+                note("down", source, asked, st.down or "", detail="no further request goes to this source in this run")
+        self._note_outcome(source, asked, reply, st.down)
+        return reply
+
+    def _note_outcome(self, source: str, asked: str, reply: Reply, down: str | None) -> None:
+        member = _MEMBER.get()
+        if reply.reason in ("down", "budget"):
+            note("skipped", source, asked, reply.reason, member=member, detail=down)
+        elif reply.fetch is not Fetch.OK:
+            last = _asked(reply.url)[0]
+            note(
+                "not_found" if reply.fetch is Fetch.NOT_FOUND else "failed",
+                source,
+                asked,
+                reply.reason,
+                member=member,
+                status=reply.status,
+                at=last if last != source else None,
+                detail=reply.detail,
+            )
 
     def _attempts(self, host: Host, st: _HostState, target: httpx.URL, headers: Mapping[str, str]) -> Reply:
         reply = Reply(Fetch.FAILED, None, {}, b"", "down")
@@ -300,18 +355,30 @@ class Http:
                 return reply
             if attempt == MAX_ATTEMPTS:
                 break
+            source, asked = _asked(target)
+            note(
+                "retried",
+                source,
+                asked,
+                reply.reason,
+                member=_MEMBER.get(),
+                status=reply.status,
+                attempt=f"{attempt}/{MAX_ATTEMPTS}",
+                wait_s=round(delay, 1),
+                detail=reply.detail,
+            )
         return reply
 
     def _once(self, host: Host, st: _HostState, target: httpx.URL, headers: Mapping[str, str]) -> tuple[Reply, float]:
         try:
             resp = self._client.get(target, headers=dict(headers))
-        except httpx.TimeoutException:
+        except httpx.TimeoutException as exc:
             st.counts["timeouts"] += 1
-            return Reply(Fetch.FAILED, None, {}, b"", "timeout"), 0.0
-        except httpx.DecodingError:
-            return Reply(Fetch.FAILED, None, {}, b"", "decode_error"), 0.0
-        except httpx.RequestError:
-            return Reply(Fetch.FAILED, None, {}, b"", "conn_error"), 0.0
+            return Reply(Fetch.FAILED, None, {}, b"", "timeout", detail=_error(exc)), 0.0
+        except httpx.DecodingError as exc:
+            return Reply(Fetch.FAILED, None, {}, b"", "decode_error", detail=_error(exc)), 0.0
+        except httpx.RequestError as exc:
+            return Reply(Fetch.FAILED, None, {}, b"", "conn_error", detail=_error(exc)), 0.0
         status = resp.status_code
         hdrs = {k.lower(): v for k, v in resp.headers.items()}
         body = resp.content
@@ -338,7 +405,7 @@ class Http:
         elif status >= 500:
             st.counts["5xx"] += 1
         if status in RETRY_STATUS:
-            retry_after = _parse_retry_after(hdrs.get("retry-after"))
+            retry_after = _parse_retry_after(hdrs.get("retry-after"), target)
             st.max_retry_after = max(st.max_retry_after, retry_after)
         return Reply(Fetch.FAILED, status, hdrs, body, "http_error"), retry_after
 

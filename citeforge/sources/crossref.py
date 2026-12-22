@@ -4,8 +4,9 @@ from collections.abc import Iterable, Iterator, Mapping, Sequence
 from typing import Any
 from urllib.parse import quote
 
-from citeforge.http import HOSTS, Batch, Http, ParseError, Result, parsed
+from citeforge.http import HOSTS, Batch, Http, ParseError, Result, parsed, unreadable
 from citeforge.ids import is_preprint_doi, norm_orcid, norm_ror, split_id, to_id
+from citeforge.log import note
 from citeforge.model import Author, Fetch, Kind, Record, Rel, Source, Status
 from citeforge.tables import (
     AUTHOR_NAME_SUFFIXES,
@@ -61,6 +62,7 @@ def by_doi(http: Http, ids: Sequence[str]) -> Batch:
             reply = http.get(HOST, "/works", params)
             if reply.status == 400:
                 # one DOI Crossref refuses fails the whole request, so halve down to it
+                note("retried", "crossref", ",".join(chunk), "batch_refused", status=400)
                 if len(chunk) == 1:
                     singles += chunk
                 else:
@@ -72,13 +74,16 @@ def by_doi(http: Http, ids: Sequence[str]) -> Batch:
                 continue
             try:
                 items, complete = _items(reply.body)
-            except ParseError:
+            except ParseError as exc:
+                unreadable(reply, exc)
                 failed.update(chunk)
                 continue
             got, bad = _match(items, set(chunk))
             found |= got
             failed |= bad
             unmatched = set(chunk) - got.keys() - bad
+            if unmatched and not complete:
+                note("retried", "crossref", ",".join(sorted(unmatched)), "left_out_of_reply")
             if complete:
                 missing |= unmatched
             elif last:
@@ -114,8 +119,8 @@ def search(http: Http, title: str, family: str, year: int | None) -> Result[tupl
     for item in res.value:
         try:
             records.append(parse_work(item))
-        except ParseError:
-            continue
+        except ParseError as exc:
+            note("skipped", "crossref", query, "unreadable_hit", detail=exc)
     return Result(Fetch.OK, tuple(records))
 
 
@@ -212,9 +217,12 @@ def _match(items: Iterable[Mapping[str, Any]], wanted: set[str]) -> tuple[dict[s
     for item in items:
         try:
             record = parse_work(item)
-        except ParseError:
+        except ParseError as exc:
             doi = to_id("doi", _str(item.get("DOI"))) if isinstance(item, Mapping) else None
-            bad |= ({doi} & wanted) if doi else (wanted - got.keys())
+            hit = ({doi} & wanted) if doi else (wanted - got.keys())
+            bad |= hit
+            if hit:
+                note("failed", "crossref", ",".join(sorted(hit)), "parse_error", detail=exc)
             continue
         for work_id in record.ids & wanted:
             got[work_id] = record

@@ -5,8 +5,9 @@ from itertools import batched
 from typing import Any
 from urllib.parse import quote
 
-from citeforge.http import HOSTS, Batch, Http, ParseError
+from citeforge.http import HOSTS, Batch, Http, ParseError, unreadable
 from citeforge.ids import norm_orcid, norm_ror, split_id, to_id
+from citeforge.log import note
 from citeforge.model import Author, Fetch, Kind, Record, Rel, Source
 from citeforge.tables import DATACITE_KINDS, DATACITE_RELATIONS, DATACITE_TEXT_TYPES
 from citeforge.text import affiliation, is_affiliation, is_group, split_literal
@@ -44,14 +45,15 @@ def by_doi(http: Http, ids: Sequence[str]) -> Batch:
             failed.update(chunk)
             continue
         try:
-            records, unreadable = parse_dois(reply.body)
-        except ParseError:
+            records, unusable = parse_dois(reply.body)
+        except ParseError as exc:
+            unreadable(reply, exc)
             failed.update(chunk)
             continue
         for work_id in chunk:
             if work_id in records:
                 found[work_id] = records[work_id]
-            elif work_id in unreadable:
+            elif work_id in unusable:
                 failed.add(work_id)
             else:
                 missing.add(work_id)
@@ -72,7 +74,7 @@ def parse_dois(body: bytes) -> tuple[dict[str, Record], frozenset[str]]:
     if isinstance(total, int) and total > len(items):
         raise ParseError(f"datacite lists {len(items)} of {total} DOIs")
     records: dict[str, Record] = {}
-    unreadable: set[str] = set()
+    unusable: set[str] = set()
     for item in items:
         attrs = item.get("attributes") if isinstance(item, dict) else None
         if not isinstance(attrs, dict):
@@ -82,9 +84,10 @@ def parse_dois(body: bytes) -> tuple[dict[str, Record], frozenset[str]]:
             raise ParseError("datacite item has no DOI")
         try:
             records[work_id] = parse_work(work_id, attrs)
-        except ParseError:
-            unreadable.add(work_id)
-    return records, frozenset(unreadable - records.keys())
+        except ParseError as exc:
+            note("failed", "datacite", work_id, "parse_error", detail=exc)
+            unusable.add(work_id)
+    return records, frozenset(unusable - records.keys())
 
 
 def parse_work(work_id: str, attrs: Mapping[str, Any]) -> Record:
