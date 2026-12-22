@@ -698,11 +698,12 @@ def search_unidentified(
     found: list[tuple[str, Record]] = []
     keep: dict[str, Searched] = {}
     listings = {i: keys for g in groups if (keys := _dblp_listings(g)) for i in g.ids}
-    listed: dict[str, list[Record]] = defaultdict(list)
+    # every record of each publication a member lists, as an earlier version may carry the title a claim gives
+    listed: dict[str, list[list[Record]]] = defaultdict(list)
     for g in groups:
         if not is_bare(g.ids) and (p := _profile(g.records, g.claims)) is not None and p.record is not None:
             for m in sorted({m for m, _ in g.claims}):
-                listed[m].append(p.record)
+                listed[m].append([p.record, *(r for r in g.records if r is not p.record and r.ids)])
 
     def settle(member: str, key: str, result: Searched) -> None:
         keep[key] = result
@@ -723,7 +724,9 @@ def search_unidentified(
             found.append((g.key, link[1]))
             continue
         if profile.record is None:
-            same = [r for r in listed[member] if _search_ok(profile, r, identity)]
+            same = [rs[0] for rs in listed[member] if _search_ok(profile, rs[0], identity)] or [
+                rs[0] for rs in listed[member] if any(_search_ok(profile, r, identity) for r in rs[1:])
+            ]
             same = [r for r in same if r.year == profile.year] or same
             if len(same) == 1:
                 events.append(Event(EventKind.SEARCH_LINKED, member, g.key, f"listed {min(same[0].ids)}"))

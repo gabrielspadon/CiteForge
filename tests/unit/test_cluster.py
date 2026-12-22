@@ -1113,3 +1113,15 @@ def test_a_chapter_reprinted_in_a_collected_volume_is_one_work() -> None:
         dataclasses.replace(reprint, authors=(author("Ana Lima"),)),
     ):
         assert len(cl.cluster([], reg(chapter, other), Curated())[0]) == 2
+
+
+def test_a_title_only_orcid_work_joins_the_paper_its_preprint_became(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cl.crossref, "search", lambda *a: pytest.fail("searched"))
+    paper = record("doi:10.3390/math14091403", title="On Parallel and Distributed N-Body Simulations", year=2026)
+    early = "On Distributed Gravitational N-Body Simulations"
+    ax = record("arxiv:2203.08966", source=Source.ARXIV, kind=Kind.PREPRINT, title=early, year=2022,
+                relations=frozenset({(Rel.PUBLISHED_AS, "doi:10.3390/math14091403")}))  # fmt: skip
+    bare = Claim(Source.ORCID, frozenset({"orcidwork:0000-0002-1825-0097/9"}), early, 2022)
+    pairs = [(ME, claim(*paper.ids, title=paper.title)), (ME, bare)]
+    (g,), _ = cl.cluster(pairs, reg(paper, ax), Curated(), lambda gs: _search(gs))
+    assert g.ids == paper.ids | ax.ids | bare.ids
