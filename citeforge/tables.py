@@ -7,7 +7,7 @@ from citeforge.model import Kind, Rel
 PREPRINT_SERVERS: tuple[tuple[str, str], ...] = (
     (r"10\.48550/arxiv", "arXiv"),
     (r"10\.21203/rs\.", "Research Square"),
-    (r"10\.31234/osf\.io", "OSF Preprints"),
+    (r"10\.31234/osf\.io", "PsyArXiv"),
     (r"10\.31219/osf\.io", "OSF Preprints"),
     # Cold Spring Harbor journals share 10.1101, so only the bioRxiv and medRxiv numbering marks a preprint
     (r"10\.1101/(?:\d{4}\.\d{2}\.\d{2}\.)?\d+(?:v\d+)?$", "bioRxiv"),

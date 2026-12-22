@@ -126,6 +126,8 @@ def parse_work(item: Mapping[str, Any]) -> Record:
         language=_field(item, "language"),
         school=institution if source_type == "dissertation" else None,
         institution=institution if source_type == "report" else None,
+        # openRxiv posts bioRxiv and medRxiv under one DOI prefix, and only the institution tells them apart
+        howpublished=institution if source_type == "posted-content" else None,
         degree=next((d for d in map(clean, _strs(item.get("degree"))) if d), None),
         relations=frozenset(relations),
         status=_status(item.get("updated-by")),

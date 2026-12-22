@@ -139,7 +139,7 @@ def preprint_server(r: Record) -> str | None:
             return "arXiv"
         if kind == "doi" and (server := preprint_server_of(value)):
             return server
-    return first_non_generic_container(r.container)
+    return first_non_generic_container(r.container) or (clean(r.publisher) if r.publisher else None)
 
 
 def _value(work_id: str | None) -> str | None:

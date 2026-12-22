@@ -8,6 +8,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from citeforge.bibtex import preprint_server
 from citeforge.http import USER_AGENT, Http, ParseError
 from citeforge.model import Fetch, Kind, Rel, Source, Status
 from citeforge.sources import crossref
@@ -590,3 +591,19 @@ def test_dois_a_short_reply_left_out_are_asked_for_once_more(clock: FakeClock) -
     assert [len(a) for a in asked] == [50, 50, 20, 7]
     assert asked[3] == [f"10.1000/{n:03d}" for n in (0, 1, 2, 7, 100, 101, 102)]
     assert batch.missing == {"doi:10.1000/007"} and not batch.failed and len(batch.found) == 119
+
+
+@pytest.mark.parametrize(
+    ("doi", "extra", "server"),
+    [
+        ("10.1101/2021.01.04.21249235", {"institution": [{"name": "medRxiv"}]}, "medRxiv"),
+        ("10.1101/2021.11.05.467426", {"institution": [{"name": "bioRxiv"}]}, "bioRxiv"),
+        ("10.64898/2026.09.27.26364112", {"institution": [{"name": "medRxiv"}]}, "medRxiv"),
+        ("10.1101/2021.11.05.467426", {}, "bioRxiv"),
+        ("10.31234/osf.io/rqexa_v1", {"publisher": "Center for Open Science"}, "PsyArXiv"),
+        ("10.1099/acmi.0.001340.v1", {"publisher": "Microbiology Society"}, "Microbiology Society"),
+    ],
+)
+def test_a_preprint_names_the_server_that_posted_it(doi: str, extra: dict[str, Any], server: str) -> None:
+    posted = crossref.parse_work(item(doi, type="posted-content", **extra))
+    assert preprint_server(posted) == server
