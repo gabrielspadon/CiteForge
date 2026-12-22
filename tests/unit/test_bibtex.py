@@ -386,6 +386,8 @@ def test_greek_letters_and_signs_are_set_as_math() -> None:
     assert _entry(title="Identifying a novel β-lactamase")["title"] == r"Identifying a novel {$\beta$}-lactamase"
     assert _entry(title="μ-PBWT and ΔFosB")["title"] == r"{{$\mu$}-PBWT} and {{$\Delta$}FosB}"
     assert _entry(container=("Faster ϕ queries",))["journal"] == r"Faster {$\phi$} queries"
+    assert _entry(title="Ανάλυση δεδομένων")["title"] == "Ανάλυση δεδομένων"
+    assert _entry(authors=(Author("Τουσαρ", "Σαρμα"),))["author"] == "Τουσαρ Σαρμα"  # noqa: RUF001
 
 
 @pytest.mark.parametrize(
