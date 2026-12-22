@@ -417,3 +417,11 @@ def test_chapters_of_an_authored_book_fold_into_the_book() -> None:
     assert out[book.key].linked == {chapter.key} and out[book.key].excluded is None
     assert out[guest.key].excluded is None
     assert apply_links([chapter])[0].excluded is None
+
+
+@pytest.mark.parametrize(
+    ("pages", "kind"),
+    [("92-93", Kind.ABSTRACT), ("e73-e74", Kind.ABSTRACT), ("45", Kind.ABSTRACT), ("92-101", Kind.ARTICLE)],
+)
+def test_a_numbered_title_on_two_pages_is_a_conference_abstract(pages: str, kind: Kind) -> None:
+    assert classify(record("doi:10.1234/a", title="79. Genetic architecture of tics", pages=pages)) is kind

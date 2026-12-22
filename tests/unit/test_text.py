@@ -20,6 +20,7 @@ from citeforge.text import (
     ratio,
     recase_title,
     slug_words,
+    tidy_title,
     token_set,
     word_prefix,
 )
@@ -216,3 +217,32 @@ def test_affiliation_drops_email_addresses(raw: str, want: str) -> None:
 @given(st.text(max_size=40), st.from_regex(r"[a-z0-9._%+-]{1,12}@[a-z0-9-]{1,10}(\.[a-z]{2,6}){1,2}", fullmatch=True))
 def test_affiliation_never_keeps_an_address(text: str, address: str) -> None:
     assert address not in affiliation(f"{text} {address} {text}")
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("The Multivariate Power Series Package in Maple 2024.", "The Multivariate Power Series Package in Maple 2024"),
+        ("Voice protocols, standards, and DEI.", "Voice protocols, standards, and DEI"),
+        ("TS-Detector : Detecting Usage Patterns", "TS-Detector: Detecting Usage Patterns"),
+        ("Why are Some Bugs Non-Reproducible ?", "Why are Some Bugs Non-Reproducible?"),
+        ("Privacy law in the U.S.", "Privacy law in the U.S."),
+        ("The rise and fall of Acme Inc.", "The rise and fall of Acme Inc."),
+        ("Let it go...", "Let it go..."),
+        (".", "."),
+    ],
+)
+def test_tidy_title(raw: str, expected: str) -> None:
+    assert tidy_title(raw) == expected
+    assert tidy_title(expected) == expected
+
+
+def test_french_keeps_the_space_before_a_colon() -> None:
+    assert tidy_title("Mesure : une approche", "fr") == "Mesure : une approche"
+
+
+def test_recasing_keeps_acronyms_and_opens_a_subtitle_with_a_capital() -> None:
+    assert recase_title("GENETIC ARCHITECTURE OF TICS: A LARGE-SCALE GWAS OF THE PGC") == (
+        "Genetic Architecture of Tics: A Large-Scale GWAS of the PGC"
+    )
+    assert recase_title("MULTI-PSYCH - A DATA PROJECT") == "Multi-Psych - A Data Project"
