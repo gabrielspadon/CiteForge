@@ -9,7 +9,7 @@ from citeforge.model import Author, EventKind, Group, Kind, Record, Rel, Source,
 from citeforge.sources import crossref
 from citeforge.text import name_key
 from citeforge.works import apply_links, build, classify, clean_byline, doi_agrees, year_of
-from tests.factories import author, record
+from tests.factories import author, record, work
 from tests.unit.test_authorship import identity
 
 
@@ -425,3 +425,46 @@ def test_chapters_of_an_authored_book_fold_into_the_book() -> None:
 )
 def test_a_numbered_title_on_two_pages_is_a_conference_abstract(pages: str, kind: Kind) -> None:
     assert classify(record("doi:10.1234/a", title="79. Genetic architecture of tics", pages=pages)) is kind
+
+
+@pytest.mark.parametrize(
+    ("title", "pages", "kind"),
+    [
+        ("Measurement of Personal Rhythm From Speech and Movement", "S42", Kind.ABSTRACT),
+        ("Refined PTSD Phenotyping Identifies Additional GWAS Risk Variants", "S51-S52", Kind.ABSTRACT),
+        ("GENOME-WIDE ANALYSIS IDENTIFIES SORCS3 AS A NOVEL SUSCEPTIBILITY LOCUS", "e101", Kind.ABSTRACT),
+        ("MULTI-PSYCH - A MULTIMODAL DATA PROJECT FOR DEPRESSION", "e138-e139", Kind.ABSTRACT),
+        ("Deep learning in clinical practice", "S51-S60", Kind.ARTICLE),
+        ("Persistent infection with SARS-CoV-2", "350-351", Kind.ARTICLE),
+        ("RESULTS OF THE LARGEST GENOME-WIDE ASSOCIATION META-ANALYSIS", "112946", Kind.ARTICLE),
+        ("A MULTI-AGENT REINFORCEMENT LEARNING FRAMEWORK", "161-170", Kind.ARTICLE),
+    ],
+)
+def test_an_unnumbered_conference_abstract_shows_in_its_pages_and_capitals(title: str, pages: str, kind: Kind) -> None:
+    assert classify(record("doi:10.1016/j.euroneuro.2022.07.192", title=title, pages=pages)) is kind
+
+
+@pytest.mark.parametrize(
+    ("book_id", "chapter_id"),
+    [
+        ("doi:10.1093/oso/9780192869364.001.0001", "doi:10.1093/oso/9780192869364.003.0004"),
+        ("doi:10.1201/9781003598039", "doi:10.1201/9781003598039-4"),
+        ("doi:10.1007/978-3-031-33617-1", "doi:10.1007/978-3-031-33617-1_4"),
+    ],
+)
+def test_a_chapter_is_known_by_the_isbn_in_its_doi_when_the_book_title_adds_a_subtitle(
+    book_id: str, chapter_id: str
+) -> None:
+    title = "Fundamentals of Computational Neuroscience"
+    me, guest = author("Thomas Trappenberg"), author("Ana Lima")
+    book = work(record(book_id, title=f"{title}: Third Edition", authors=(me,), kind=Kind.BOOK))
+    chapter = record(chapter_id, title="Neurons", authors=(me,), kind=Kind.INCOLLECTION, container=(title,))
+    other = dataclasses.replace(chapter, ids=frozenset({chapter_id + "9"}), authors=(me, guest))
+    out = {w.key: w.excluded for w in apply_links([book, work(chapter), work(other)])}
+    assert out == {book_id: None, chapter_id: f"chapter_of:{book_id}", chapter_id + "9": None}
+
+
+def test_a_letter_heading_of_an_encyclopedia_is_front_matter() -> None:
+    title = record("doi:10.4337/9781839104596.00018", title="P", kind=Kind.INCOLLECTION)
+    assert classify(title) is Kind.FRONT_MATTER
+    assert classify(dataclasses.replace(title, title="Privacy")) is Kind.INCOLLECTION
