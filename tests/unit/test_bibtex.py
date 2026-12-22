@@ -458,6 +458,8 @@ def test_a_name_is_split_where_a_style_can_abbreviate_it(given: str, family: str
         ("When Can I Use Subclade K? A Study", "When Can {I} Use Subclade {K}? A Study"),
         ("Pain in New Brunswick and the North Atlantic", "Pain in {New} {Brunswick} and the {North} {Atlantic}"),
         ("A New Method for Alzheimer's Disease", "A New Method for {Alzheimer's} Disease"),
+        ("A New Bayesian Approach to Item Response", "A New {Bayesian} Approach to Item Response"),
+        ("Effects of Acid Deposition on Sugar Maple Decline", "Effects of Acid Deposition on Sugar Maple Decline"),
         ("A Python-Based Bayesian Toolkit", "A {Python}-Based {Bayesian} Toolkit"),
         # a capital inside a sentence-case title is a name whether or not a table holds it
         ("Monitoring harmful algae blooms in Darlings Lake using clustering: The case of ponds",

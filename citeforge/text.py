@@ -57,7 +57,7 @@ _APOSTROPHE = re.compile(r"(?<=\w)['\u2019](?=\w)")
 _TITLE_SLIPS = (
     (re.compile(r"\s*[\u2013\u2014]+$"), ""),
     (re.compile(r"(?<=[:?!]) [\u2013\u2014]+(?=\w)"), " "),
-    (re.compile(r"(?<=[^\W\d_]) [\u2212\u223c] (?=[^\W\d_])"), " \u2013 "),
+    (re.compile(r"(?<=[^\W\d_]{2}) [\u2212\u223c] (?=[^\W\d_])"), " \u2013 "),  # but not X \u2212 Y
     (re.compile(r"(?<!\S)([^\W\d_A-Z])- (?=[A-Z])"), r"\1-"),
     (re.compile(r"(?<=[a-z]{2}):(?=[A-Z][a-z])"), ": "),
 )
@@ -322,7 +322,6 @@ def tidy_title(s: str, language: str | None = None) -> str:
     """Drop the space some deposits put before punctuation, which French keeps, a stray dash and a closing full stop."""
     for pattern, replacement in _TITLE_SLIPS:
         s = pattern.sub(replacement, s)
-    s = space_brackets(s)
     if language != "french":
         s = _SPACED_MARK.sub(r"\1", s)
     last = s[:-1].split()[-1:] if s.endswith(".") else []

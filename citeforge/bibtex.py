@@ -11,6 +11,7 @@ from citeforge.tables import (
     ENTRY_TYPES,
     GENERIC_SERIES_NAMES,
     LANGUAGE_NAMES,
+    NEW_PLACES,
     PREPRINT_ONLY_PUBLISHERS,
     PROPER_NOUNS,
     PUBLISHER_CORRECTIONS,
@@ -134,7 +135,8 @@ def protect(title: str) -> str:
         lead, core, tail = parts.groups()
         opens = lead or not m.start() or CLAUSE_END.search(title, 0, m.start())
         # a capital inside a sentence-case title marks a name, and so does "North" before "Atlantic"
-        region = core in REGION_WORDS and _word(title[m.end() :].partition(" ")[2].partition(" ")[0]) in PROPER_NOUNS
+        following = _word(title[m.end() :].partition(" ")[2].partition(" ")[0])
+        region = following in (NEW_PLACES if core == "New" else PROPER_NOUNS if core in REGION_WORDS else ())
         named = region or (sentence and not opens)
         first, *rest = re.split(r"([/\u2013\u2014])", core)
         return lead + _protect_compound(first, named) + "".join(_protect_compound(c, False) for c in rest) + tail
