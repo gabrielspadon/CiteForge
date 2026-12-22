@@ -433,6 +433,16 @@ def test_a_thesis_and_a_report_name_the_school_and_institution_that_issued_them(
         ("Samuel Bruno", "da S. Sousa", "Samuel Bruno {da S. Sousa}"),
         # capitals
         ("CARLOS EDUARDO DE CARVALHO", "DANTAS", "Carlos Eduardo {de} Carvalho Dantas"),
+        ("DIBYENDU", "DAS", "Dibyendu Das"),  # a whole surname, not a particle
+        ("PHAM VAN", "DAI", "Pham Van Dai"),
+        ("DO KYUNG", "KIM", "Do Kyung Kim"),
+        ("JO\u00c3O", "DA SILVA", "Jo\u00e3o {da Silva}"),
+        ("AZ\u0130Z", "G\u00dcL", "Aziz G\u00fcl"),
+        ("MJ", "ADAMSON", "M. J. Adamson"),
+        ("MARY", "NG", "Mary Ng"),
+        ("YA. YA.", "KANEPS", "Ya. Ya. Kaneps"),
+        ("MD Mijanur", "Rahman", "MD Mijanur Rahman"),
+        ("MD. SHAHIDUL", "ISLAM", "Md. Shahidul Islam"),
         ("Evangelos", "milios", "Evangelos Milios"),
         ("X", "LI", "X LI"),
         ("darren", "steeves", "{darren} {steeves}"),
