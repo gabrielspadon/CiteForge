@@ -34,7 +34,12 @@ _PLAIN: dict[int, str | None] = {
 }
 _MARKUP = re.compile(r"[<&\\{}$\x00-\x1f\x7f]")
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
-_PARTICLES = frozenset({"de", "da", "do", "dos", "das", "van", "von", "der", "den", "du", "la", "le", "del", "di"})
+_PARTICLES = frozenset({
+    "al", "bin", "da", "das", "de", "del", "della", "den", "der", "di", "do", "dos", "du", "el", "la", "le", "ten",
+    "ter", "van", "von",
+})  # fmt: skip
+# written with a capital these still open a surname; Van, La and Le are also given names, as in Hai Van Nguyen
+_CAPITAL_PARTICLES = frozenset({"De", "Del", "Di", "El"})
 _GROUP = re.compile(
     r"\b(consortium|collaboration|group|network|initiative|committee|team|study|investigators)\b", re.IGNORECASE
 )
@@ -196,7 +201,11 @@ def split_literal(name: str) -> tuple[str, str]:
     parts = name.split()
     while len(parts) > 1 and fold(parts[-1]) in AUTHOR_NAME_SUFFIXES:
         parts.pop()
-    return " ".join(parts[:-1]), (parts[-1] if parts else "")
+    start = max(len(parts) - 1, 0)
+    # the surname of Leo van Iersel is van Iersel, and that of Massimiliano Di Penta is Di Penta
+    while start > 1 and parts[start - 1] in _PARTICLES | _CAPITAL_PARTICLES:
+        start -= 1
+    return " ".join(parts[:start]), " ".join(parts[start:])
 
 
 def author_key(a: Author) -> NameKey | None:

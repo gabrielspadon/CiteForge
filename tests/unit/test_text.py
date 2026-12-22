@@ -20,6 +20,7 @@ from citeforge.text import (
     ratio,
     recase_title,
     slug_words,
+    split_literal,
     tidy_title,
     token_set,
     word_prefix,
@@ -246,3 +247,23 @@ def test_recasing_keeps_acronyms_and_opens_a_subtitle_with_a_capital() -> None:
         "Genetic Architecture of Tics: A Large-Scale GWAS of the PGC"
     )
     assert recase_title("MULTI-PSYCH - A DATA PROJECT") == "Multi-Psych - A Data Project"
+
+
+@pytest.mark.parametrize(
+    ("name", "given", "family"),
+    [
+        ("Leo van Iersel", "Leo", "van Iersel"),  # arxiv:2211.00378
+        ("Andre van der Hoek", "Andre", "van der Hoek"),  # arxiv:2406.01966
+        ("Marvin F. da Silva", "Marvin F.", "da Silva"),  # arxiv:2604.27155
+        ("Massimiliano Di Penta", "Massimiliano", "Di Penta"),  # arxiv:2601.20147
+        ("Luisa El Amouri", "Luisa", "El Amouri"),  # arxiv:2605.09985
+        ("Marcela Raquel de Oliveira Lima", "Marcela Raquel de Oliveira", "Lima"),
+        ("Hai Van Nguyen", "Hai Van", "Nguyen"),
+        ("Di Mu", "Di", "Mu"),  # arxiv:2604.22722
+        ("Gabriel Spadon", "Gabriel", "Spadon"),
+        ("Pelé", "", "Pelé"),
+        ("", "", ""),
+    ],
+)
+def test_a_particle_opens_the_surname_of_a_name_given_as_one_string(name: str, given: str, family: str) -> None:
+    assert split_literal(name) == (given, family)

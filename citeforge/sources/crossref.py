@@ -7,7 +7,13 @@ from urllib.parse import quote
 from citeforge.http import HOSTS, Batch, Http, ParseError, Result, parsed
 from citeforge.ids import norm_orcid, norm_ror, split_id, to_id
 from citeforge.model import Author, Fetch, Kind, Record, Rel, Source, Status
-from citeforge.tables import CROSSREF_KINDS, CROSSREF_RELATIONS, CROSSREF_UPDATES, GENERIC_SERIES_NAMES
+from citeforge.tables import (
+    AUTHOR_NAME_SUFFIXES,
+    CROSSREF_KINDS,
+    CROSSREF_RELATIONS,
+    CROSSREF_UPDATES,
+    GENERIC_SERIES_NAMES,
+)
 from citeforge.text import affiliation, clean, fold
 
 HOST = HOSTS["api.crossref.org"]
@@ -249,6 +255,8 @@ def _person(raw: object, doi: str) -> tuple[Author, str] | None:
     given, family, name = (clean(_str(raw.get(k))) for k in ("given", "family", "name"))
     if not family and not (name or given):
         return None
+    if family and fold(suffix := clean(_str(raw.get("suffix")))) in AUTHOR_NAME_SUFFIXES:
+        family = f"{family} {suffix}"
     rors: list[str] = []
     affiliations: list[str] = []
     for aff in raw.get("affiliation") or ():
