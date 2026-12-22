@@ -39,7 +39,7 @@ FUZZY_LINK = 0.92
 FUZZY_PROPOSAL = 0.80
 FUZZY_MARGIN = 0.02
 # two papers one team published reach 0.46 when they share an introduction; a paper and its extension start at 0.52
-ABSTRACT_LINK = 0.50
+ABSTRACT_LINK = 0.52
 ABSTRACT_PROPOSAL = 0.30
 SUBTITLED_WORDS = 6
 SEARCH_ACCEPT = 0.95

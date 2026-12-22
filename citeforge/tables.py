@@ -32,6 +32,9 @@ CONFERENCE_AS_JOURNAL: frozenset[str] = frozenset(
     ["canada human-computer communications society", "ijcnlp-aacl", "software engineering"]
 )
 
+# journals whose supplements print meeting abstracts, often with the first page alone
+ABSTRACT_SUPPLEMENTS: frozenset[str] = frozenset(["biological psychiatry", "european neuropsychopharmacology"])
+
 REPOSITORY_AS_JOURNAL: frozenset[str] = frozenset(
     [
         "california digital library",

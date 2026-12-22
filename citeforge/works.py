@@ -21,6 +21,7 @@ from citeforge.model import (
     Work,
 )
 from citeforge.tables import (
+    ABSTRACT_SUPPLEMENTS,
     ACM_JOURNAL_PROCEEDINGS,
     CONFERENCE_AS_JOURNAL,
     INSTITUTIONAL_REPOSITORIES,
@@ -160,9 +161,12 @@ def classify(r: Record) -> Kind:
     short = bool(r.pages and _ABSTRACT_PAGES.match(r.pages)) or (span is not None and span <= 2)
     if _ABSTRACT.match(title) and (short or "suppl" in (r.number or "").lower()):
         return Kind.ABSTRACT
-    # an unnumbered one gives itself away on one or two supplement pages, or with its title in capitals
+    # an unnumbered one gives itself away on one or two supplement pages, or with its title in capitals; a lone page
+    # may be an article number or the first page of a paper, so it counts only where supplements hold abstracts
     bare = _SUPPLEMENT_PAGES.sub("", pages)
-    if (_ONE_PAGE.fullmatch(bare) or (page_span(bare) or 3) <= 2) and (bare != pages or title.isupper()):
+    brief = page_span(bare)
+    lone = _ONE_PAGE.fullmatch(bare) and any(fold(c) in ABSTRACT_SUPPLEMENTS for c in r.container)
+    if (lone or (brief is not None and brief <= 2)) and (bare != pages or title.isupper()):
         return Kind.ABSTRACT
     venue = (r.container[0] if r.container else "").strip().lower()
     if venue:

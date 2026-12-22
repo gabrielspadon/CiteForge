@@ -447,7 +447,8 @@ def test_a_numbered_title_on_two_pages_is_a_conference_abstract(pages: str, kind
     ],
 )
 def test_an_unnumbered_conference_abstract_shows_in_its_pages_and_capitals(title: str, pages: str, kind: Kind) -> None:
-    assert classify(record("doi:10.1016/j.euroneuro.2022.07.192", title=title, pages=pages)) is kind
+    journal = ("European Neuropsychopharmacology",)
+    assert classify(record("doi:10.1016/j.euroneuro.2022.07.192", title=title, pages=pages, container=journal)) is kind
 
 
 @pytest.mark.parametrize(
@@ -495,3 +496,21 @@ def test_a_first_page_becomes_the_range_another_source_gives() -> None:
     assert build(_group(deposit, openalex), Curated())[0].primary.pages == "1258-1269"
     for pages in ("1258-1258", "1259-1269", "1258"):
         assert build(_group(deposit, dataclasses.replace(openalex, pages=pages)), Curated())[0].primary.pages == "1258"
+
+
+@pytest.mark.parametrize(
+    ("title", "pages", "journal", "kind"),
+    [
+        ("GROWTH OF LISTERIA IN MILK", "103", "Foods", Kind.ARTICLE),
+        ("THE MASS FUNCTION OF NEARBY GALAXIES", "227", "The Astrophysical Journal", Kind.ARTICLE),
+        ("A Review of Child Growth Standards", "S6", "Journal of Korean Medical Science", Kind.ARTICLE),
+        ("Connecting genetic risk and brain structure", "5", "European Neuropsychopharmacology", Kind.ARTICLE),
+        ("CONNECTING GENETIC RISK AND BRAIN STRUCTURE", "5", "European Neuropsychopharmacology", Kind.ABSTRACT),
+        ("Measurement of Personal Rhythm From Speech", "S42", "Biological Psychiatry", Kind.ABSTRACT),
+        ("Assessment of Psychomotor Changes", "S41-S42", "Any Journal", Kind.ABSTRACT),
+    ],
+)
+def test_a_lone_page_marks_an_abstract_only_in_a_journal_of_abstract_supplements(
+    title: str, pages: str, journal: str, kind: Kind
+) -> None:
+    assert classify(record("doi:10.1234/a", title=title, pages=pages, container=(journal,))) is kind
