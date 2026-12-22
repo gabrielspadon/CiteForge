@@ -158,15 +158,22 @@ def _is_page(part: str) -> bool:
 
 
 def format_pages(r: Record) -> str | None:
-    """The page range, else the registry's article number, else the single page."""
+    """The page range, else the first page, else the registry's article number, else a lettered page."""
     # Cell Press adds the last supplement page to the range, as in 568-584.e23
     pages, number = _SUPPLEMENT_PAGE.sub("", clean(r.pages or "")), clean(r.article_number or "")
     if not all(_is_page(p) for p in _PAGE_PART_SPLIT.split(pages) if p):
         pages = ""
+    # ASM deposits the number e00211-19 in both fields, and its hyphen makes no range
+    if pages and pages == number and not pages[0].isdecimal():
+        return number
     parts = [p for p in _PAGE_DASH.split(pages) if p]
     if len(set(parts)) > 1:
         return "--".join(parts)
-    return number if _ARTICLE_NUMBER.fullmatch(number) else next(iter(parts), None)
+    page = next(iter(parts), None)
+    # Inderscience numbers an article with the tail of its DOI, which is no place in the volume
+    if page and page.isdecimal():
+        return page
+    return number if _ARTICLE_NUMBER.fullmatch(number) else page
 
 
 def _breaks_slot(part: str) -> bool:
