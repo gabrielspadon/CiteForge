@@ -37,7 +37,7 @@ def _nothing_found(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_a_doi_no_registry_api_lists(monkeypatch: pytest.MonkeyPatch, agencies, csl, outcome: str | None) -> None:
     monkeypatch.setattr(doiorg, "agency", lambda http, ids: agencies)
     monkeypatch.setattr(doiorg, "csl", lambda http, i: csl)
-    reg = enrich.fetch([DOI], HTTP, {})  # type: ignore[arg-type]
+    reg = enrich.fetch([DOI], HTTP, {}, enrich.Ahead())  # type: ignore[arg-type]
     for name in ("found", "dead", "failed", "unlisted"):
         assert (DOI in getattr(reg, name)) is (name == outcome), name
 
@@ -49,7 +49,7 @@ def test_a_failed_crossref_lookup_stays_failed_unless_datacite_has_the_doi(monke
     monkeypatch.setattr(
         datacite, "by_doi", lambda http, ids: Batch({other: held}, frozenset(ids) - {other}, frozenset())
     )
-    reg = enrich.fetch([DOI, other], HTTP, {})  # type: ignore[arg-type]
+    reg = enrich.fetch([DOI, other], HTTP, {}, enrich.Ahead())  # type: ignore[arg-type]
     assert reg.failed == {DOI} and reg.found == {other: held} and not reg.dead
 
 
@@ -74,7 +74,7 @@ def test_versions_named_by_either_side_are_fetched_and_openalex_fills_the_rest(m
         lambda http, ids: (asked.append(sorted(ids)), Batch({}, frozenset(), frozenset({later})))[1],
     )
     have = {listed: record(listed, "openalex:W1", source=Source.OPENALEX)}
-    reg = enrich.fetch([listed, dead], HTTP, have)  # type: ignore[arg-type]
+    reg = enrich.fetch([listed, dead], HTTP, have, enrich.Ahead())  # type: ignore[arg-type]
     assert set(reg.found) == {listed, copy, later}
     assert reg.dead == {dead} and reg.failed == {later} and reg.openalex == have
     assert asked == [[later]]

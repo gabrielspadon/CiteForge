@@ -128,7 +128,11 @@ def _collect(
 
 
 def _enrich(
-    pairs: Sequence[tuple[str, Claim]], linked: Mapping[str, Record], curated: Curated, http: Http
+    pairs: Sequence[tuple[str, Claim]],
+    linked: Mapping[str, Record],
+    curated: Curated,
+    http: Http,
+    ahead: enrich.Ahead,
 ) -> Registries:
     wanted = {i for _, c in pairs for i in ids_of(c.ids, "doi", "arxiv")}
     # a curated accept names a work no listing may return, such as a paper filed under a namesake's ORCID
@@ -140,7 +144,7 @@ def _enrich(
         if c.source is Source.OPENALEX and c.record is not None
         for i in ids_of(c.record.ids, "doi")
     }
-    return enrich.fetch(wanted, http, have)
+    return enrich.fetch(wanted, http, have, ahead)
 
 
 def _cases(
@@ -420,12 +424,18 @@ def run(
     """Build the next state and its files; `existing` is every .bib on disk."""
     timer = _Timer()
     members = sorted(members, key=lambda m: m.dirname)
-    identities, listings, events = _collect(s, members, curated, http)
+    names = {m.dirname for m in members}
+    known = {a for row in previous.values() if names & row.members.keys() for a in row.work.aliases}
+    # the registries sit idle while the listings are read, and nearly every work claimed is one of the last run's
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        asked = pool.submit(enrich.ahead, known, http)
+        identities, listings, events = _collect(s, members, curated, http)
+        ahead = asked.result()
     timer.mark("resolve_discover")
 
     pairs = sorted(((lst.member, c) for lst in listings.values() for c in lst.claims), key=_claim_order)
     linked = cluster.previous_links(previous)
-    reg = _enrich(pairs, linked, curated, http)
+    reg = _enrich(pairs, linked, curated, http, ahead)
     events += [Event(EventKind.DOI_UNLISTED, None, i, "") for i in sorted(reg.unlisted)]
     timer.mark("enrich")
 
