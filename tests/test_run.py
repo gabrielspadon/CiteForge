@@ -440,6 +440,35 @@ def test_curated_reject_after_publication_removes_the_file(workdir: Path, monkey
     assert removed(workdir, YE) == {"doi:10.1234/ye": "curated"}
 
 
+def test_curated_rejections_apply_past_the_guard_the_cap_and_a_failed_listing(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    bulk = [f"doi:10.1234/bulk{n}" for n in range(6)]
+    with (workdir / "data/curated.toml").open("a", encoding="utf-8") as f:
+        for n, doi in enumerate(bulk):
+            f.write(f'\n[[reject]]\nmember = "{SPADON if n % 2 else "*"}"\nid = "{doi}"\nreason = "namesake"\n')
+    first = tree(workdir)
+    assert cli.main([]) == 0
+    reasons = {doi: "curated" if n % 2 else "curated:namesake" for n, doi in enumerate(bulk)}
+    assert removed(workdir, SPADON) == reasons
+    assert not [k for k in bibs(workdir) if "OceanAnalog" in k]
+    for trouble in ("cap", "listing"):
+        for path, body in first.items():
+            (workdir / path).parent.mkdir(exist_ok=True)
+            (workdir / path).write_bytes(body)
+        with monkeypatch.context() as patch:
+            if trouble == "cap":
+                patch.setattr("citeforge.run.PER_YEAR_CAP", 0)
+            else:
+                patch.setattr(orcid, "record", lambda http, o: Result(Fetch.FAILED, None, "http_error"))
+            assert cli.main([]) == 3
+        assert removed(workdir, SPADON) == reasons
+        assert not [k for k in bibs(workdir) if "OceanAnalog" in k]
+
+
 def test_curated_accept_fetches_a_work_no_listing_returns(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     world = default_world()
     doi = "doi:10.1109/temscon.2025.1"
@@ -1266,6 +1295,87 @@ def test_a_guard_that_holds_month_after_month_leaves_the_state_as_it_was(
     held = (workdir / "state/works.jsonl").read_bytes()
     assert cli.main([]) == 3
     assert (workdir / "state/works.jsonl").read_bytes() == held
+
+
+def _maritime_doi(world: World) -> Claim:
+    """The DOI of the paper DBLP lists by its own key alone, as ORCID would claim it."""
+    doi, title = "doi:10.1234/kdd23", "Maritime traffic graphs at scale"
+    world.crossref[doi] = cr(doi, title, (SP, MW), year=2023, container=("Proceedings of KDD",))
+    return Claim(Source.ORCID, frozenset({doi}), title, 2023)
+
+
+def _maritime(root: Path) -> list[bytes]:
+    return [v for k, v in bibs(root).items() if k.startswith(SPADON) and b"Maritime traffic" in v]
+
+
+def test_a_new_doi_waits_while_the_listing_that_had_the_paper_is_down(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    claim = _maritime_doi(world)
+    world.orcid_works[SPADON_ORCID].append(claim)
+    world.dblp_challenge = True
+    for _ in range(2):
+        assert cli.main([]) == 3
+        assert bibs(workdir) == before
+    report = json.loads((workdir / "state/report.json").read_text())
+    reasons = {i["id"]: i["reason"] for i in report["coverage"]["items"]}
+    assert reasons[min(claim.ids)] == "pending:same_title"
+    world.dblp_challenge = False
+    monkeypatch.setattr(crossref, "search", lambda *a: Result(Fetch.OK, (world.crossref[min(claim.ids)],)))
+    assert cli.main([]) == 0
+    (entry,) = _maritime(workdir)
+    assert b"10.1234/kdd23" in entry
+
+
+@pytest.mark.parametrize("why", ["failed", "deferred"])
+@pytest.mark.parametrize("first", ["dblp", "doi"])
+def test_a_title_search_that_did_not_run_ships_no_second_file(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch, why: str, first: str
+) -> None:
+    world = default_world()
+    claim, later = _maritime_doi(world), world.dblp_claims
+    if first == "doi":
+        world.orcid_works[SPADON_ORCID].append(claim)
+        world.dblp_claims = {pid: claims[1:] for pid, claims in later.items()}
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    assert len(_maritime(workdir)) == 1
+    world.dblp_claims = later
+    if first == "dblp":
+        world.orcid_works[SPADON_ORCID].append(claim)
+    with monkeypatch.context() as patch:
+        if why == "failed":
+            patch.setattr(crossref, "search", lambda *a: Result(Fetch.FAILED, None, "down"))
+        else:
+            patch.setattr(Http, "can_spend", lambda self: False)
+        assert cli.main([]) == (3 if why == "failed" else 0)
+    assert bibs(workdir) == before
+    monkeypatch.setattr(crossref, "search", lambda *a: Result(Fetch.OK, (world.crossref[min(claim.ids)],)))
+    assert cli.main([]) == 0
+    (entry,) = _maritime(workdir)
+    assert b"10.1234/kdd23" in entry
+
+
+def test_a_search_that_missed_runs_again_once_the_doi_is_listed(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    claim = _maritime_doi(world)
+    world.orcid_works[SPADON_ORCID].append(claim)
+    hits: list[Record] = []
+    monkeypatch.setattr(crossref, "search", lambda *a: Result(Fetch.OK, tuple(hits)))
+    assert cli.main([]) == 0
+    state = (workdir / "state/works.jsonl").read_bytes()
+    assert cli.main([]) == 0
+    assert (workdir / "state/works.jsonl").read_bytes() == state
+    hits.append(world.crossref[min(claim.ids)])
+    assert cli.main([]) == 0
+    assert len(_maritime(workdir)) == 1
 
 
 def test_the_roster_size_reaches_the_request_budget(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:

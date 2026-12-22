@@ -54,6 +54,7 @@ def _coverage(data: RunData) -> dict[str, Any]:
     owner = {a: k for k, w in sorted(data.works.items()) for a in w.aliases}
     held = {(m, i) for m, c in data.held for i in c.ids}
     dropped = {(e.member, e.id): e.kind for e in data.events if e.kind in (EventKind.DOI_DETACHED, EventKind.DOI_DEAD)}
+    pending = {(e.member, e.id): e.detail for e in data.events if e.kind is EventKind.PENDING}
     searches = {e.id: e.kind for e in data.events if e.kind in SEARCH_OUTCOMES}
 
     def reason(member: str, c: Claim, key: str, titles: Sequence[str]) -> str:
@@ -66,6 +67,8 @@ def _coverage(data: RunData) -> dict[str, Any]:
             return work.excluded
         if d is not None:
             return f"{d.verdict.value}:{d.rule}"
+        if (member, key) in pending:
+            return pending[(member, key)]
         if any((member, i) in held for i in c.ids):
             return "doi_review"
         return min((dropped[(member, i)] for i in c.ids if (member, i) in dropped), default="unmatched")

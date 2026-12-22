@@ -31,6 +31,7 @@ from citeforge.model import (
     Work,
 )
 from citeforge.state import Searched, State, StateRow
+from citeforge.text import title_key
 
 MAX_WORKERS = 8
 SINCE_SLACK_YEARS = 2
@@ -229,7 +230,7 @@ class _Corpus:
     owner: Mapping[str, str]  # alias -> work key
     failed: frozenset[str]  # aliases a registry lookup failed for
     unjudged: frozenset[str]  # works a failure left without their registry record or without their earlier links
-    waiting: frozenset[str]  # preprints whose paper no source listed this run, for the first time
+    waiting: Mapping[str, str]  # work left out one more run -> why, though no source failed
     held: frozenset[str]  # rows a member keeps as they were, so everyone who had them does
     previous: State
     rows: Mapping[str, Mapping[str, StateRow]]  # member -> work key -> row naming the member
@@ -248,12 +249,33 @@ class _Settled:
     shrink_held: int = 0
 
 
+def _unjoined(
+    works: Mapping[str, Work], previous: State, decisions: Mapping[str, Mapping[str, Decision]],
+    unsearched: Iterable[str], unconfirmed: Iterable[str],
+) -> set[str]:  # fmt: skip
+    """New works that would ship beside another file of the same member and title, while the two may be one work.
+
+    That is open when the title search that joins them did not run, and when no source confirmed the file this run.
+    """
+    title = {k: title_key(w.primary.title) for k, w in works.items()}
+    shipped = [{k for k, d in mine.items() if publish.publishable(d, works[k])} for mine in decisions.values()]
+    out: set[str] = set()
+    for k in unsearched:
+        if twins := {t for mine in shipped if k in mine for t in mine if t != k and title[t] == title[k]}:
+            out |= twins if k in previous else {k}
+    held = {(name, title_key(previous[k].work.primary.title)) for k in unconfirmed for name in previous[k].members
+            if publish.emitted(previous[k], name)}  # fmt: skip
+    out |= {k for name, mine in zip(decisions, shipped, strict=True) for k in mine if (name, title[k]) in held}
+    return out - previous.keys()
+
+
 def _corpus(
     works: Sequence[Work],
     previous: State,
     listings: Mapping[str, Listing],
     decisions: Mapping[str, Mapping[str, Decision]],
     failed: frozenset[str],
+    unsearched: Iterable[str],
     kept: frozenset[str],
 ) -> _Corpus:
     by_key = {w.key: w for w in works}
@@ -290,7 +312,10 @@ def _corpus(
     # a held row still stands for all its aliases, so a work that took one of them, such as its preprint, waits
     unjudged |= {w.key for w in works if any(holder[a] != w.key for a in w.aliases & holder.keys())}
     held = kept | frozenset(holder.values())
-    return _Corpus(by_key, owner, failed, frozenset(unjudged), frozenset(waiting - unjudged), held, previous, rows)
+    why = dict.fromkeys(_unjoined(by_key, previous, decisions, unsearched, held), "pending:same_title")
+    why |= dict.fromkeys(waiting, "pending:paper_missing")
+    why = {k: reason for k, reason in why.items() if k not in unjudged}
+    return _Corpus(by_key, owner, failed, frozenset(unjudged), why, held, previous, rows)
 
 
 def _removal_reason(
@@ -317,11 +342,27 @@ def _removal_reason(
     return "missing" if out.missing[k] >= MISSING_RUNS else None
 
 
+def _rejected(
+    name: str, rows: Mapping[str, StateRow], corpus: _Corpus, curated: Curated
+) -> dict[str, tuple[Decision, str]]:
+    """The rows a person rejected, each with its reason; no source confirms that, so no failure or guard holds it."""
+    out = {}
+    for k, row in rows.items():
+        aliases = row.work.aliases | (corpus.works[corpus.owner[k]].aliases if k in corpus.owner else frozenset())
+        d = curated.decision(name, aliases)
+        if d is not None and d.verdict is Verdict.REJECT:
+            out[k] = d, curated.excluded(aliases) or d.rule
+    return out
+
+
 def _settle(
-    name: str, mine: Mapping[str, Decision], listing: Listing, held_ids: frozenset[str], corpus: _Corpus, cap: int
-) -> _Settled:
+    name: str, mine: Mapping[str, Decision], listing: Listing, held_ids: frozenset[str], corpus: _Corpus, cap: int,
+    curated: Curated,
+) -> _Settled:  # fmt: skip
     """Apply the failure rules: what a failed source, a cap or the shrink guard keeps from the last run."""
-    rows = corpus.rows.get(name, {})
+    rows = dict(corpus.rows.get(name, {}))
+    rejected = _rejected(name, rows, corpus, curated)
+    ruled_out = {k: why for k, (_, why) in rejected.items() if publish.emitted(rows.pop(k), name)}
     before = {k: row for k, row in rows.items() if publish.emitted(row, name)}
     out = _Settled(dict(mine), had=len(before))
     lost = {k for k in mine.keys() | before.keys() if k in corpus.works and corpus.works[k].aliases & corpus.failed}
@@ -332,11 +373,11 @@ def _settle(
     if out.over_cap:
         out.decisions = {k: row.members[name] for k, row in rows.items()}
         out.works = {k: row.work for k, row in rows.items() if k not in corpus.works}
-    withheld = corpus.unjudged | corpus.waiting
-    for k in sorted(withheld & out.decisions.keys()):
+    withheld = corpus.unjudged | corpus.waiting.keys()
+    for k in sorted(withheld & out.decisions.keys() - rejected.keys()):
         if k not in rows:
             del out.decisions[k]
-            out.pending[k] = "pending:registry" if k in corpus.unjudged else "pending:paper_missing"
+            out.pending[k] = corpus.waiting.get(k, "pending:registry")
             continue
         out.works[k] = corpus.previous[k].work
         out.decisions[k] = rows[k].members[name]
@@ -344,9 +385,10 @@ def _settle(
     for k, row in sorted(before.items()):
         heir = corpus.owner.get(k, k)
         now = out.decisions.get(heir, mine.get(heir))
-        doubted = now is None or now.verdict is Verdict.REVIEW or heir not in out.decisions
-        rejected = now is not None and now.verdict is Verdict.REJECT
-        if heir != k and doubted and not rejected and heir not in withheld and k not in lost:
+        settled = now is not None and (
+            now.verdict is Verdict.REJECT or (now.verdict is Verdict.ACCEPT and heir in out.decisions)
+        )
+        if heir != k and not settled and heir not in withheld and k not in lost:
             out.decisions[heir] = row.members[name]
     kept: dict[str, Decision] = {}
     for k, row in sorted(before.items()):
@@ -373,7 +415,8 @@ def _settle(
         gone = {k for k in lost_now if k not in corpus.works or corpus.works[k].excluded is not None}
         out.works |= {k: before[k].work for k in gone}
         out.removals = {k: reason for k, reason in out.removals.items() if k not in lost_now}
-    out.decisions |= kept
+    out.decisions |= kept | {k: d for k, (d, _) in rejected.items() if k in corpus.works}
+    out.removals |= ruled_out
     return out
 
 
@@ -483,13 +526,15 @@ def run(
     decisions = _decide(s, by_key, group_of, identities, curated)
     timer.mark("decide")
 
+    not_run = (EventKind.SEARCH_FAILED, EventKind.SEARCH_DEFERRED)
+    unsearched = {w.key for e in events if e.kind in not_run for w in current if e.id in w.aliases}
     cap = PER_YEAR_CAP * (s.today.year - s.min_year + 1)
     # a file has one version for everyone, so what one member keeps as it was is settled again for all the others
     keeps: frozenset[str] = frozenset()
     while True:
-        corpus = _corpus(current, previous, listings, decisions, reg.failed, keeps)
+        corpus = _corpus(current, previous, listings, decisions, reg.failed, unsearched, keeps)
         settled = {
-            name: _settle(name, decisions[name], listings[name], frozenset(held_ids[name]), corpus, cap)
+            name: _settle(name, decisions[name], listings[name], frozenset(held_ids[name]), corpus, cap, curated)
             for name in listings
         }
         more = {k for name, mine in settled.items() for k in mine.works if publish.emitted(previous[k], name)}
@@ -502,7 +547,7 @@ def run(
             detail = f"{mine.shrink_held} of {mine.had} removals held"
             events.append(Event(EventKind.SHRINK_GUARD, name, None, detail))
     all_works = {**by_key, **{k: w for mine in settled.values() for k, w in mine.works.items()}}
-    all_works |= {k: previous[k].work for k in corpus.unjudged | corpus.waiting if k in previous}
+    all_works |= {k: previous[k].work for k in corpus.unjudged | corpus.waiting.keys() if k in previous}
     timer.mark("failure_rules")
 
     state = _next_state(all_works, settled, previous, searched)

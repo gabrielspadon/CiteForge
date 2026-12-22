@@ -679,6 +679,10 @@ def _judge_hits(
     return (best, None) if fits or _search_ok(p.profile, best, p.identity) else (None, review)
 
 
+def _reusable(before: Searched, query: tuple[str, str, int | None], today: date) -> bool:
+    return before.query == query and 0 <= (today - before.on).days < SEARCH_REUSE_DAYS
+
+
 def search_unidentified(
     groups: Sequence[Group],
     http: Http,
@@ -738,7 +742,10 @@ def search_unidentified(
         # Crossref requires every query.author word, so a hyphenated surname goes as its words, never joined
         query = (profile.title, fold(split_literal(identity.member.name)[1]), profile.year)
         before = next((searched[i] for i in sorted(g.ids) if i in searched), None)
-        if before is not None and before.query == query and 0 <= (today - before.on).days < SEARCH_REUSE_DAYS:
+        # a DOI a claimant's own sources list under this title may be the one the search missed, so it runs again
+        own = [r for m in {m for m, _ in g.claims} for rs in listed[m] for r in rs]
+        listed_now = any(ids_of(r.ids, "doi") and _search_ok(profile, r, identity) for r in own)
+        if before is not None and _reusable(before, query, today) and not listed_now:
             settle(member, g.key, before)
             continue
         pending.append(_Pending(member, g, profile, identity, query, before))
@@ -766,7 +773,9 @@ def search_unidentified(
             continue
         best, review = _judge_hits(p, result.value, listings)
         if best is None:
-            settle(p.member, key, Searched(p.query, review, today))
+            # the same answer keeps its day, or the state would change with every repeat
+            old = p.before if p.before is not None and _reusable(p.before, p.query, today) else None
+            settle(p.member, key, old if old and old.review == review else Searched(p.query, review, today))
             continue
         events.append(Event(EventKind.SEARCH_LINKED, p.member, key, first_id(best.ids, "doi") or ""))
         found.append((key, best))

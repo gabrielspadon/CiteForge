@@ -99,9 +99,13 @@ A work the listings stop returning keeps its file for one more run. That also ho
 preprint is still listed: the preprint takes over in the second run without the paper, and not
 while a listing or lookup of that person is failing.
 
+A new work waits, and is reported as `pending:same_title`, while a person has a file of the same
+title that may be the same work: the title search that joins the two did not run, or no source
+confirmed the file in this run.
+
 A file is removed only with complete listings and a named reason, and never when a person would
-lose at least 5 entries that are also more than 20% of their entries at once. Only a file an
-earlier run wrote is ever removed. A `.bib` file no state row accounts for (a first run, a lost
+lose at least 5 entries that are also more than 20% of their entries at once. A curated rejection
+is the exception and applies at once. Only a file an earlier run wrote is ever removed. A `.bib` file no state row accounts for (a first run, a lost
 `state/`, a file placed by hand, the folder of a person who left the roster) stays where it is, is
 listed under `untracked` in the report, and makes the run exit 3.
 
