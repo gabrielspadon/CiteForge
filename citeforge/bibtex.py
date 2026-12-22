@@ -2,6 +2,8 @@ import re
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 
+from pylatexenc.latexencode import UnicodeToLatexEncoder
+
 from citeforge.ids import first_id, preprint_server_of, split_id
 from citeforge.model import Author, Kind, Names, Record, Source, Work
 from citeforge.tables import (
@@ -22,7 +24,10 @@ FIELD_ORDER = (
 STEM_MAX = 60
 FAMILY_MAX = 40
 PAGES_MAX_DIGITS = 8
-_ESCAPE_RE = re.compile(r"[\\~^&%$#_{}]")
+_ESCAPE_RE = re.compile(r"[\\~^&%$#_{}\u2010\u2011]")
+_SYMBOL = re.compile(r"[\u0370-\u03ff\u2070-\u209c\u2190-\u22ff]")
+_ENSUREMATH = re.compile(r"\{\\ensuremath\{(.+)\}\}")
+_INITIAL = re.compile(r"(?<![^\W\d_])[\u00c0-\u024f]")
 _PAGE_DASH = re.compile(r"\s*[-‐-―−]+\s*")  # noqa: RUF001
 _PAGE_PART_SPLIT = re.compile(r"[-–—,\s]+")  # noqa: RUF001
 _LETTERED_PAGE = re.compile(r"[A-Za-z]{1,4}\d{1,10}")
@@ -32,6 +37,27 @@ _ARTICLE_NUMBER = re.compile(r"[A-Za-z]{0,7}\d+(?:-\d+|[A-Za-z])?")
 _URL = re.compile(r"[^\s\x00-\x1f\x7f-\x9f]+")
 _FIELD_LINE = re.compile(r"  ([a-z]+) = \{(.*)\},?")
 _HEAD = re.compile(r"@([a-z]+)\{([^,\s]+),")
+_tex = UnicodeToLatexEncoder(
+    non_ascii_only=True,
+    replacement_latex_protection="braces-all",
+    unknown_char_policy="keep",
+    unknown_char_warning=False,
+)
+
+
+def _symbol(m: re.Match[str]) -> str:
+    math = _ENSUREMATH.fullmatch(_tex.unicode_to_latex(m[0]))
+    return f"{{${math[1]}$}}" if math else m[0]
+
+
+def _symbols(value: str) -> str:
+    """Set Greek letters and signs as math; the default text font of no TeX engine holds them."""
+    return _SYMBOL.sub(_symbol, value)
+
+
+def _tex_initials(name: str) -> str:
+    """Spell an accented initial in TeX, since BibTeX abbreviates to one byte, which is half of a UTF-8 letter."""
+    return _INITIAL.sub(lambda m: _tex.unicode_to_latex(m[0]), name)
 
 
 def escape(value: str, field: str) -> str:
@@ -108,7 +134,7 @@ def _name(a: Author) -> str:
         family = "{" + family + "}"
     if _breaks_slot(given):
         given = "{" + given + "}"
-    return f"{given} {family}" if given else family
+    return _tex_initials(f"{given} {family}" if given else family)
 
 
 def _names(authors: Sequence[Author]) -> str | None:
@@ -161,6 +187,12 @@ def fields(w: Work) -> dict[str, str]:
     primary_class = (w.eprint or r).primary_class
     doi = _value(first_id(r.ids, "doi"))
     language = LANGUAGE_CORRECTIONS.get(clean(r.language), clean(r.language)) if r.language else None
+    # the styles print no publisher of a thesis or a report, and warn when the school or institution is missing
+    issuer = school = institution = None
+    if w.kind in (Kind.PHDTHESIS, Kind.MASTERSTHESIS):
+        school = clean(r.school) if r.school else (issuer := _publisher(r, None))
+    elif w.kind is Kind.TECHREPORT:
+        institution = clean(r.institution) if r.institution else (issuer := _publisher(r, None))
     out = {
         "title": protect(escape(recase_title(tidy_title(clean(r.title), language)), "title")),
         "author": _names(r.authors),
@@ -168,7 +200,7 @@ def fields(w: Work) -> dict[str, str]:
         "journal": venue_case(journal) if journal else None,
         "booktitle": venue_case(booktitle) if booktitle else None,
         "howpublished": howpublished,
-        "publisher": None if w.kind is Kind.PREPRINT else _publisher(r, journal),
+        "publisher": None if w.kind is Kind.PREPRINT or issuer else _publisher(r, journal),
         "volume": clean(r.volume) if r.volume else None,
         "number": clean(r.number) if r.number else None,
         "pages": format_pages(r),
@@ -178,12 +210,13 @@ def fields(w: Work) -> dict[str, str]:
         "archiveprefix": "arXiv" if arxiv else None,
         "primaryclass": clean(primary_class) if arxiv and primary_class else None,
         "editor": _names(r.editors),
-        "school": clean(r.school) if r.school and w.kind in (Kind.PHDTHESIS, Kind.MASTERSTHESIS) else None,
-        "institution": clean(r.institution) if r.institution and w.kind is Kind.TECHREPORT else None,
+        "school": school,
+        "institution": institution,
         "language": language,
     }
     escaped_already = {"title", "author", "editor"}
-    return {k: v if k in escaped_already else escape(v, k) for k, v in out.items() if v is not None and v.strip()}
+    present = {k: v if k in escaped_already else escape(v, k) for k, v in out.items() if v is not None and v.strip()}
+    return {k: v if k in ("doi", "url") else _symbols(v) for k, v in present.items()}
 
 
 def entry_type(kind: Kind) -> str:
