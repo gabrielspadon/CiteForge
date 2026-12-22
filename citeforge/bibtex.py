@@ -25,6 +25,10 @@ PAGES_MAX_DIGITS = 8
 _ESCAPE_RE = re.compile(r"[\\~^&%$#_{}]")
 _PAGE_DASH = re.compile(r"\s*[-‐-―−]+\s*")  # noqa: RUF001
 _PAGE_PART_SPLIT = re.compile(r"[-–—,\s]+")  # noqa: RUF001
+_LETTERED_PAGE = re.compile(r"[A-Za-z]{1,4}\d{1,10}")
+_SUPPLEMENT_PAGE = re.compile(r"(?<=\d)\.e\d+$")
+# 102222, e12744, e00179-21 (ASM) and btad552 (Oxford), but not the tail of a DOI such as hed.70353
+_ARTICLE_NUMBER = re.compile(r"[A-Za-z]{0,7}\d+(?:-\d+|[A-Za-z])?")
 _URL = re.compile(r"[^\s\x00-\x1f\x7f-\x9f]+")
 _FIELD_LINE = re.compile(r"  ([a-z]+) = \{(.*)\},?")
 _HEAD = re.compile(r"@([a-z]+)\{([^,\s]+),")
@@ -70,28 +74,23 @@ def first_non_generic_container(values: Iterable[str]) -> str | None:
     return None
 
 
-def _invalid_pages_reason(pages: str) -> tuple[str, int] | None:
-    if not re.match(r"^\d", pages):
-        return ("no_leading_digit", 0)
-    if "." in pages:
-        return ("contains_dot", 0)
-    parts = _PAGE_PART_SPLIT.split(pages)
-    overflow = [p for p in parts if p.strip() and len(re.sub(r"\D", "", p)) > PAGES_MAX_DIGITS]
-    if overflow:
-        return ("overflow", len(re.sub(r"\D", "", overflow[0])))
-    return None
+def _is_page(part: str) -> bool:
+    """True for 12, 13:1, S41, D690 or e2324963, and False for a posting number such as 2025.11.07.685935."""
+    if part[:1].isdecimal():
+        return "." not in part and len(re.sub(r"\D", "", part)) <= PAGES_MAX_DIGITS
+    return _LETTERED_PAGE.fullmatch(part) is not None
 
 
 def format_pages(r: Record) -> str | None:
-    pages, number = clean(r.pages or ""), clean(r.article_number or "")
-    if pages and _invalid_pages_reason(pages) is None:
-        parts = [p for p in _PAGE_DASH.split(pages) if p]
-        if len(parts) == 2 and parts[0] == parts[1]:
-            return parts[0]
+    """The page range, else the registry's article number, else the single page."""
+    # Cell Press adds the last supplement page to the range, as in 568-584.e23
+    pages, number = _SUPPLEMENT_PAGE.sub("", clean(r.pages or "")), clean(r.article_number or "")
+    if not all(_is_page(p) for p in _PAGE_PART_SPLIT.split(pages) if p):
+        pages = ""
+    parts = [p for p in _PAGE_DASH.split(pages) if p]
+    if len(set(parts)) > 1:
         return "--".join(parts)
-    if re.fullmatch(r"[A-Za-z]?\d+[A-Za-z]?", number):
-        return number
-    return None
+    return number if _ARTICLE_NUMBER.fullmatch(number) else next(iter(parts), None)
 
 
 def _breaks_slot(part: str) -> bool:
@@ -121,11 +120,8 @@ def venue_case(venue: str) -> str:
 
 
 def _publisher(r: Record, journal: str | None) -> str | None:
-    if journal:
-        lower = journal.lower()
-        for needle, publisher in PUBLISHER_CORRECTIONS.items():
-            if needle in lower:
-                return publisher
+    if journal and (corrected := PUBLISHER_CORRECTIONS.get(journal.lower())):
+        return corrected
     if r.publisher and (r.kind is Kind.PREPRINT or r.publisher.strip().lower() not in PREPRINT_ONLY_PUBLISHERS):
         return clean(r.publisher)
     return None
