@@ -66,6 +66,11 @@ def build(settings: Settings, transport: httpx.BaseTransport | None = None) -> i
     curated = curated_mod.load(settings.curated)
     curated.check_members(members)
     previous = state.load(settings.state)
+    begun = state.begun(settings.state)
+    kept = report.works_kept(settings.state)
+    # a lost state/ starts over, but a cut one would take the names and holds of the missing works with it
+    if begun is None and kept not in (None, len(previous)) and (settings.state / state.STATE_FILE).exists():
+        raise ValueError(f"{settings.state / state.STATE_FILE} holds {len(previous)} of {kept} works; restore it")
     existing = publish.on_disk(settings.output)
     settings.run.mkdir(parents=True, exist_ok=True)
     keys = {"api.openalex.org": settings.openalex_key}
@@ -73,7 +78,9 @@ def build(settings: Settings, transport: httpx.BaseTransport | None = None) -> i
         (settings.run / "requests.jsonl").open("w", encoding="utf-8") as sink,
         closing(Http(sink, keys, transport=transport, members=len(members))) as http,
     ):
-        result = run(settings, members, group, curated, http, previous, existing)
+        result = run(settings, members, group, curated, http, previous, existing, begun or frozenset())
+    created = {p for p in result.files if p.suffix == ".bib"} - existing
+    state.begin(settings.state, created | (begun or frozenset()))
     publish.write(settings.output, result.files, result.stale)
     report.write(result.report, settings.run, settings.state)
     state.save(settings.state, result.state)

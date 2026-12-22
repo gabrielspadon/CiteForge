@@ -734,6 +734,10 @@ def search_unidentified(
             for m in sorted({m for m, _ in g.claims}):
                 listed[m].append([p.record, *(r for r in g.records if r is not p.record and r.ids)])
 
+    with_doi: dict[str, list[Record]] = defaultdict(list)
+    for r in (r for g in groups for r in g.records if ids_of(r.ids, "doi")):
+        with_doi[title_key(r.title)].append(r)
+
     def settle(member: str, key: str, result: Searched) -> None:
         keep[key] = result
         kind = EventKind.SEARCH_REVIEW if result.review is not None else EventKind.SEARCH_MISSED
@@ -767,9 +771,8 @@ def search_unidentified(
         # Crossref requires every query.author word, so a hyphenated surname goes as its words, never joined
         query = (profile.title, fold(split_literal(identity.member.name)[1]), profile.year)
         before = next((searched[i] for i in sorted(g.ids) if i in searched), None)
-        # a DOI a claimant's own sources list under this title may be the one the search missed, so it runs again
-        own = [r for m in {m for m, _ in g.claims} for rs in listed[m] for r in rs]
-        listed_now = any(ids_of(r.ids, "doi") and _search_ok(profile, r, identity) for r in own)
+        # a DOI another member or source lists under this title may be the one the search missed, so it runs again
+        listed_now = any(_search_ok(profile, r, identity) for r in with_doi.get(title_key(profile.title), ()))
         if before is not None and _reusable(before, query, today) and not listed_now:
             settle(member, g.key, before)
             continue

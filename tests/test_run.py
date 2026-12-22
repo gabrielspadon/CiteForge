@@ -5,6 +5,8 @@ import os
 import re
 import runpy
 import shutil
+import sys
+from collections import Counter
 from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -861,6 +863,63 @@ def test_a_deprecated_orcid_names_its_primary_id_in_the_report(workdir: Path, mo
     assert f"{YE}: {YE_ORCID} is deprecated:{primary}" in (workdir / "run/report.md").read_text()
 
 
+@pytest.mark.parametrize("step", ["state.atomic_write", "publish.atomic_write", "report.write", "state.save"])
+@pytest.mark.parametrize("next_month", ["as before", "as killed", "failing"])
+def test_a_run_killed_while_it_writes_leaves_nothing_behind(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch, step: str, next_month: str
+) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before, calls = bibs(workdir), Counter()
+    renamed, unlisted = "doi:10.1234/bulk0", world.orcid_works[YE_ORCID]
+    old = world.crossref[renamed]
+    world.crossref[renamed] = dataclasses.replace(old, authors=(MW, SP))
+    world.orcid_works[YE_ORCID] = []
+    assert cli.main([]) == 0  # Ye's paper goes in the next run without it
+    module, name = step.split(".")
+    write = getattr(sys.modules[f"citeforge.{module}"], name)
+
+    def killed(*args: Any) -> None:
+        calls[step] += 1
+        if calls[step] > (3 if step == "publish.atomic_write" else 0):
+            raise KeyboardInterrupt
+        write(*args)
+
+    world.crossref[renamed] = dataclasses.replace(old, authors=(person("Ana Lima"), SP))
+    with monkeypatch.context() as patch:
+        patch.setattr(f"citeforge.{step}", killed)
+        with pytest.raises(KeyboardInterrupt):
+            cli.main([])
+    if next_month != "as killed":
+        world.crossref[renamed] = old
+        world.orcid_works[YE_ORCID] = unlisted
+    world.crossref_down = next_month == "failing"
+    assert cli.main([]) == (3 if next_month == "failing" else 0)
+    assert json.loads((workdir / "state/report.json").read_text())["untracked"] == []
+    assert json.loads((workdir / "output/baseline.json").read_text())["total"] == len(bibs(workdir))
+    if next_month != "as killed":
+        assert len(bibs(workdir)) == len(before)
+    assert not (workdir / "state/begun.json").exists()
+
+
+@pytest.mark.parametrize("cut", ["empty", "a line short", "half a line"])
+def test_a_cut_state_file_stops_the_run_and_changes_nothing(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch, cut: str
+) -> None:
+    install(monkeypatch, default_world())
+    assert cli.main([]) == 0
+    path = workdir / "state/works.jsonl"
+    whole = path.read_bytes()
+    lines = whole.splitlines(keepends=True)
+    path.write_bytes({"empty": b"", "a line short": b"".join(lines[:-1]), "half a line": whole[:-40]}[cut])
+    before = tree(workdir)
+    assert cli.main([]) == 1
+    assert tree(workdir) == before
+    path.write_bytes(whole)
+    assert cli.main([]) == 0
+
+
 def test_the_folder_of_a_member_who_left_is_kept_and_reported(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     install(monkeypatch, default_world())
     assert cli.main([]) == 0
@@ -1361,12 +1420,77 @@ def test_a_title_search_that_did_not_run_ships_no_second_file(
     assert b"10.1234/kdd23" in entry
 
 
-def test_a_search_that_missed_runs_again_once_the_doi_is_listed(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_failed_listing_does_not_strip_the_preprint_from_a_paper(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    claim, copy = _maritime_doi(world), "arxiv:2306.00007"
+    paper = world.crossref[min(claim.ids)]
+    named = frozenset({(Rel.PUBLISHED_AS, min(claim.ids))})  # by the arXiv record alone
+    world.arxiv[copy] = Record(
+        Source.ARXIV, frozenset({copy}), Kind.PREPRINT, "arxiv", paper.title, (SP, MW), year=2023, relations=named
+    )
+    world.orcid_works[SPADON_ORCID].append(Claim(Source.ORCID, frozenset({copy}), paper.title, 2023))
+    (listed, *others) = world.dblp_claims["m/StanMatwin"]
+    assert listed.record is not None
+    record = dataclasses.replace(listed.record, ids=listed.ids | claim.ids)
+    listed = dataclasses.replace(listed, ids=record.ids, record=record)
+    world.dblp_claims = {pid: [listed, *others] for pid in world.dblp_claims}
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    assert b"2306.00007" in _maritime(workdir)[0]
+    monkeypatch.setattr(orcid, "record", lambda http, o: Result(Fetch.FAILED, None, "http_error"))
+    assert cli.main([]) == 3
+    assert bibs(workdir) == before
+
+
+def test_a_work_under_review_does_not_hold_every_other_removal(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = default_world()
+    title = world.dblp_claims["192/1659"][0].title
+    found = Record(Source.OPENALEX, frozenset({"openalex:W9"}), Kind.ARTICLE, "article", title, (SP_OA, MW), year=2023)
+    world.openalex_claims.append(Claim(Source.OPENALEX, found.ids, title, 2023, record=found))
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    assert len(_maritime(workdir)) == 1
+    # DBLP drops the paper, which leaves an OpenAlex record alone to review, and ORCID drops another one
+    world.dblp_claims = {pid: claims[1:] for pid, claims in world.dblp_claims.items()}
+    world.orcid_works[SPADON_ORCID] = [c for c in world.orcid_works[SPADON_ORCID] if "doi:10.1234/bulk0" not in c.ids]
+    assert cli.main([]) == 0
+    assert bibs(workdir) == before
+    assert cli.main([]) == 0
+    assert status(workdir, SPADON) == "complete"
+    assert removed(workdir, SPADON) == {"doi:10.1234/bulk0": "missing"}
+
+
+def test_a_search_past_the_budget_ships_no_second_file_after_an_outage(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    claim = _maritime_doi(world)
+    world.orcid_works[SPADON_ORCID].append(claim)
+    install(monkeypatch, world)
+    monkeypatch.setattr(crossref, "search", lambda *a: Result(Fetch.OK, (world.crossref[min(claim.ids)],)))
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    world.dblp_challenge = True  # the DOI goes on without its DBLP key
+    assert cli.main([]) == 3
+    world.dblp_challenge = False
+    monkeypatch.setattr(Http, "can_spend", lambda self: False)
+    assert cli.main([]) == 0
+    assert bibs(workdir) == before
+
+
+@pytest.mark.parametrize("by", [SPADON_ORCID, YE_ORCID])
+def test_a_search_that_missed_runs_again_once_anyone_lists_the_doi(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch, by: str
+) -> None:
     world = default_world()
     install(monkeypatch, world)
     assert cli.main([]) == 0
     claim = _maritime_doi(world)
-    world.orcid_works[SPADON_ORCID].append(claim)
+    world.orcid_works[by].append(claim)
     hits: list[Record] = []
     monkeypatch.setattr(crossref, "search", lambda *a: Result(Fetch.OK, tuple(hits)))
     assert cli.main([]) == 0

@@ -2,7 +2,7 @@ import argparse
 import dataclasses
 import time
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
@@ -229,7 +229,8 @@ class _Corpus:
     works: Mapping[str, Work]
     owner: Mapping[str, str]  # alias -> work key
     failed: frozenset[str]  # aliases a registry lookup failed for
-    unjudged: frozenset[str]  # works a failure left without their registry record or without their earlier links
+    blocked: frozenset[str]  # works a failure left without their registry record or without their earlier links
+    unjudged: frozenset[str]  # those, and the works that would replace a row some member keeps
     waiting: Mapping[str, str]  # work left out one more run -> why, though no source failed
     held: frozenset[str]  # rows a member keeps as they were, so everyone who had them does
     previous: State
@@ -250,23 +251,26 @@ class _Settled:
 
 
 def _unjoined(
-    works: Mapping[str, Work], previous: State, decisions: Mapping[str, Mapping[str, Decision]],
-    unsearched: Iterable[str], unconfirmed: Iterable[str],
+    works: Mapping[str, Work], rows: Mapping[str, Mapping[str, StateRow]],
+    decisions: Mapping[str, Mapping[str, Decision]], doubted: Collection[str],
 ) -> set[str]:  # fmt: skip
     """New works that would ship beside another file of the same member and title, while the two may be one work.
 
-    That is open when the title search that joins them did not run, and when no source confirmed the file this run.
+    That is open for a work whose title search did not run, and for a file no source confirmed this run.
     """
-    title = {k: title_key(w.primary.title) for k, w in works.items()}
-    shipped = [{k for k, d in mine.items() if publish.publishable(d, works[k])} for mine in decisions.values()]
     out: set[str] = set()
-    for k in unsearched:
-        if twins := {t for mine in shipped if k in mine for t in mine if t != k and title[t] == title[k]}:
-            out |= twins if k in previous else {k}
-    held = {(name, title_key(previous[k].work.primary.title)) for k in unconfirmed for name in previous[k].members
-            if publish.emitted(previous[k], name)}  # fmt: skip
-    out |= {k for name, mine in zip(decisions, shipped, strict=True) for k in mine if (name, title[k]) in held}
-    return out - previous.keys()
+    for name, mine in decisions.items():
+        before = rows.get(name, {})
+        files = {k: row.work for k, row in before.items() if publish.emitted(row, name)}
+        files |= {k: works[k] for k, d in mine.items() if publish.publishable(d, works[k])}
+        same: dict[str, set[str]] = defaultdict(set)
+        for k, w in files.items():
+            same[title_key(w.primary.title)].add(k)
+        for keys in same.values():
+            if len(keys) > 1 and not keys.isdisjoint(doubted):
+                new = keys - before.keys()
+                out |= new if new != keys else new.intersection(doubted)
+    return out
 
 
 def _corpus(
@@ -275,7 +279,7 @@ def _corpus(
     listings: Mapping[str, Listing],
     decisions: Mapping[str, Mapping[str, Decision]],
     failed: frozenset[str],
-    unsearched: Iterable[str],
+    unsearched: frozenset[str],
     kept: frozenset[str],
 ) -> _Corpus:
     by_key = {w.key: w for w in works}
@@ -304,18 +308,32 @@ def _corpus(
                 waiting |= copies
         if stays:
             holder.update(dict.fromkeys(row.work.aliases, k))
+
+    # a held row still stands for all its aliases, so a work that took one of them, such as its preprint, waits
+    def waits(w: Work) -> bool:
+        return any(holder[a] != w.key for a in w.aliases & holder.keys())
+
+    blocked = {w.key for w in works if (w.primary.source not in REGISTRIES and w.aliases & failed) or waits(w)}
     for k in sorted(kept):
         aliases = previous[k].work.aliases
         if {owner[a] for a in aliases if a in owner} - {k} - waiting:
             holder.update(dict.fromkeys(aliases, k))
-    unjudged = {w.key for w in works if w.primary.source not in REGISTRIES and w.aliases & failed}
-    # a held row still stands for all its aliases, so a work that took one of them, such as its preprint, waits
-    unjudged |= {w.key for w in works if any(holder[a] != w.key for a in w.aliases & holder.keys())}
+        # the version kept does not stand for the rows that merged into the new one, so those stay beside it
+        merged = by_key[k].aliases - aliases if k in by_key else frozenset()
+        for other in sorted(a for a in merged & previous.keys() if emitters[a]):
+            holder.update(dict.fromkeys(previous[other].work.aliases, other))
+    unjudged = blocked | {w.key for w in works if waits(w)}
+    # only the listing that failed may name the preprint, so a paper that had one keeps its entry
+    unjudged |= {
+        k
+        for k in by_key.keys() & emitters.keys()
+        if emitters[k] & unlisted and (copy := previous[k].work.eprint) and copy.ids.isdisjoint(owner)
+    }
     held = kept | frozenset(holder.values())
-    why = dict.fromkeys(_unjoined(by_key, previous, decisions, unsearched, held), "pending:same_title")
+    why = dict.fromkeys(_unjoined(by_key, rows, decisions, held | unsearched), "pending:same_title")
     why |= dict.fromkeys(waiting, "pending:paper_missing")
     why = {k: reason for k, reason in why.items() if k not in unjudged}
-    return _Corpus(by_key, owner, failed, frozenset(unjudged), why, held, previous, rows)
+    return _Corpus(by_key, owner, failed, frozenset(blocked), frozenset(unjudged), why, held, previous, rows)
 
 
 def _removal_reason(
@@ -368,7 +386,7 @@ def _settle(
     lost = {k for k in mine.keys() | before.keys() if k in corpus.works and corpus.works[k].aliases & corpus.failed}
     lost |= {k for k, row in before.items() if row.work.aliases & corpus.failed}
     touched = mine.keys() | {corpus.owner[a] for row in before.values() for a in row.work.aliases if a in corpus.owner}
-    out.held_because = _held_because(listing, bool(lost or touched & corpus.unjudged))
+    out.held_because = _held_because(listing, bool(lost or touched & corpus.blocked))
     out.over_cap = sum(publish.publishable(d, corpus.works[k]) for k, d in mine.items()) > cap
     if out.over_cap:
         out.decisions = {k: row.members[name] for k, row in rows.items()}
@@ -417,6 +435,7 @@ def _settle(
         out.removals = {k: reason for k, reason in out.removals.items() if k not in lost_now}
     out.decisions |= kept | {k: d for k, (d, _) in rejected.items() if k in corpus.works}
     out.removals |= ruled_out
+    out.missing = {k: n for k, n in out.missing.items() if k not in out.removals}
     return out
 
 
@@ -477,8 +496,9 @@ def run(
     http: Http,
     previous: State,
     existing: frozenset[Path],
+    begun: frozenset[Path] = frozenset(),
 ) -> RunResult:
-    """Build the next state and its files; `existing` is every .bib on disk."""
+    """Build the next state and its files; `existing` is every .bib on disk, `begun` what a stopped run was adding."""
     timer = _Timer()
     members = sorted(members, key=lambda m: m.dirname)
     names = {m.dirname for m in members}
@@ -527,7 +547,7 @@ def run(
     timer.mark("decide")
 
     not_run = (EventKind.SEARCH_FAILED, EventKind.SEARCH_DEFERRED)
-    unsearched = {w.key for e in events if e.kind in not_run for w in current if e.id in w.aliases}
+    unsearched = frozenset(w.key for e in events if e.kind in not_run for w in current if e.id in w.aliases)
     cap = PER_YEAR_CAP * (s.today.year - s.min_year + 1)
     # a file has one version for everyone, so what one member keeps as it was is settled again for all the others
     keeps: frozenset[str] = frozenset()
@@ -554,7 +574,7 @@ def run(
     files = publish.plan(state, members, group, s.output.name or "output")
     if problems := publish.check(files):
         raise publish.PlanError("; ".join(problems[:20]))
-    owned = publish.bib_paths(previous, members, group).keys()
+    owned = publish.bib_paths(previous, members, group).keys() | begun
     # a file no state row ever emitted (a first run, a lost state/, a hand-placed file) is kept and reported
     untracked = sorted(p.as_posix() for p in existing - owned - files.keys())
     timer.mark("publish_plan")

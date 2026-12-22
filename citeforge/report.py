@@ -132,6 +132,7 @@ def build(data: RunData) -> dict[str, Any]:
             "min_year": data.min_year,
             "exit_code": data.exit_code,
             "registry_failed": sorted(data.registry_failed),
+            "works": len(data.state),
         },
         "untracked": list(data.untracked),
         "timing": dict(data.stages),
@@ -204,6 +205,12 @@ def markdown(report: Mapping[str, Any]) -> str:
         notice = f"\n\nThe report was cut at {MARKDOWN_MAX} characters.\n"
         text = text[: MARKDOWN_MAX - len(notice)].rsplit("\n", 1)[0] + notice
     return text
+
+
+def works_kept(state_dir: Path) -> int | None:
+    """How many works the last run that wrote a report left in the state."""
+    path = state_dir / "report.json"
+    return json.loads(path.read_text(encoding="utf-8"))["run"].get("works") if path.exists() else None
 
 
 def write(report: Mapping[str, Any], run_dir: Path, state_dir: Path) -> None:

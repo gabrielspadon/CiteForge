@@ -107,6 +107,10 @@ A new work waits, and is reported as `pending:same_title`, while a person has a 
 title that may be the same work: the title search that joins the two did not run, or no source
 confirmed the file in this run.
 
+A run that is killed while it writes leaves `state/begun.json`, which names the files it was adding,
+so the next run still owns them. A `state/works.jsonl` that holds fewer works than `report.json` says
+stops the run with exit 1 before any request.
+
 A file is removed only with complete listings and a named reason, and never when a person would
 lose at least 5 entries that are also more than 20% of their entries at once. A curated rejection
 is the exception and applies at once. Only a file an earlier run wrote is ever removed. A `.bib` file no state row accounts for (a first run, a lost

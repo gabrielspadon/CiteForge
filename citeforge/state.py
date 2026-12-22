@@ -2,7 +2,7 @@ import builtins
 import json
 import os
 from collections import abc
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, fields, is_dataclass
 from datetime import date
 from enum import Enum
@@ -14,6 +14,7 @@ from typing import Any, get_args, get_origin, get_type_hints
 from citeforge.model import Decision, Names, Work
 
 STATE_FILE = "works.jsonl"
+BEGUN_FILE = "begun.json"
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +120,18 @@ def atomic_write(path: Path, text: str) -> None:
         tmp.unlink(missing_ok=True)
 
 
+def begin(directory: Path, files: Iterable[Path]) -> None:
+    """Name the .bib files about to appear, so the next run still owns them if this one stops before save()."""
+    atomic_write(directory / BEGUN_FILE, json.dumps(sorted(p.as_posix() for p in files), ensure_ascii=False) + "\n")
+
+
+def begun(directory: Path) -> frozenset[Path] | None:
+    """The files of a run that stopped before save(), or None after a run that ended."""
+    path = directory / BEGUN_FILE
+    return frozenset(map(Path, json.loads(path.read_text(encoding="utf-8")))) if path.exists() else None
+
+
 def save(directory: Path, state: State) -> None:
     lines = [encode(state[key]) for key in sorted(state)]
     atomic_write(directory / STATE_FILE, "".join(line + "\n" for line in lines))
+    (directory / BEGUN_FILE).unlink(missing_ok=True)

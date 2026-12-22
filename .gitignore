@@ -16,3 +16,4 @@ keys/
 # Run artifacts and interrupted writes
 run/
 *.tmp
+state/begun.json
