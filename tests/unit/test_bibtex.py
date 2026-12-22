@@ -475,6 +475,8 @@ def test_protect_braces_what_sentence_case_would_lower(title: str, expected: str
         ("NIME 2021", "NIME 2021"),
         ("PLOS ONE", "PLOS ONE"),
         ("DIGITAL HEALTH", "Digital Health"),
+        ("MATERIALS TRANSACTIONS", "Materials Transactions"),
+        ("REVISTA NERA", "REVISTA NERA"),
         ("INTERNATIONAL CONFERENCE ON MULTIMODAL INTERACTION", "International Conference on Multimodal Interaction"),
         ("Serious Games and Applications for Health(SeGAH)", "Serious Games and Applications for Health (SeGAH)"),
         ("J. Mach. Learn. Res.", "Journal of Machine Learning Research"),
@@ -505,7 +507,14 @@ def test_a_new_stem_is_long_enough_to_read_and_an_old_one_stays() -> None:
 
 @pytest.mark.parametrize(
     ("tag", "printed"),
-    [("en", "english"), ("pt-BR", "portuguese"), ("fre", "french"), ("Hausa", "hausa"), ("xx", None)],
+    [
+        ("en", "english"),
+        ("ru", "russian"),
+        ("pt-BR", "portuguese"),
+        ("fre", "french"),
+        ("Hausa", "hausa"),
+        ("xx", None),
+    ],
 )
 def test_a_language_is_written_as_the_styles_know_it(tag: str, printed: str | None) -> None:
     # biblatex prints a bare code in the reference ("Title. en. In: ..."), and IEEEtran warns of each one

@@ -198,9 +198,11 @@ def _names(authors: Sequence[Author]) -> str | None:
 
 
 def _venue(venue: str) -> str:
-    # one or two words in capitals are an acronym, as in ICLR, NIME 2021 or PLOS ONE
     venue = VENUE_CORRECTIONS.get(venue, venue)
-    return space_brackets(recase_title(venue) if len(venue.split()) > 2 else venue)
+    words = venue.split()
+    # one or two words in capitals are an acronym, as in ICLR, NIME 2021 or PLOS ONE, unless both are long
+    acronym = len(words) == 1 or (len(words) == 2 and min(map(len, words)) < 6)
+    return space_brackets(venue if acronym else recase_title(venue))
 
 
 def _publisher_name(name: str) -> str:
