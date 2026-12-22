@@ -328,6 +328,12 @@ def base_of(w: Work) -> str:
     return f"{_family_part(w)}{w.year if w.year is not None else '0000'}"
 
 
+def _keeps_name(w: Work, stem: str) -> bool:
+    """Whether a file name given earlier still fits: same year and surname, with or without the Jr. or III."""
+    lead = next((a.family for a in w.primary.authors if a.family), "")
+    return _stem_base(stem) in (base_of(w), f"{ascii_family(lead, suffix=True)[:FAMILY_MAX]}{w.year or '0000'}")
+
+
 def _stem_base(stem: str) -> str:
     return stem.split("-", 1)[0]
 
@@ -349,7 +355,7 @@ def assign_names(works: Sequence[Work], previous: Mapping[str, Names]) -> dict[s
     keys: set[str] = set()
     for w in ordered:
         prev = previous.get(w.key)
-        if prev and _stem_base(prev.stem) == base_of(w) and prev.stem.casefold() not in taken:
+        if prev and _keeps_name(w, prev.stem) and prev.stem.casefold() not in taken:
             taken.add(prev.stem.casefold())
             result[w.key] = Names(prev.stem, _claim(prev.citekey, keys, None))
     pending = [w for w in ordered if w.key not in result]

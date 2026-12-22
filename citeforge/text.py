@@ -387,9 +387,9 @@ def slug_words(title: str) -> list[str]:
     return [w[0].upper() + w[1:] for w in words if w not in STOPWORDS]
 
 
-def ascii_family(family: str) -> str:
-    """A surname as file names spell it, without a Jr. or III that some sources leave out."""
+def ascii_family(family: str, suffix: bool = False) -> str:
+    """A surname as file names spell it, without a Jr. or III that some sources leave out unless suffix is set."""
     parts = [p for p in re.split(r"[^A-Za-z0-9]+", unidecode(family)) if p]
-    while len(parts) > 1 and parts[-1].casefold() in AUTHOR_NAME_SUFFIXES:
+    while not suffix and len(parts) > 1 and parts[-1].casefold() in AUTHOR_NAME_SUFFIXES:
         parts.pop()
     return "".join(p[0].upper() + p[1:] for p in parts)

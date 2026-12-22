@@ -542,3 +542,10 @@ def test_a_suffix_a_source_adds_to_the_surname_renames_no_file(family: str) -> N
     w = work(record("doi:10.3390/app12157618", title="CPAP Adherence", authors=(Author("Jose F.", family),)))
     before = Names("Rodrigues2023-CpapAdherence", "Rodrigues2023:CpapAdherence")
     assert assign_names([w], {w.key: before}) == {w.key: before}
+
+
+def test_a_file_named_with_the_suffix_keeps_its_name() -> None:
+    w = work(record("doi:10.1016/j.ins.2020.09.024", authors=(Author("Jose F.", "Rodrigues-Jr"),)))
+    before = Names("RodriguesJr2023-LigDoctor", "RodriguesJr2023:LigDoctor")
+    assert assign_names([w], {w.key: before}) == {w.key: before}
+    assert assign_names([w], {})[w.key].stem.startswith("Rodrigues2023-")
