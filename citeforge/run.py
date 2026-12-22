@@ -230,6 +230,7 @@ class _Corpus:
     failed: frozenset[str]  # aliases a registry lookup failed for
     unjudged: frozenset[str]  # works a failure left without their registry record or without their earlier links
     waiting: frozenset[str]  # preprints whose paper no source listed this run, for the first time
+    held: frozenset[str]  # rows a member keeps as they were, so everyone who had them does
     previous: State
     rows: Mapping[str, Mapping[str, StateRow]]  # member -> work key -> row naming the member
 
@@ -253,6 +254,7 @@ def _corpus(
     listings: Mapping[str, Listing],
     decisions: Mapping[str, Mapping[str, Decision]],
     failed: frozenset[str],
+    kept: frozenset[str],
 ) -> _Corpus:
     by_key = {w.key: w for w in works}
     owner = {a: w.key for w in works for a in w.aliases}
@@ -271,19 +273,24 @@ def _corpus(
     for k, row in previous.items():
         heirs = {owner[a] for a in row.work.aliases if a in owner}
         # a row is held by its own failed lookup, or when it is gone and a member it belongs to has a failed listing
-        held = bool(row.work.aliases & failed and row.members.keys() & listings.keys())
+        stays = bool(row.work.aliases & failed and row.members.keys() & listings.keys())
         if k not in owner:
             copies = set() if is_copy_id(k) else {h for h in heirs if is_copy_id(h)}
             # giving way to a preprint also takes that member's every lookup, and a second run without the paper
-            held |= bool(emitters[k] & (unlisted | lookup_failed if copies else unlisted))
-            if not held and any(row.missing.get(name, 0) + 1 < MISSING_RUNS for name in emitters[k]):
+            stays |= bool(emitters[k] & (unlisted | lookup_failed if copies else unlisted))
+            if not stays and any(row.missing.get(name, 0) + 1 < MISSING_RUNS for name in emitters[k]):
                 waiting |= copies
-        if held:
+        if stays:
             holder.update(dict.fromkeys(row.work.aliases, k))
+    for k in sorted(kept):
+        aliases = previous[k].work.aliases
+        if {owner[a] for a in aliases if a in owner} - {k} - waiting:
+            holder.update(dict.fromkeys(aliases, k))
     unjudged = {w.key for w in works if w.primary.source not in REGISTRIES and w.aliases & failed}
     # a held row still stands for all its aliases, so a work that took one of them, such as its preprint, waits
     unjudged |= {w.key for w in works if any(holder[a] != w.key for a in w.aliases & holder.keys())}
-    return _Corpus(by_key, owner, failed, frozenset(unjudged), frozenset(waiting - unjudged), previous, rows)
+    held = kept | frozenset(holder.values())
+    return _Corpus(by_key, owner, failed, frozenset(unjudged), frozenset(waiting - unjudged), held, previous, rows)
 
 
 def _removal_reason(
@@ -292,6 +299,8 @@ def _removal_reason(
     """Why the member loses a work it had last run, or None to keep it; counts a run the work went missing."""
     now, w = out.decisions.get(k), corpus.works.get(k)
     heir = next((corpus.owner[a] for a in (k, *sorted(row.work.aliases)) if a in corpus.owner), None)
+    if k in corpus.held and (w.excluded is not None if w else heir is not None and heir not in corpus.waiting):
+        return None
     if w is None and heir is not None and publish.publishable(out.decisions.get(heir), corpus.works[heir]):
         return f"merged_into:{heir}"
     if hold or corpus.owner.get(k) in corpus.waiting:
@@ -304,7 +313,7 @@ def _removal_reason(
         return now.rule if now.verdict is Verdict.REJECT else None
     if row.work.aliases & held_ids:
         return None
-    out.missing[k] = row.missing.get(name, 0) + 1
+    out.missing[k] = min(row.missing.get(name, 0) + 1, MISSING_RUNS)
     return "missing" if out.missing[k] >= MISSING_RUNS else None
 
 
@@ -325,18 +334,19 @@ def _settle(
         out.works = {k: row.work for k, row in rows.items() if k not in corpus.works}
     withheld = corpus.unjudged | corpus.waiting
     for k in sorted(withheld & out.decisions.keys()):
-        if k not in corpus.previous:
+        if k not in rows:
             del out.decisions[k]
             out.pending[k] = "pending:registry" if k in corpus.unjudged else "pending:paper_missing"
             continue
         out.works[k] = corpus.previous[k].work
-        if k in rows:
-            out.decisions[k] = rows[k].members[name]
+        out.decisions[k] = rows[k].members[name]
     # a work that moved to another key keeps its verdict there while the new one is only in doubt
     for k, row in sorted(before.items()):
         heir = corpus.owner.get(k, k)
-        doubted = heir not in out.decisions or out.decisions[heir].verdict is Verdict.REVIEW
-        if heir != k and doubted and heir not in withheld and k not in lost:
+        now = out.decisions.get(heir, mine.get(heir))
+        doubted = now is None or now.verdict is Verdict.REVIEW or heir not in out.decisions
+        rejected = now is not None and now.verdict is Verdict.REJECT
+        if heir != k and doubted and not rejected and heir not in withheld and k not in lost:
             out.decisions[heir] = row.members[name]
     kept: dict[str, Decision] = {}
     for k, row in sorted(before.items()):
@@ -347,9 +357,12 @@ def _settle(
             hold = out.held_because is not None or out.over_cap
             if (reason := _removal_reason(name, k, row, out, corpus, held_ids, hold)) is not None:
                 out.removals[k] = reason
+                if k not in corpus.works:
+                    out.decisions.pop(k, None)
+                    out.works.pop(k, None)
                 continue
             kept[k] = row.members[name]
-            if k not in corpus.works:
+            if k not in corpus.works or corpus.works[k].excluded is not None:
                 out.works[k] = row.work
     # a work that moved to another key keeps its file there, so only the others count as losses
     moved = {f"merged_into:{k}" for k, d in out.decisions.items() if publish.publishable(d, corpus.works.get(k))}
@@ -357,7 +370,8 @@ def _settle(
     if len(lost_now) >= SHRINK_MIN and len(lost_now) > SHRINK_SHARE * len(before):
         out.shrink_held = len(lost_now)
         kept |= {k: before[k].members[name] for k in lost_now}
-        out.works |= {k: before[k].work for k in lost_now if k not in corpus.works}
+        gone = {k for k in lost_now if k not in corpus.works or corpus.works[k].excluded is not None}
+        out.works |= {k: before[k].work for k in gone}
         out.removals = {k: reason for k, reason in out.removals.items() if k not in lost_now}
     out.decisions |= kept
     return out
@@ -469,12 +483,19 @@ def run(
     decisions = _decide(s, by_key, group_of, identities, curated)
     timer.mark("decide")
 
-    corpus = _corpus(current, previous, listings, decisions, reg.failed)
     cap = PER_YEAR_CAP * (s.today.year - s.min_year + 1)
-    settled = {
-        name: _settle(name, decisions[name], listings[name], frozenset(held_ids[name]), corpus, cap)
-        for name in listings
-    }
+    # a file has one version for everyone, so what one member keeps as it was is settled again for all the others
+    keeps: frozenset[str] = frozenset()
+    while True:
+        corpus = _corpus(current, previous, listings, decisions, reg.failed, keeps)
+        settled = {
+            name: _settle(name, decisions[name], listings[name], frozenset(held_ids[name]), corpus, cap)
+            for name in listings
+        }
+        more = {k for name, mine in settled.items() for k in mine.works if publish.emitted(previous[k], name)}
+        if more <= keeps:
+            break
+        keeps |= more
     for name, mine in settled.items():
         events += [Event(EventKind.PENDING, name, k, why) for k, why in mine.pending.items()]
         if mine.shrink_held:
