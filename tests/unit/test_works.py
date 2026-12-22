@@ -23,6 +23,12 @@ from tests.unit.test_authorship import identity
         (Kind.ARTICLE, {"container": ("Proceedings of the IEEE",)}, Kind.ARTICLE),
         (Kind.ARTICLE, {"container": ("Proceedings of the 5th Conference",)}, Kind.INPROCEEDINGS),
         (Kind.INPROCEEDINGS, {"container": ("Proceedings of the ACM on Human-Computer Interaction",)}, Kind.ARTICLE),
+        (
+            Kind.INPROCEEDINGS,
+            {"container": ("Proceedings of the ACM on Measurement and Analysis of Computing Systems",)},
+            Kind.ARTICLE,
+        ),
+        (Kind.INPROCEEDINGS, {"container": ("Proceedings of the Nutrition Society",)}, Kind.ARTICLE),
         (Kind.ARTICLE, {"container": ("eScholarship",)}, Kind.PREPRINT),
         (Kind.INPROCEEDINGS, {"container": ("UWSpace",)}, Kind.PHDTHESIS),
     ],

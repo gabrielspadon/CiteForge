@@ -13,7 +13,7 @@ from citeforge import publish
 from citeforge.bibtex import assign_names, escape, preprint_server, protect, read_entry, render
 from citeforge.ids import is_preprint_doi
 from citeforge.model import Author, Kind, Names, Source
-from citeforge.tables import PREPRINT_SERVERS
+from citeforge.tables import PREPRINT_SERVERS, PUBLISHER_NAMES
 from citeforge.text import clean
 from tests.factories import author, bib_problems, record, work
 
@@ -98,7 +98,7 @@ def test_render_article_shape_and_website_parse() -> None:
         " and Luis {da Silva}},\n"
         "  year = {2024},\n"
         "  journal = {Ocean Engineering},\n"
-        "  publisher = {Elsevier BV},\n"
+        "  publisher = {Elsevier},\n"
         "  volume = {308},\n"
         "  pages = {118303--118310},\n"
         "  doi = {10.1016/j.oceaneng.2024.118303}\n"
@@ -203,7 +203,7 @@ def test_publisher_correction_names_one_journal() -> None:
         r = record("doi:10.1234/p", container=(journal,), publisher="Springer Science and Business Media LLC")
         return read_entry(render(work(r), Names("a", "a")))["publisher"]
 
-    assert publisher("Veterinary Sciences") == "MDPI AG"
+    assert publisher("Veterinary Sciences") == "MDPI"
     # 10.1038/s44433-026-00004-x
     assert publisher("npj Veterinary Sciences") == "Springer Science and Business Media LLC"
 
@@ -372,7 +372,7 @@ def test_an_honorific_is_no_part_of_a_name_and_a_language_code_is_normalised() -
                authors=(Author("Dr. Marzia", "Zaman"), Author("Dr.Jaume", "Manero"), Author("MS", "Lee")))  # fmt: skip
     entry = read_entry(render(work(r), Names("A2023-X", "A2023:X")))
     assert entry["author"] == "Marzia Zaman and Jaume Manero and M. S. Lee"
-    assert (entry["language"], entry["title"]) == ("en", "A framework for games")
+    assert (entry["language"], entry["title"]) == ("english", "A framework for games")
 
 
 def _entry(**kw) -> dict[str, str]:
@@ -443,3 +443,60 @@ def test_a_thesis_and_a_report_name_the_school_and_institution_that_issued_them(
 )
 def test_a_name_is_split_where_a_style_can_abbreviate_it(given: str, family: str, expected: str) -> None:
     assert _entry(authors=(Author(given, family),))["author"] == expected
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        # the acronym is the name, the word that closes the compound is not
+        ("An AI-Driven and LLM-Based Coach", "An {AI}-Driven and {LLM}-Based Coach"),
+        ("A GNN-Transformer-Based Model on VeReMi-Extension", "A {GNN-Transformer}-Based Model on {VeReMi-Extension}"),
+        ("Human\u2013Computer Interaction with AR/VR", "Human\u2013Computer Interaction with {AR}/{VR}"),
+        ("Attention-Deficit/Hyperactivity Disorder", "Attention-Deficit/Hyperactivity Disorder"),
+        ("Ketos—A Tool", "Ketos—A Tool"),
+        # single letters and names in a title-case title
+        ("When Can I Use Subclade K? A Study", "When Can {I} Use Subclade {K}? A Study"),
+        ("Pain in New Brunswick and the North Atlantic", "Pain in {New} {Brunswick} and the {North} {Atlantic}"),
+        ("A New Method for Alzheimer's Disease", "A New Method for {Alzheimer's} Disease"),
+        ("A Python-Based Bayesian Toolkit", "A {Python}-Based {Bayesian} Toolkit"),
+        # a capital inside a sentence-case title is a name whether or not a table holds it
+        ("Monitoring harmful algae blooms in Darlings Lake using clustering: The case of ponds",
+         "Monitoring harmful algae blooms in {Darlings} {Lake} using clustering: The case of ponds"),
+    ],
+)  # fmt: skip
+def test_protect_braces_what_sentence_case_would_lower(title: str, expected: str) -> None:
+    assert protect(title) == expected
+
+
+@pytest.mark.parametrize(
+    ("deposited", "printed"),
+    [
+        ("ICLR", "ICLR"),
+        ("NIME 2021", "NIME 2021"),
+        ("PLOS ONE", "PLOS ONE"),
+        ("DIGITAL HEALTH", "Digital Health"),
+        ("INTERNATIONAL CONFERENCE ON MULTIMODAL INTERACTION", "International Conference on Multimodal Interaction"),
+        ("Serious Games and Applications for Health(SeGAH)", "Serious Games and Applications for Health (SeGAH)"),
+        ("J. Mach. Learn. Res.", "Journal of Machine Learning Research"),
+    ],
+)
+def test_venue_spelling(deposited: str, printed: str) -> None:
+    assert _entry(container=(deposited,))["journal"] == printed
+
+
+def test_one_publisher_has_one_spelling() -> None:
+    assert _entry(publisher="Association for Computing Machinery (ACM)")["publisher"] == "ACM"
+    assert _entry(publisher="ACM")["publisher"] == "ACM"
+    assert not set(PUBLISHER_NAMES.values()) & PUBLISHER_NAMES.keys()
+    preprint = record("openalex:W1", kind=Kind.PREPRINT,
+                      container=("Zenodo (CERN European Organization for Nuclear Research)",))  # fmt: skip
+    assert preprint_server(preprint) == "Zenodo"
+
+
+@pytest.mark.parametrize(
+    ("tag", "printed"),
+    [("en", "english"), ("pt-BR", "portuguese"), ("fre", "french"), ("Hausa", "hausa"), ("xx", None)],
+)
+def test_a_language_is_written_as_the_styles_know_it(tag: str, printed: str | None) -> None:
+    # biblatex prints a bare code in the reference ("Title. en. In: ..."), and IEEEtran warns of each one
+    assert _entry(language=tag).get("language") == printed

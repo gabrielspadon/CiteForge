@@ -49,9 +49,18 @@ _AFFILIATION = re.compile(
     re.IGNORECASE,
 )
 _ACRONYMS = [(re.compile(rf"\b{re.escape(k)}\b"), v) for k, v in ACRONYM_CASE_CORRECTIONS.items()]
+_COMPOUND_AI = re.compile(r"\bAi(?=-)")
 _WORD = re.compile(r"\S+")
-_CLAUSE_END = re.compile(r"(?:[:?!.]|\s[-\u2013\u2014])\s+$")
+CLAUSE_END = re.compile(r"(?:[:?!.]|\s[-\u2013\u2014])\s+$")
 _SPACED_MARK = re.compile(r"\s+([:;,?!])(?=\s|$)")
+_TITLE_SLIPS = (
+    (re.compile(r"\s*[\u2013\u2014]+$"), ""),
+    (re.compile(r"(?<=[:?!]) [\u2013\u2014]+(?=\w)"), " "),
+    (re.compile(r"(?<=[^\W\d_]) [\u2212\u223c] (?=[^\W\d_])"), " \u2013 "),
+    (re.compile(r"(?<!\S)([^\W\d_A-Z])- (?=[A-Z])"), r"\1-"),
+    (re.compile(r"(?<=[a-z]{2}):(?=[A-Z][a-z])"), ": "),
+)
+_JOINED_BRACKET = re.compile(r"(?<=[a-z]{3})\((?=[A-Z]\w*[A-Z])")
 _EMAIL = re.compile(
     r"(?:\b(?:electronic address|e-?mail(?: address)?)\s*[:.]?\s*)?[\w.%+-]+@[\w-]+(?:\.[\w-]+)+\.?", re.I
 )
@@ -303,9 +312,17 @@ def is_affiliation(name: str) -> bool:
     return bool(_AFFILIATION.search(name)) and not is_group(name)
 
 
+def space_brackets(s: str) -> str:
+    """Set an acronym apart from the word before it, as in "Applications for Health(SeGAH)"."""
+    return _JOINED_BRACKET.sub(" (", s)
+
+
 def tidy_title(s: str, language: str | None = None) -> str:
-    """Drop the space some deposits put before punctuation, which French keeps, and a full stop that ends the title."""
-    if language != "fr":
+    """Drop the space some deposits put before punctuation, which French keeps, a stray dash and a closing full stop."""
+    for pattern, replacement in _TITLE_SLIPS:
+        s = pattern.sub(replacement, s)
+    s = space_brackets(s)
+    if language != "french":
         s = _SPACED_MARK.sub(r"\1", s)
     last = s[:-1].split()[-1:] if s.endswith(".") else []
     # a short last word or one with its own dots (Inc., U.S.) is an abbreviation, and dots in a row an ellipsis
@@ -316,12 +333,12 @@ def tidy_title(s: str, language: str | None = None) -> str:
 def recase_title(s: str) -> str:
     letters = [c for c in s if c.isalpha()]
     if len(letters) < 4 or sum(c.isupper() for c in letters) < 0.8 * len(letters):
-        return s
+        return _COMPOUND_AI.sub("AI", re.sub(r"\bIot\b", "IoT", s))
 
     def word(m: re.Match[str]) -> str:
         w = m.group(0)
         lower = w.lower()
-        if lower in STOPWORDS and m.start() > 0 and not _CLAUSE_END.search(s, 0, m.start()):
+        if lower in STOPWORDS and m.start() > 0 and not CLAUSE_END.search(s, 0, m.start()):
             return lower
         return "-".join(p[:1].upper() + p[1:] for p in lower.split("-"))
 
