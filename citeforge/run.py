@@ -131,10 +131,11 @@ def _collect(
 
 def _recover(
     listings: Mapping[str, Listing], identities: Mapping[str, Identity], previous: State, http: Http
-) -> dict[str, Listing]:
+) -> tuple[dict[str, Listing], tuple[tuple[str, str], ...]]:
     """Add the published works no listing returned this run that OpenAlex still files under the member.
 
-    Its author listing leaves some works out, above all after it merges a preprint into the published version.
+    Its author listing leaves some works out, above all after it merges a preprint into the published version. The
+    second value pairs each such preprint with the DOI that took it in.
     """
     claimed = {i for lst in listings.values() for c in lst.claims for i in c.ids}
     lost: dict[str, list[str]] = {}
@@ -145,6 +146,7 @@ def _recover(
     now = openalex.works_holding(http, [doi for doi, names in lost.items() if names])
     extra: dict[str, dict[str, Claim]] = defaultdict(dict)
     unread: set[str] = set()
+    merged: set[tuple[str, str]] = set()
     for doi, names in lost.items():
         record = now.found.get(doi)
         for name in names:
@@ -152,7 +154,9 @@ def _recover(
                 unread.add(name)
             elif record is not None and any(a.openalex in identities[name].openalex for a in record.authors):
                 extra[name][min(record.ids)] = Claim(Source.OPENALEX, record.ids, record.title, record.year, record)
-    return {
+                if doi not in record.ids and is_copy_id(doi) and (paper := first_id(record.ids, "doi")):
+                    merged.add((doi, paper))
+    recovered = {
         name: dataclasses.replace(
             lst,
             claims=(*lst.claims, *(c for _, c in sorted(extra.get(name, {}).items()))),
@@ -160,6 +164,7 @@ def _recover(
         )
         for name, lst in listings.items()
     }
+    return recovered, tuple(sorted(merged))
 
 
 def _enrich(
@@ -541,7 +546,8 @@ def run(
     with ThreadPoolExecutor(max_workers=1) as pool:
         asked = pool.submit(enrich.ahead, known, http)
         identities, listings, events = _collect(s, members, curated, http)
-        listings = _recover(listings, identities, previous, http)
+        listings, merged = _recover(listings, identities, previous, http)
+        curated = dataclasses.replace(curated, links=(*curated.links, *merged))
         ahead = asked.result()
     timer.mark("resolve_discover")
 

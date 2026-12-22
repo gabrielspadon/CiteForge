@@ -1624,10 +1624,13 @@ def test_a_preprint_openalex_merged_away_is_followed_to_its_chapter(
     world.openalex_claims.pop()
     held = dataclasses.replace(listed, ids=frozenset({new, "openalex:W32"}), title=chapter.title)
     world.openalex_holds |= {old: held, new: held}
-    for _ in range(4):
+    (name,) = [k for k, v in bibs(workdir).items() if k.startswith(SPADON) and b"ssrn.3607894" in v]
+    assert cli.main([]) == 0
+    assert removed(workdir, SPADON) == {old: f"merged_into:{new}"}
+    for _ in range(3):
+        assert b"9780429342677-16" in bibs(workdir)[name]
+        assert not any(b"ssrn.3607894" in v for v in bibs(workdir).values())
         assert cli.main([]) == 0
-        assert any(b"9780429342677-16" in v for k, v in bibs(workdir).items() if k.startswith(SPADON))
-    assert not any(b"ssrn.3607894" in v for v in bibs(workdir).values())
 
 
 def test_a_failed_lookup_of_a_lost_work_holds_its_member(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
