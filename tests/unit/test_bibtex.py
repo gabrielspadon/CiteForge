@@ -174,9 +174,38 @@ def test_render_preprint_and_eprint() -> None:
     assert read_entry(render(work(dblp), Names("S", "S")))["booktitle"] == series[0]
 
 
-def test_invalid_pages_dropped() -> None:
-    for pages in ("2025.11.07.685935", "e123", "123456789012"):
-        assert "pages" not in read_entry(render(work(record("doi:10.1234/p", pages=pages)), Names("a", "a")))
+@pytest.mark.parametrize(
+    ("pages", "number", "want"),
+    [
+        ("S41-S42", None, "S41--S42"),  # 10.1016/j.biopsych.2025.02.113
+        ("D690-D699", None, "D690--D699"),  # 10.1093/nar/gkac920
+        ("A164-A164", None, "A164"),  # 10.1121/10.0007998
+        ("568-584.e23", None, "568--584"),  # 10.1016/j.cell.2019.12.036
+        ("e0225353", None, "e0225353"),  # 10.1371/journal.pone.0225353
+        ("e1209242025", None, "e1209242025"),  # 10.1523/jneurosci.1209-24.2025
+        ("e45105-e45105", "v11i1e45105", "e45105"),  # 10.2196/45105
+        ("e0017921", "e00179-21", "e00179-21"),  # 10.1128/cmr.00179-21, pages from OpenAlex
+        (None, "btad552", "btad552"),  # 10.1093/bioinformatics/btad552
+        ("92-119", "135403", "92--119"),  # 10.1504/ijsami.2024.135403
+        ("408-1-408-12", None, "408--1--408--12"),  # 10.2352/ei.2022.34.1.vda-408
+        (None, "hed.70353", None),  # 10.1002/hed.70353, the tail of its DOI
+        ("2025.11.07.685935", None, None),
+        ("123456789012", None, None),
+    ],
+)
+def test_pages_and_article_numbers(pages: str | None, number: str | None, want: str | None) -> None:
+    r = record("doi:10.1234/p", pages=pages, article_number=number)
+    assert read_entry(render(work(r), Names("a", "a"))).get("pages") == want
+
+
+def test_publisher_correction_names_one_journal() -> None:
+    def publisher(journal: str) -> str:
+        r = record("doi:10.1234/p", container=(journal,), publisher="Springer Science and Business Media LLC")
+        return read_entry(render(work(r), Names("a", "a")))["publisher"]
+
+    assert publisher("Veterinary Sciences") == "MDPI AG"
+    # 10.1038/s44433-026-00004-x
+    assert publisher("npj Veterinary Sciences") == "Springer Science and Business Media LLC"
 
 
 @settings(max_examples=60)

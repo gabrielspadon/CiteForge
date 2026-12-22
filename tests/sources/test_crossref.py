@@ -12,6 +12,7 @@ from citeforge.bibtex import preprint_server
 from citeforge.http import USER_AGENT, Http, ParseError
 from citeforge.model import Fetch, Kind, Rel, Source, Status
 from citeforge.sources import crossref
+from citeforge.text import name_key, name_matches
 from citeforge.works import classify
 from tests.conftest import FIXTURES, FakeClock, Handler, fixture_transport, json_response, make_http
 
@@ -363,6 +364,19 @@ def test_byline_rules() -> None:
     assert record.authors[4].rors == ("https://ror.org/01e6qks80",)
     assert record.authors[4].affiliations == ("Dalhousie University",)
     assert [(e.given, e.family) for e in record.editors] == [("Eve", "Editor")]
+
+
+def test_a_generational_suffix_stays_with_the_family_name() -> None:
+    # 10.3390/app12157618, 10.1093/jas/skac160 and 10.1002/ana.26200; a degree is no part of the name
+    people = [
+        {"given": "Jose F.", "family": "Rodrigues", "suffix": "Jr."},
+        {"given": "Hector M", "family": "Menendez", "suffix": "III"},
+        {"given": "Marcondes C.", "family": "França", "suffix": "Jr"},
+        {"given": "Ana", "family": "Souza", "suffix": "PhD"},
+    ]
+    record = crossref.parse_work({**item("10.1000/a"), "author": people})
+    assert [a.family for a in record.authors] == ["Rodrigues Jr.", "Menendez III", "França Jr", "Souza"]
+    assert name_matches([name_key("Jose F.", "Rodrigues")], record.authors[0])
 
 
 def test_one_letter_family_is_kept() -> None:
