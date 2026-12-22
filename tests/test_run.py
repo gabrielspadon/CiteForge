@@ -271,6 +271,34 @@ def test_shrink_guard_holds_at_least_five_removals_above_a_fifth(
     assert len(report["members"][SPADON]["removed"]) == (0 if guarded else dropped)
 
 
+def test_preprints_published_in_one_month_are_no_loss_to_the_shrink_guard(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    copies = [f"arxiv:2401.0000{n}" for n in range(6)]
+    for n, copy in enumerate(copies):
+        world.arxiv[copy] = Record(
+            Source.ARXIV,
+            frozenset({copy}),
+            Kind.PREPRINT,
+            "arxiv",
+            f"Sea ice kinematics number {n}",
+            (YE_AUTHOR,),
+            year=2024,
+        )
+        world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({copy}), world.arxiv[copy].title, 2024))
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    for n, copy in enumerate(copies):
+        doi, title = f"doi:10.1234/ice{n}", world.arxiv[copy].title
+        world.crossref[doi] = cr(doi, title, (YE_AUTHOR,), relations=frozenset({(Rel.HAS_PREPRINT, copy)}))
+        world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({doi}), title, 2024))
+    assert cli.main([]) == 0
+    assert removed(workdir, YE) == {copy: f"merged_into:doi:10.1234/ice{n}" for n, copy in enumerate(copies)}
+    entries = [v for k, v in bibs(workdir).items() if k.startswith(YE) and b"kinematics" in v]
+    assert len(entries) == 6 and all(b"10.1234/ice" in v for v in entries)
+
+
 def test_files_no_state_owns_survive_a_cold_run_with_an_outage(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     world = default_world()
     install(monkeypatch, world)
