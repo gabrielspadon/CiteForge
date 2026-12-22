@@ -535,3 +535,10 @@ def test_a_new_stem_is_long_enough_to_read_and_an_old_one_stays() -> None:
 def test_a_language_is_written_as_the_styles_know_it(tag: str, printed: str | None) -> None:
     # biblatex prints a bare code in the reference ("Title. en. In: ..."), and IEEEtran warns of each one
     assert _entry(language=tag).get("language") == printed
+
+
+@pytest.mark.parametrize("family", ["Rodrigues Jr", "Rodrigues, Jr.", "Rodrigues III", "Rodrigues"])
+def test_a_suffix_a_source_adds_to_the_surname_renames_no_file(family: str) -> None:
+    w = work(record("doi:10.3390/app12157618", title="CPAP Adherence", authors=(Author("Jose F.", family),)))
+    before = Names("Rodrigues2023-CpapAdherence", "Rodrigues2023:CpapAdherence")
+    assert assign_names([w], {w.key: before}) == {w.key: before}
