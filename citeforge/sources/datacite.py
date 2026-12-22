@@ -15,6 +15,7 @@ HOST = HOSTS["api.datacite.org"]
 CHUNK = 100
 _PLACEHOLDER = re.compile(r"\(:[a-z]+\)", re.I)
 _YEAR = re.compile(r"(\d{4})(?:\D.*)?")
+_VOLUME_LABEL = re.compile(r"(?:LIPIcs|OASIcs), Volume \d+\b")
 _PARENTHESISED = re.compile(r".*?\(([^()]+)\)\s*")
 _REPOSITORY = re.compile(r"repositor|archiv|librar|biblio|digital|commons|e-?prints?\b|scholarship|\w+space\b", re.I)
 
@@ -110,7 +111,7 @@ def parse_work(work_id: str, attrs: Mapping[str, Any]) -> Record:
         authors=_people(attrs.get("creators")),
         editors=_people([c for c in _dicts(attrs.get("contributors")) if c.get("contributorType") == "Editor"]),
         year=_year(attrs.get("publicationYear")),
-        container=tuple(t for t in [_text(container.get("title"))] if t),
+        container=tuple(t for t in [_volume_title(attrs) or _text(container.get("title"))] if t),
         publisher=publisher,
         volume=_text(container.get("volume")),
         number=_text(container.get("issue")),
@@ -121,6 +122,15 @@ def parse_work(work_id: str, attrs: Mapping[str, Any]) -> Record:
         degree=resource_type if thesis else None,
         relations=frozenset(_relations(work_id, attrs.get("relatedIdentifiers"))),
     )
+
+
+def _volume_title(attrs: Mapping[str, Any]) -> str | None:
+    """The full name of a Dagstuhl volume, which the record puts under a label such as LIPIcs, Volume 191, CPM 2021."""
+    for item in _dicts(attrs.get("relatedItems")):
+        titles = [(t.get("titleType"), _text(t.get("title")) or "") for t in _dicts(item.get("titles"))]
+        if any(not kind and _VOLUME_LABEL.match(title) for kind, title in titles):
+            return next((title for kind, title in titles if kind == "Subtitle" and title), None)
+    return None
 
 
 def _school(publisher: str) -> str | None:
