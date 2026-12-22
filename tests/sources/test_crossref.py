@@ -129,9 +129,11 @@ def test_recorded_rors_groups_and_series(clock: FakeClock) -> None:
 
 
 def test_recorded_fixtures_hold_no_abstracts_or_references() -> None:
-    for path in (FIXTURES / "http" / "api.crossref.org").glob("*.json.gz"):
+    paths = [p for host in ("api.crossref.org", "api.openalex.org") for p in FIXTURES.glob(f"*/{host}/*.json.gz")]
+    assert paths
+    for path in paths:
         body = json.loads(gzip.decompress(path.read_bytes()))["body"]
-        assert '"abstract"' not in body and '"reference"' not in body
+        assert not any(f'"{key}"' in body for key in ("abstract", "abstract_inverted_index", "reference"))
 
 
 def test_recorded_search_with_and_without_year(clock: FakeClock) -> None:

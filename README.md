@@ -89,6 +89,10 @@ run/                                    requests.jsonl and report.md, not commit
 A work has the same file name and the same bytes in every folder it appears in. A name, once
 given, is kept while the first author's family name and the year stay the same.
 
+A preprint whose title changed still joins its paper when at least half of the two-word runs in
+their two abstracts are the same. From 30% to 50% the pair is listed for review as a
+`link_proposal`. No abstract is written to `state/` or `output/`.
+
 `state/works.jsonl` is the memory between runs. When a source fails, the person is marked
 partial: works can be added but none are removed. When a registry or OpenAlex lookup fails for
 a work, that work keeps its last decision and record, no preprint copy of it is published in its

@@ -14,7 +14,7 @@ from citeforge.run import Settings
 from tests.conftest import FIXTURES, fixture_path
 
 _EMAIL = re.compile(rb"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-_DROPPED = ("abstract", "reference")  # Crossref fields no parser reads, and the bulk of each reply
+_DROPPED = ("abstract", "reference")  # the bulk of each Crossref reply, and an abstract is its publisher's text
 KEPT_HEADERS = ("content-type", "retry-after", "location")
 
 
@@ -26,6 +26,11 @@ def _scrub(host: str, body: bytes) -> bytes:
         for item in items if isinstance(items, list) else []:
             for key in _DROPPED if isinstance(item, dict) else ():
                 item.pop(key, None)
+        body = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
+    if host == "api.openalex.org" and b"abstract_inverted_index" in body:
+        doc = json.loads(body)
+        for item in doc.get("results", [doc]):
+            item.pop("abstract_inverted_index", None)
         body = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()
     return _EMAIL.sub(b"redacted", body)
 

@@ -13,7 +13,7 @@ from citeforge.http import Http, Result
 from citeforge.ids import is_copy_id, split_id
 from citeforge.model import Author, Claim, Fetch, Kind, Names, Record, Registries, Rel, Source, Status, Work
 from citeforge.state import StateRow
-from citeforge.text import name_key, ratio
+from citeforge.text import name_key, ratio, shingles
 from citeforge.works import build
 from tests.conftest import json_response, make_http
 from tests.factories import author, member, record
@@ -1125,3 +1125,68 @@ def test_a_title_only_orcid_work_joins_the_paper_its_preprint_became(monkeypatch
     pairs = [(ME, claim(*paper.ids, title=paper.title)), (ME, bare)]
     (g,), _ = cl.cluster(pairs, reg(paper, ax), Curated(), lambda gs: _search(gs))
     assert g.ids == paper.ids | ax.ids | bare.ids
+
+
+_SENTENCES = (
+    "Harbour pilots still judge the drift of a loaded tanker by eye and by long habit",
+    "We fit a sparse model to two winters of radar tracks and tide gauge readings",
+    "The forecast stays within nine metres of the true berth in eleven of twelve trials",
+    "Errors grow when ice covers the outer buoys and the gauge reports late",
+    "A small panel of pilots preferred the forecast to the printed tables",
+)
+
+
+def _abstract(*n: int) -> bytes:
+    return shingles(". ".join(_SENTENCES[i] for i in n))
+
+
+def _retitled(source: Source, kind: Kind, *ids: str, title: str, n: tuple[int, ...], year: int = 2022) -> Record:
+    return record(*ids, title=title, source=source, kind=kind, year=year, abstract=_abstract(*n))
+
+
+@pytest.mark.parametrize(
+    ("n", "title", "linked", "proposed"),
+    [
+        ((0, 1, 2, 3, 4), "Berthing forecasts for tankers under ice", True, False),
+        ((0, 1, 2, 4), "Berthing forecasts for tankers under ice", True, False),
+        ((0, 1), "Berthing forecasts for tankers under ice", False, True),
+        ((4,), "Berthing forecasts for tankers under ice", False, False),
+        # a yearly report repeats the text of the last one
+        ((0, 1, 2, 3, 4), "Predicting where a tanker comes to rest, report 2021", False, True),
+    ],
+)
+def test_a_retitled_paper_joins_its_preprint_by_their_abstract(
+    n: tuple[int, ...], title: str, linked: bool, proposed: bool
+) -> None:
+    preprint = _retitled(
+        Source.ARXIV, Kind.PREPRINT, "arxiv:2110.09610", title="Predicting where a tanker comes to rest, report 2020",
+        n=(0, 1, 2, 3, 4),
+    )  # fmt: skip
+    # Elsevier deposits no abstract at Crossref, so the paper's comes from its OpenAlex record
+    paper = record("doi:10.1016/j.jss.2023.111934", title=title, year=2023)
+    listed = _retitled(Source.OPENALEX, Kind.ARTICLE, "openalex:W1", *paper.ids, title=title, n=n, year=2023)
+    groups, events = cl.cluster([], reg(preprint, paper, openalex={min(paper.ids): listed}), Curated())
+    assert (len(groups) == 1) is linked
+    assert [e.kind for e in events] == ["fuzzy_link"] * linked + ["link_proposal"] * proposed
+
+
+def test_an_abstract_joins_a_preprint_to_one_version_and_never_a_data_set_or_another_author() -> None:
+    title = "Predicting where a tanker comes to rest"
+    whole = (0, 1, 2, 3, 4)
+    preprint = _retitled(Source.ARXIV, Kind.PREPRINT, "arxiv:2110.09610", title=title, n=whole)
+    talk = _retitled(Source.CROSSREF, Kind.INPROCEEDINGS, "doi:10.1109/a.1", title=title, n=(0, 1, 2, 4))
+    paper = _retitled(Source.CROSSREF, Kind.ARTICLE, "doi:10.1016/j.a.1", title="Tankers under ice", n=whole, year=2023)
+
+    def joined(*records: Record) -> list[list[str]]:
+        return [sorted(g.ids) for g in cl.cluster([], reg(*records), Curated())[0]]
+
+    # the conference paper has the preprint's title, which outranks the journal version's identical abstract
+    assert joined(preprint, talk, paper) == [["doi:10.1016/j.a.1"], ["arxiv:2110.09610", "doi:10.1109/a.1"]]
+    renamed = dataclasses.replace(talk, title="Berthing forecasts at sea")
+    assert joined(preprint, renamed, paper) == [
+        ["arxiv:2110.09610", "doi:10.1016/j.a.1"],
+        ["doi:10.1109/a.1"],
+    ]
+    data = _retitled(Source.DATACITE, Kind.DATASET, "doi:10.5281/zenodo.1", title="Radar tracks", n=whole)
+    assert len(joined(data, paper)) == 2
+    assert len(joined(preprint, dataclasses.replace(paper, authors=(author("Ana Lima"), author("Rui Costa"))))) == 2

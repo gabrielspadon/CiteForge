@@ -8,7 +8,7 @@ from citeforge.ids import norm_arxiv, split_id, to_id
 from citeforge.log import note
 from citeforge.model import Author, Fetch, Kind, Record, Rel, Source, Status
 from citeforge.sources import parse_xml
-from citeforge.text import affiliation, clean, is_affiliation, is_group, split_literal
+from citeforge.text import affiliation, clean, is_affiliation, is_group, shingles, split_literal
 
 HOST = HOSTS["export.arxiv.org"]
 CHUNK = 100
@@ -92,6 +92,7 @@ def parse_entry(node: ET.Element, ids: frozenset[str]) -> Record:
         primary_class=(primary.get("term") or None) if primary is not None else None,
         relations=frozenset({(Rel.PUBLISHED_AS, published)}) if published and published != work_id else frozenset(),
         status=Status.WITHDRAWN if _WITHDRAWN.search(_text(node, "x:comment")) else Status.OK,
+        abstract=shingles(node.findtext("a:summary", "", NS)),
     )
 
 

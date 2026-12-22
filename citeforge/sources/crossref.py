@@ -15,7 +15,7 @@ from citeforge.tables import (
     CROSSREF_UPDATES,
     GENERIC_SERIES_NAMES,
 )
-from citeforge.text import affiliation, clean, fold
+from citeforge.text import affiliation, clean, fold, shingles
 
 HOST = HOSTS["api.crossref.org"]
 # A list request takes about 5 s for 1 DOI or 200, so each carries as many as the server's URL limit of 8000 allows.
@@ -172,6 +172,7 @@ def parse_work(item: Mapping[str, Any]) -> Record:
         degree=next((d for d in map(clean, _strs(item.get("degree"))) if d), None),
         relations=frozenset(relations),
         status=_status(item.get("updated-by")),
+        abstract=shingles(_str(item.get("abstract"))),
     )
 
 

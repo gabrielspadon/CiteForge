@@ -1,8 +1,11 @@
 import html
 import re
 import unicodedata
+import zlib
+from array import array
 from collections.abc import Iterable
 from functools import lru_cache
+from itertools import pairwise
 
 from pylatexenc.latex2text import LatexNodes2Text
 from rapidfuzz import fuzz
@@ -11,6 +14,7 @@ from unidecode import unidecode
 from citeforge.model import Author, NameKey
 from citeforge.tables import ACRONYM_CASE_CORRECTIONS, AUTHOR_NAME_SUFFIXES, NAME_HONORIFICS, STOPWORDS
 
+MIN_SHINGLES = 30
 _TAG = re.compile(r"</?[A-Za-z][\w:.-]*(?:\s[^<>]*)?/?>")
 _LATEX_SPECIAL = re.compile(r"(?<!\\)([%$&#_])")
 _MATH_SPECIAL = re.compile(r"(?<!\\)([%&#])")
@@ -148,6 +152,25 @@ def fold(s: str) -> str:
 @lru_cache(maxsize=1 << 16)
 def title_key(s: str) -> str:
     return fold(clean(s))
+
+
+def shingles(abstract: str) -> bytes:
+    """The hash of every two-word run in an abstract, or nothing when it is too short to tell two papers apart."""
+    words = _NON_ALNUM.sub(" ", unidecode(_TAG.sub(" ", html.unescape(abstract))).casefold()).split()
+    runs = {zlib.crc32(f"{a} {b}".encode()) for a, b in pairwise(words)}
+    return array("I", sorted(runs)).tobytes() if len(runs) >= MIN_SHINGLES else b""
+
+
+def overlap(a: bytes, b: bytes) -> float:
+    """The share of all two-word runs in two abstracts that both contain."""
+    x, y = _runs(a), _runs(b)
+    both = len(x & y)
+    return both / (len(x) + len(y) - both) if both else 0.0
+
+
+@lru_cache(maxsize=1 << 14)
+def _runs(shingled: bytes) -> frozenset[int]:
+    return frozenset(array("I", shingled))
 
 
 def ratio(a: str, b: str) -> float:

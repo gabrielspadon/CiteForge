@@ -91,6 +91,12 @@ def test_a_damaged_state_file_stops_the_run_at_its_line(tmp_path: Path, text: st
         load(tmp_path)
 
 
+def test_an_abstract_never_reaches_the_state() -> None:
+    r = record("doi:10.1/a")
+    line = encode(StateRow(work(dataclasses.replace(r, abstract=b"\x01\x02\x03\x04")), Names("A", "B")))
+    assert "abstract" not in line and decode(line).work.primary == r
+
+
 def test_a_written_file_follows_the_umask_and_a_failed_write_leaves_nothing(tmp_path: Path) -> None:
     old = os.umask(0o027)
     try:

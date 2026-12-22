@@ -9,7 +9,7 @@ from citeforge.ids import is_preprint_doi, norm_openalex, norm_orcid, norm_ror, 
 from citeforge.log import note
 from citeforge.model import Author, Claim, Fetch, Kind, Record, Source, Status
 from citeforge.tables import OPENALEX_KINDS
-from citeforge.text import affiliation, clean, is_affiliation, is_group, split_literal
+from citeforge.text import affiliation, clean, is_affiliation, is_group, shingles, split_literal
 
 HOST = HOSTS["api.openalex.org"]
 ORCIDS_PER_CALL = 50
@@ -17,7 +17,7 @@ IDS_PER_CALL = 100
 PER_PAGE = "200"
 WORK_FIELDS = (
     "id,doi,ids,title,publication_year,type,authorships,is_authors_truncated,primary_location,locations,biblio,"
-    "language,is_retracted"
+    "language,is_retracted,abstract_inverted_index"
 )
 _PMID = re.compile(r"(\d+)/?$")
 
@@ -124,6 +124,13 @@ def _kind(source_type: str, ids: frozenset[str], venue_type: str | None) -> Kind
     return kind
 
 
+def _abstract(index: object) -> str:
+    """The text OpenAlex files as each word's positions."""
+    words = index.items() if isinstance(index, dict) else ()
+    places = ((n, w) for w, at in words if isinstance(at, list) for n in at if isinstance(n, int))
+    return " ".join(w for _, w in sorted(places))
+
+
 def parse_work(item: Mapping[str, Any]) -> Record:
     ids = _ids(item)
     title = clean(_text(item.get("title")) or "")
@@ -157,6 +164,7 @@ def parse_work(item: Mapping[str, Any]) -> Record:
         language=_text(item.get("language")),
         howpublished=clean(container) if kind is Kind.PREPRINT and container else None,
         status=Status.RETRACTED if item.get("is_retracted") is True else Status.OK,
+        abstract=shingles(_abstract(item.get("abstract_inverted_index"))),
     )
 
 

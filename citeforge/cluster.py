@@ -31,13 +31,16 @@ from citeforge.model import (
 )
 from citeforge.sources import crossref
 from citeforge.state import Searched, State
-from citeforge.text import family_keys, fold, name_matches, ratio, split_literal, title_key
-from citeforge.works import EXCLUDED_KINDS, build, doi_agrees, page_span
+from citeforge.text import family_keys, fold, name_matches, overlap, ratio, split_literal, title_key
+from citeforge.works import EXCLUDED_KINDS, build, classify, doi_agrees, page_span
 
 CROSSWALK_MIN = 0.90
 FUZZY_LINK = 0.92
 FUZZY_PROPOSAL = 0.80
 FUZZY_MARGIN = 0.02
+# two papers one team published reach 0.46 when they share an introduction; a paper and its extension start at 0.52
+ABSTRACT_LINK = 0.50
+ABSTRACT_PROPOSAL = 0.30
 SUBTITLED_WORDS = 6
 SEARCH_ACCEPT = 0.95
 SEARCH_REVIEW = 0.85
@@ -168,6 +171,7 @@ class _Profile:
     lead: frozenset[str] = frozenset()  # every word of the first author's name
     # every title the work has gone by: DBLP keeps the first one of an arXiv paper, arXiv shows the latest
     titles: tuple[str, ...] = ()
+    abstracts: tuple[bytes, ...] = ()  # none for a data set or a notice, which often repeats its paper's
 
     @property
     def keys(self) -> frozenset[str]:
@@ -188,7 +192,9 @@ def _profile(records: Sequence[Record], claims: Sequence[Pair]) -> _Profile | No
     for r in ranked:
         if r.title:
             titles = tuple(sorted({title_key(o.title): o.title for o in ranked if o.title}.values()))
-            return _Profile(r.title, r.year, _families(r), r, _lead_words(r), titles)
+            paper = classify(r) not in EXCLUDED_KINDS
+            abstracts = tuple(sorted({o.abstract for o in ranked if o.abstract})) if paper else ()
+            return _Profile(r.title, r.year, _families(r), r, _lead_words(r), titles, abstracts)
     for _, c in sorted(claims, key=lambda p: (p[1].source.value, sorted(p[1].ids))):
         if c.title:
             return _Profile(c.title, c.year, (), titles=(c.title,))
@@ -512,6 +518,16 @@ def _match(a: _Profile, b: _Profile) -> tuple[float, Literal["link", "propose"] 
     return (same, "link") if fit == "link" and same is not None else (score, "propose")
 
 
+def _match_abstracts(pre: _Profile, pub: _Profile) -> tuple[float, Literal["link", "propose"] | None]:
+    """Whether a preprint and a paper under another title have one abstract."""
+    score = max((overlap(x, y) for x in pre.abstracts for y in pub.abstracts), default=0.0)
+    if score < ABSTRACT_PROPOSAL or _byline_fit(pre, pub) != "link":
+        return score, None
+    # two parts of a study, or two yearly reports, can share most of an abstract
+    parts = any(_title_score(x, y) >= FUZZY_PROPOSAL and _distinct_titles(x, y) for x in pre.titles for y in pub.titles)
+    return score, "link" if score >= ABSTRACT_LINK and not parts else "propose"
+
+
 class _Rivals:
     """Finds the groups a copy could be a version of: _byline_fit needs a shared author and close years."""
 
@@ -565,19 +581,28 @@ def _fuzzy_links(groups: Sequence[Group], events: list[Event], curated: Curated)
     versions = _Rivals(pub, profiles)
     for keys in joined.values():
         scored: dict[str, float] = {}
+        retitled: dict[str, float] = {}  # by abstract, so only when no title fits
+        proposals: list[Event] = []
         for key in keys:
             for q in versions.of(profiles[key], POSTPRINT_YEARS, PREPRINT_YEARS):
                 if q in keys:
                     continue
                 score, verdict = _match(profiles[key], profiles[q])
+                shared, alike = _match_abstracts(profiles[key], profiles[q]) if verdict != "link" else (0.0, None)
                 # a notice, an abstract or front matter never absorbs a preprint, however close its title
-                if verdict is None or built(q).kind in EXCLUDED_KINDS:
+                if (verdict is None and alike is None) or built(q).kind in EXCLUDED_KINDS:
                     continue
                 if verdict == "link":
                     scored[q] = max(score, scored.get(q, 0.0))
-                else:
+                elif alike == "link":
+                    retitled[q] = max(shared, retitled.get(q, 0.0))
+                elif verdict == "propose":
                     events.append(Event(EventKind.LINK_PROPOSAL, None, key, f"{q} ratio={score:.2f}"))
+                else:
+                    proposals.append(Event(EventKind.LINK_PROPOSAL, None, key, f"{q} abstract={shared:.2f}"))
+        scored = scored or retitled
         if not scored:
+            events += proposals
             continue
         best = max(scored.values())
         tied = sorted(q for q, score in scored.items() if best - score < FUZZY_MARGIN)

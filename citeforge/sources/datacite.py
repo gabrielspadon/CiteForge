@@ -10,7 +10,7 @@ from citeforge.ids import norm_orcid, norm_ror, split_id, to_id
 from citeforge.log import note
 from citeforge.model import Author, Fetch, Kind, Record, Rel, Source
 from citeforge.tables import DATACITE_KINDS, DATACITE_RELATIONS, DATACITE_TEXT_TYPES
-from citeforge.text import affiliation, is_affiliation, is_group, split_literal
+from citeforge.text import affiliation, is_affiliation, is_group, shingles, split_literal
 
 HOST = HOSTS["api.datacite.org"]
 CHUNK = 100
@@ -124,7 +124,13 @@ def parse_work(work_id: str, attrs: Mapping[str, Any]) -> Record:
         school=_school(publisher) if thesis and publisher else None,
         degree=resource_type if thesis else None,
         relations=frozenset(_relations(work_id, attrs.get("relatedIdentifiers"))),
+        abstract=shingles(_abstract(attrs.get("descriptions"))),
     )
+
+
+def _abstract(descriptions: Any) -> str:
+    kept = (d for d in _dicts(descriptions) if d.get("descriptionType") == "Abstract")
+    return next((text for d in kept if (text := _text(d.get("description")))), "")
 
 
 def _volume_title(attrs: Mapping[str, Any]) -> str | None:

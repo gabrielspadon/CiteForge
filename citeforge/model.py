@@ -128,6 +128,7 @@ class Record:
     relations: frozenset[tuple[Rel, str]] = frozenset()
     status: Status = Status.OK
     alt_titles: tuple[str, ...] = ()
+    abstract: bytes = b""  # the abstract's text.shingles, compared within one run and never written to state
 
 
 @dataclass(frozen=True, slots=True)
