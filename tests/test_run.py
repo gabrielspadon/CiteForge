@@ -1188,6 +1188,86 @@ def test_a_copy_of_a_paper_only_a_former_member_had_is_published(
     assert any(b"2401.00007" in v for k, v in bibs(workdir).items() if k.startswith(MATWIN))
 
 
+def test_an_over_cap_member_still_moves_to_the_paper_of_a_preprint(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    paper, copy, title = "doi:10.1234/ice", "arxiv:2401.00007", "Sea ice kinematics from drifting buoys"
+    _pair(world, paper, copy, title=title)
+    published = world.crossref.pop(paper)
+    world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({copy}), title, 2024))
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    world.crossref[paper] = published
+    world.orcid_works[YE_ORCID].append(Claim(Source.ORCID, frozenset({paper}), title, 2024))
+    monkeypatch.setattr("citeforge.run.PER_YEAR_CAP", 0)
+    assert cli.main([]) == 3
+    assert status(workdir, YE) == "over_cap"
+    (entry,) = [v for k, v in bibs(workdir).items() if k.startswith(YE) and b"kinematics" in v]
+    assert b"10.1234/ice" in entry
+
+
+def test_a_preprint_one_member_keeps_waits_with_its_paper_for_the_whole_group(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    paper, copy, title = "doi:10.1234/ice", "arxiv:2401.00007", "Learning how ice moves"
+    world.arxiv[copy] = Record(Source.ARXIV, frozenset({copy}), Kind.PREPRINT, "arxiv", title, (SP, MW), year=2024)
+    world.orcid_works[SPADON_ORCID].append(Claim(Source.ORCID, frozenset({copy}), title, 2024))
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    # the paper's record leaves Spadon out, and a failed lookup of another work of his holds his removals
+    published = cr(paper, "Sea ice kinematics", (MW,), relations=frozenset({(Rel.HAS_PREPRINT, copy)}))
+    world.crossref[paper] = published
+    listed = _dblp("dblp:conf/ice/M24", published.title, paper)
+    assert listed.record is not None
+    record = dataclasses.replace(listed.record, authors=(MW,))
+    world.dblp_claims["m/StanMatwin"] = [*world.dblp_claims["m/StanMatwin"], dataclasses.replace(listed, record=record)]
+    _fail(monkeypatch, world, "doi:10.1234/bulk0")
+    for _ in range(2):
+        assert cli.main([]) == 3
+        assert bibs(workdir) == before
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    group = [v for k, v in bibs(workdir).items() if k.startswith("a2i2") and b"2401.00007" in v]
+    assert len(group) == 1 and b"10.1234/ice" in group[0]
+
+
+def test_a_retraction_waits_for_a_member_whose_listing_is_down(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    gnn = "doi:10.1016/j.oceaneng.2024.117234"
+    world.crossref[gnn] = dataclasses.replace(world.crossref[gnn], status=Status.RETRACTED)
+    down = {"192/1659"}
+    real = dblp.person
+    monkeypatch.setattr(
+        dblp, "person", lambda h, p: Result(Fetch.FAILED, None, "challenge") if p in down else real(h, p)
+    )
+    assert cli.main([]) == 3
+    assert bibs(workdir) == before
+    assert removed(workdir, SPADON) == removed(workdir, MATWIN) == {}
+    down.clear()
+    assert cli.main([]) == 0
+    assert removed(workdir, SPADON) == removed(workdir, MATWIN) == {gnn: "status:retracted"}
+
+
+def test_a_guard_that_holds_month_after_month_leaves_the_state_as_it_was(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    world.orcid_works[SPADON_ORCID] = world.orcid_works[SPADON_ORCID][:1]
+    assert cli.main([]) == 0
+    assert cli.main([]) == 3
+    held = (workdir / "state/works.jsonl").read_bytes()
+    assert cli.main([]) == 3
+    assert (workdir / "state/works.jsonl").read_bytes() == held
+
+
 def test_the_roster_size_reaches_the_request_budget(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     install(monkeypatch, default_world())
     sizes: list[int] = []
