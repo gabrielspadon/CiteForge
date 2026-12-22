@@ -668,3 +668,18 @@ def test_dois_a_short_reply_left_out_are_asked_for_once_more(clock: FakeClock) -
 def test_a_preprint_names_the_server_that_posted_it(doi: str, extra: dict[str, Any], server: str) -> None:
     posted = crossref.parse_work(item(doi, type="posted-content", **extra))
     assert preprint_server(posted) == server
+
+
+def test_an_accepted_jmir_manuscript_is_a_preprint() -> None:
+    item = {
+        "DOI": "10.2196/18382",
+        "type": "journal-article",
+        "title": ["Guidance Systems for Patients: Usability Evaluation (Preprint)"],
+        "container-title": ["JMIR Medical Informatics"],
+        "issued": {"date-parts": [[2020, 2, 23]]},
+    }
+    r = crossref.parse_work(item)
+    assert (r.kind, r.title) == (Kind.PREPRINT, "Guidance Systems for Patients: Usability Evaluation")
+    assert preprint_server(r) == "JMIR Preprints"
+    published = crossref.parse_work(item | {"title": ["Guidance Systems for Patients: Usability Evaluation"]})
+    assert published.kind is Kind.ARTICLE

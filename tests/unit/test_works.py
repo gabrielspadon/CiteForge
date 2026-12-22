@@ -476,6 +476,19 @@ def test_a_letter_heading_of_an_encyclopedia_is_front_matter() -> None:
     assert classify(dataclasses.replace(title, title="Privacy")) is Kind.INCOLLECTION
 
 
+@pytest.mark.parametrize(
+    ("title", "kind"),
+    [
+        ('A Replication Package For The Paper "Improved Retrieval of Programming Solutions"', Kind.DATASET),
+        ("Social Science Theories in Software Engineering Research - Replication Package", Kind.DATASET),
+        ("Replication packages in software engineering", Kind.ARTICLE),
+    ],
+)
+def test_a_deposited_replication_package_is_data(title: str, kind: Kind) -> None:
+    assert classify(record("doi:10.5281/zenodo.5115299", source=Source.DATACITE, title=title)) is kind
+    assert classify(record("doi:10.1145/3510003", title=title)) is Kind.ARTICLE
+
+
 def test_a_first_page_becomes_the_range_another_source_gives() -> None:
     deposit = record("doi:10.1001/jamapsychiatry.2021.2099", pages="1258")
     openalex = record("openalex:W3202494027", *deposit.ids, source=Source.OPENALEX, pages="1258-1269")

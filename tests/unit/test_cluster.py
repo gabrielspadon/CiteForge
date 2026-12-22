@@ -1049,6 +1049,9 @@ def test_an_arxiv_paper_leads_the_deposit_of_it_on_researchgate() -> None:
     deposit = record("doi:10.13140/rg.2.2.14141.64483", source=Source.DATACITE, kind=Kind.PREPRINT)
     (g,), _ = cl.cluster([], reg(ax, deposit), Curated())
     assert build(g, Curated())[0].primary == ax
+    code = record("doi:10.5281/zenodo.21763132", source=Source.DATACITE, kind=Kind.SOFTWARE)
+    (g,), _ = cl.cluster([], reg(ax, code), Curated())
+    assert build(g, Curated())[0].excluded is None
     nime = record("doi:10.5281/zenodo.16946459", source=Source.DATACITE, kind=Kind.INPROCEEDINGS)
     (g,), _ = cl.cluster([], reg(ax, nime), Curated())
     assert build(g, Curated())[0].primary == nime
@@ -1073,3 +1076,40 @@ def test_search_takes_a_listed_byline_for_the_members_name(monkeypatch: pytest.M
     assert _search(groups)[0] == [("dblp:conf/x/S23", hit)]
     _searches(monkeypatch, dataclasses.replace(hit, authors=(author("Stan Matwin"), author("Ana Lima"))))
     assert _search(groups)[0] == []
+
+
+@pytest.mark.parametrize(
+    ("copy", "published", "linked"),
+    [
+        ("MLHOps: Machine Learning for Healthcare Operations", "MLHOps: Machine Learning Health Operations", True),
+        ("COVID-19: Machine Learning for Healthcare Operations", "COVID-19: Machine Learning Health Operations", False),
+        (
+            "Micro-Expression-Based Facial Analysis for Pain Recognition in Cattle",
+            "Micro-Expression\u2013Based Facial Analysis for Pain Recognition in Cattle: An Early-Stage Evaluation",
+            True,
+        ),
+        ("Machine Learning in Fish Farming", "Machine Learning in Fish Farming: Ten Years of Net Pens", False),
+        ("CluckTalk: An app for cow vocalization education", "MooTalk: An app for cow vocalization education", False),
+    ],
+)
+def test_a_coined_name_or_a_new_subtitle_keeps_a_retitled_paper_together(
+    copy: str, published: str, linked: bool
+) -> None:
+    ax = record("arxiv:2305.02474", source=Source.ARXIV, kind=Kind.PREPRINT, title=copy)
+    groups, _ = cl.cluster([], reg(ax, record("doi:10.1109/access.2024.3521279", title=published)), Curated())
+    assert len(groups) == (1 if linked else 2)
+
+
+def test_a_chapter_reprinted_in_a_collected_volume_is_one_work() -> None:
+    chapter = record("doi:10.1201/9781003495147-10", kind=Kind.INCOLLECTION, year=2024, title="Persuasive Interfaces",
+                     publisher="CRC Press", pages="335-355")  # fmt: skip
+    again = frozenset({"doi:10.1201/9781003584292-25"})
+    reprint = dataclasses.replace(chapter, ids=again, pages="vol2:335-vol2:355")
+    (g,), _ = cl.cluster([], reg(chapter, reprint), Curated())
+    assert build(g, Curated())[0].primary == chapter
+    for other in (
+        dataclasses.replace(reprint, pages="1-21"),
+        dataclasses.replace(reprint, publisher="Springer"),
+        dataclasses.replace(reprint, authors=(author("Ana Lima"),)),
+    ):
+        assert len(cl.cluster([], reg(chapter, other), Curated())[0]) == 2
