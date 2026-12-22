@@ -99,8 +99,9 @@ listed under `untracked` in the report, and makes the run exit 3.
 
 Requests to one host go out one at a time, at the rate the service documents for a caller without
 an e-mail address, and different hosts are asked in parallel. A run's length is therefore set by
-the slowest host and not by the machine. Each host's request budget grows with every 100 people
-on the roster.
+the slowest host and not by the machine. The works the last run knew are looked up while the
+members' listings are still being read; an answer no listing asks for is dropped. Each host's
+request budget grows with every 100 people on the roster.
 
 Everything after the replies arrive grows in step with the corpus. A preprint is compared only
 with works that share one of its authors within the years a version can appear, and

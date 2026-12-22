@@ -230,7 +230,7 @@ def test_enrich_routes_misses(monkeypatch: pytest.MonkeyPatch) -> None:
         "doi:10.1234/cr",
     ]
     have = {"doi:10.1234/cr": record("doi:10.1234/cr", source=Source.OPENALEX)}
-    r = enr.fetch(ids, None, have)  # type: ignore[arg-type]
+    r = enr.fetch(ids, None, have, enr.Ahead())  # type: ignore[arg-type]
     assert set(r.found) == {
         "doi:10.1234/cr", "doi:10.1234/dc", "doi:10.1234/me", "doi:10.1234/alias", "arxiv:2101.00001",
     }  # fmt: skip

@@ -132,7 +132,9 @@ def test_crossref_outage_removes_nothing_and_exits_3(workdir: Path, monkeypatch:
     assert cli.main([]) == 0
     before = tree(workdir / "output")
     world.crossref_down = True
+    world.calls.clear()
     assert cli.main([]) == 3
+    # once for the works of the last run, once for a DOI no work of it holds
     assert world.calls["crossref.by_doi"] == 2
     report = _assert_outage_kept_everything(workdir, before)
     assert report["events"]["counts"]["pending"] >= 1
