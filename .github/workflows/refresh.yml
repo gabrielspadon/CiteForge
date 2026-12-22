@@ -34,6 +34,8 @@ jobs:
 
       - name: Build the bibliography
         id: build
+        # below the job's limit, so the requests of a run that hangs are still uploaded
+        timeout-minutes: 150
         env:
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
         run: |
@@ -55,7 +57,8 @@ jobs:
           retention-days: 90
 
       - name: Open the data pull request
-        if: ${{ !inputs.dry_run }}
+        # an upload that failed above does not cost the month its data
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && !inputs.dry_run }}
         env:
           # a pull request pushed or opened with GITHUB_TOKEN starts no workflow, so CI would never run on it
           GH_TOKEN: ${{ secrets.CITEFORGE_BOT_TOKEN }}
@@ -67,6 +70,14 @@ jobs:
           branch="data/refresh-$month"
           title="data: monthly refresh $month"
           [ "$CODE" = 3 ] && title="$title (partial)"
+          # a person's commit on this month's branch is never overwritten, nor a complete run's data by a partial run's
+          if [ -n "$(git ls-remote origin "refs/heads/$branch")" ]; then
+            git fetch -q origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+            last="$(git log -1 --format='%ae %s' "origin/$branch")"
+            if [[ "$last" != *"github-actions[bot]"* || ( "$CODE" = 3 && "$last" != *"(partial)" ) ]]; then
+              branch="$branch-$GITHUB_RUN_ID"
+            fi
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$branch"
@@ -76,9 +87,9 @@ jobs:
             exit 0
           fi
           git commit -q -m "$title"
-          git fetch origin "$branch" 2>/dev/null || true
           git push --force-with-lease origin "$branch"
-          if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+          open="$(gh pr list --head "$branch" --state open --json number --jq '.[].number')"
+          if [ -z "$open" ]; then
             gh pr create --base main --head "$branch" --title "$title" --body-file run/report.md
           else
             gh pr edit "$branch" --title "$title" --body-file run/report.md
