@@ -11,7 +11,7 @@ from citeforge import authorship, cluster, discover, enrich, publish, report, re
 from citeforge.bibtex import assign_names
 from citeforge.curated import Curated
 from citeforge.http import HOSTS, Http, on_behalf_of
-from citeforge.ids import ids_of
+from citeforge.ids import ids_of, is_copy_id
 from citeforge.model import (
     REGISTRIES,
     Claim,
@@ -225,6 +225,7 @@ class _Corpus:
     owner: Mapping[str, str]  # alias -> work key
     failed: frozenset[str]  # aliases a registry lookup failed for
     unjudged: frozenset[str]  # works a failure left without their registry record or without their earlier links
+    waiting: frozenset[str]  # preprints whose paper no source listed this run, for the first time
     previous: State
     rows: Mapping[str, Mapping[str, StateRow]]  # member -> work key -> row naming the member
 
@@ -235,29 +236,50 @@ class _Settled:
     works: dict[str, Work] = dataclasses.field(default_factory=dict)
     removals: dict[str, str] = dataclasses.field(default_factory=dict)
     missing: dict[str, int] = dataclasses.field(default_factory=dict)
-    pending: list[str] = dataclasses.field(default_factory=list)
+    pending: dict[str, str] = dataclasses.field(default_factory=dict)
     had: int = 0
     held_because: str | None = None
     over_cap: bool = False
     shrink_held: int = 0
 
 
-def _corpus(works: Sequence[Work], previous: State, listings: Mapping[str, Listing], failed: frozenset[str]) -> _Corpus:
+def _corpus(
+    works: Sequence[Work],
+    previous: State,
+    listings: Mapping[str, Listing],
+    decisions: Mapping[str, Mapping[str, Decision]],
+    failed: frozenset[str],
+) -> _Corpus:
+    by_key = {w.key: w for w in works}
     owner = {a: w.key for w in works for a in w.aliases}
     unlisted = {name for name, listing in listings.items() if _held_because(listing, False)}
+    lookup_failed = {name for name, mine in decisions.items() if any(by_key[k].aliases & failed for k in mine)}
     rows: dict[str, dict[str, StateRow]] = defaultdict(dict)
-    holder: dict[str, str] = {}
+    emitters: dict[str, set[str]] = {}
     for k, row in previous.items():
         for name in row.members:
             rows[name][k] = row
+        emitters[k] = {name for name in row.members if name in listings and publish.emitted(row, name)}
+        if row.work.aliases & failed:
+            lookup_failed |= emitters[k]
+    holder: dict[str, str] = {}
+    waiting: set[str] = set()
+    for k, row in previous.items():
+        heirs = {owner[a] for a in row.work.aliases if a in owner}
         # a row is held by its own failed lookup, or when it is gone and a member it belongs to has a failed listing
-        gone = k not in owner and any(name in unlisted and publish.emitted(row, name) for name in row.members)
-        if gone or (row.work.aliases & failed and row.members.keys() & listings.keys()):
+        held = bool(row.work.aliases & failed and row.members.keys() & listings.keys())
+        if k not in owner:
+            copies = set() if is_copy_id(k) else {h for h in heirs if is_copy_id(h)}
+            # giving way to a preprint also takes that member's every lookup, and a second run without the paper
+            held |= bool(emitters[k] & (unlisted | lookup_failed if copies else unlisted))
+            if not held and any(row.missing.get(name, 0) + 1 < MISSING_RUNS for name in emitters[k]):
+                waiting |= copies
+        if held:
             holder.update(dict.fromkeys(row.work.aliases, k))
     unjudged = {w.key for w in works if w.primary.source not in REGISTRIES and w.aliases & failed}
     # a held row still stands for all its aliases, so a work that took one of them, such as its preprint, waits
     unjudged |= {w.key for w in works if any(holder[a] != w.key for a in w.aliases & holder.keys())}
-    return _Corpus({w.key: w for w in works}, owner, failed, frozenset(unjudged), previous, rows)
+    return _Corpus(by_key, owner, failed, frozenset(unjudged), frozenset(waiting - unjudged), previous, rows)
 
 
 def _removal_reason(
@@ -268,7 +290,7 @@ def _removal_reason(
     heir = next((corpus.owner[a] for a in (k, *sorted(row.work.aliases)) if a in corpus.owner), None)
     if w is None and heir is not None and publish.publishable(out.decisions.get(heir), corpus.works[heir]):
         return f"merged_into:{heir}"
-    if hold:
+    if hold or corpus.owner.get(k) in corpus.waiting:
         return None
     if w is not None and w.excluded is not None:
         return w.excluded
@@ -297,10 +319,11 @@ def _settle(
     if out.over_cap:
         out.decisions = {k: row.members[name] for k, row in rows.items()}
         out.works = {k: row.work for k, row in rows.items() if k not in corpus.works}
-    for k in sorted(corpus.unjudged & out.decisions.keys()):
+    withheld = corpus.unjudged | corpus.waiting
+    for k in sorted(withheld & out.decisions.keys()):
         if k not in corpus.previous:
             del out.decisions[k]
-            out.pending.append(k)
+            out.pending[k] = "pending:registry" if k in corpus.unjudged else "pending:paper_missing"
             continue
         out.works[k] = corpus.previous[k].work
         if k in rows:
@@ -309,7 +332,7 @@ def _settle(
     for k, row in sorted(before.items()):
         heir = corpus.owner.get(k, k)
         doubted = heir not in out.decisions or out.decisions[heir].verdict is Verdict.REVIEW
-        if heir != k and doubted and heir not in corpus.unjudged and k not in lost:
+        if heir != k and doubted and heir not in withheld and k not in lost:
             out.decisions[heir] = row.members[name]
     kept: dict[str, Decision] = {}
     for k, row in sorted(before.items()):
@@ -433,19 +456,19 @@ def run(
     decisions = _decide(s, by_key, group_of, identities, curated)
     timer.mark("decide")
 
-    corpus = _corpus(current, previous, listings, reg.failed)
+    corpus = _corpus(current, previous, listings, decisions, reg.failed)
     cap = PER_YEAR_CAP * (s.today.year - s.min_year + 1)
     settled = {
         name: _settle(name, decisions[name], listings[name], frozenset(held_ids[name]), corpus, cap)
         for name in listings
     }
     for name, mine in settled.items():
-        events += [Event(EventKind.PENDING, name, k, "pending:registry") for k in mine.pending]
+        events += [Event(EventKind.PENDING, name, k, why) for k, why in mine.pending.items()]
         if mine.shrink_held:
             detail = f"{mine.shrink_held} of {mine.had} removals held"
             events.append(Event(EventKind.SHRINK_GUARD, name, None, detail))
     all_works = {**by_key, **{k: w for mine in settled.values() for k, w in mine.works.items()}}
-    all_works |= {k: previous[k].work for k in corpus.unjudged if k in previous}
+    all_works |= {k: previous[k].work for k in corpus.unjudged | corpus.waiting if k in previous}
     timer.mark("failure_rules")
 
     state = _next_state(all_works, settled, previous, searched)

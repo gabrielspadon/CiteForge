@@ -85,6 +85,10 @@ a work, that work keeps its last decision and record, no preprint copy of it is 
 place, and every person it touches reads `partial:registry`. A person whose ORCID, DBLP pid or OpenAlex id is
 not found anywhere reads `no_profile` and is held the same way.
 
+A work the listings stop returning keeps its file for one more run. That also holds when only its
+preprint is still listed: the preprint takes over in the second run without the paper, and not
+while a listing or lookup of that person is failing.
+
 A file is removed only with complete listings and a named reason, and never when a person would
 lose at least 5 entries that are also more than 20% of their entries at once. Only a file an
 earlier run wrote is ever removed. A `.bib` file no state row accounts for (a first run, a lost
