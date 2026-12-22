@@ -20119,15 +20119,10 @@
       },
       "listings": {
         "dblp": 3,
-        "openalex": 41,
+        "openalex": 40,
         "orcid": 13
       },
-      "removed": [
-        [
-          "doi:10.1101/2025.08.08.669370",
-          "merged_into:doi:10.1002/mds.70349"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20454,19 +20449,10 @@
       },
       "listings": {
         "dblp": 289,
-        "openalex": 375,
+        "openalex": 373,
         "orcid": 317
       },
-      "removed": [
-        [
-          "doi:10.1101/2025.10.07.25337102",
-          "merged_into:doi:10.2196/86283"
-        ],
-        [
-          "doi:10.2139/ssrn.5242663",
-          "merged_into:doi:10.1017/gmh.2026.10205"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20619,12 +20605,7 @@
         "openalex_affil": 7,
         "orcid_claim": 2
       },
-      "added": [
-        [
-          "doi:10.4324/9780429342677-16",
-          "Guibault2020-CopyrightPublic"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "openalex": "ok",
         "orcid": "ok"
@@ -20633,12 +20614,7 @@
         "openalex": 19,
         "orcid": 10
       },
-      "removed": [
-        [
-          "doi:10.2139/ssrn.3607894",
-          "merged_into:doi:10.4324/9780429342677-16"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -22313,7 +22289,7 @@
     }
   ],
   "run": {
-    "commit": "e4d5d74ce4f8ac9c4d37d25be4e795fe9e1957d0",
+    "commit": "63a049f614af928f016c8b72355bb1b370445c36",
     "exit_code": 0,
     "min_year": 2020,
     "python": "3.14.4",
@@ -22328,8 +22304,8 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 51,
-      "requests": 51,
+      "ok": 37,
+      "requests": 37,
       "retries": 0,
       "timeouts": 0
     },
