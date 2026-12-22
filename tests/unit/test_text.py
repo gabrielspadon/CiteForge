@@ -181,6 +181,9 @@ def test_recase_title() -> None:
     assert recase_title("DEEP LEARNING FOR IOT AND AI") == "Deep Learning for IoT and AI"
     assert recase_title("Normal Title with SAR") == "Normal Title with SAR"
     assert recase_title("ABC") == "ABC"
+    assert recase_title("Ai-Driven Imputation in Industrial Iot by Ai Weiwei") == (
+        "AI-Driven Imputation in Industrial IoT by Ai Weiwei"
+    )
 
 
 @given(st.text(max_size=60))
@@ -231,6 +234,13 @@ def test_affiliation_never_keeps_an_address(text: str, address: str) -> None:
         ("The rise and fall of Acme Inc.", "The rise and fall of Acme Inc."),
         ("Let it go...", "Let it go..."),
         (".", "."),
+        ("Non-Reproducible?: \u2013A Study using Data Fusion\u2013", "Non-Reproducible?: A Study using Data Fusion"),
+        ("Dairy DigiD \u223c A System", "Dairy DigiD \u2013 A System"),
+        ("μ- PBWT: a lightweight index", "μ-PBWT: a lightweight index"),
+        ("Short- and Long-Term Applications", "Short- and Long-Term Applications"),
+        ("Semantic trajectories(MASTER)", "Semantic trajectories (MASTER)"),
+        ("Tu(r)ning a (copy)right on A(H3N2)", "Tu(r)ning a (copy)right on A(H3N2)"),
+        ("STX-Vote:Improving Reliability", "STX-Vote: Improving Reliability"),
     ],
 )
 def test_tidy_title(raw: str, expected: str) -> None:
@@ -239,7 +249,7 @@ def test_tidy_title(raw: str, expected: str) -> None:
 
 
 def test_french_keeps_the_space_before_a_colon() -> None:
-    assert tidy_title("Mesure : une approche", "fr") == "Mesure : une approche"
+    assert tidy_title("Mesure : une approche", "french") == "Mesure : une approche"
 
 
 def test_recasing_keeps_acronyms_and_opens_a_subtitle_with_a_capital() -> None:

@@ -10,12 +10,26 @@ from citeforge.tables import (
     BIBTEX_ESCAPES,
     ENTRY_TYPES,
     GENERIC_SERIES_NAMES,
-    LANGUAGE_CORRECTIONS,
+    LANGUAGE_NAMES,
     PREPRINT_ONLY_PUBLISHERS,
+    PROPER_NOUNS,
     PUBLISHER_CORRECTIONS,
-    VENUE_CASE_CORRECTIONS,
+    PUBLISHER_NAMES,
+    REGION_WORDS,
+    VENUE_CORRECTIONS,
 )
-from citeforge.text import ascii_family, clean, fold, is_group, name_parts, recase_title, slug_words, tidy_title
+from citeforge.text import (
+    CLAUSE_END,
+    ascii_family,
+    clean,
+    fold,
+    is_group,
+    name_parts,
+    recase_title,
+    slug_words,
+    space_brackets,
+    tidy_title,
+)
 
 FIELD_ORDER = (
     "title", "author", "year", "journal", "booktitle", "howpublished", "publisher", "volume", "number", "pages",
@@ -25,6 +39,8 @@ STEM_MAX = 60
 FAMILY_MAX = 40
 PAGES_MAX_DIGITS = 8
 _ESCAPE_RE = re.compile(r"[\\~^&%$#_{}\u2010\u2011]")
+_LETTERS = re.compile(r"[^\W\d_]+")
+_COMMON_ENDING = re.compile(r"[A-Z][a-z]+(?:ed|en|ing)|Adaptive|Aware|Compliant|Like|Specific")
 _SYMBOL = re.compile(r"[\u0370-\u03ff\u2070-\u209c\u2190-\u22ff]")
 _ENSUREMATH = re.compile(r"\{\\ensuremath\{(.+)\}\}")
 # BibTeX takes the first byte of a curly quote for the initial of a nickname, and passes over a plain one
@@ -77,21 +93,52 @@ def _needs_brace(segment: str) -> bool:
     return caps >= 2 or inner
 
 
-def _protect_token(token: str) -> str:
-    m = re.fullmatch(r"([^\w\\]*)(.*?)([^\w}]*)", token)
-    if not m or not m.group(2):
-        return token
-    lead, core, tail = m.groups()
-    segments = core.split("-")
-    if any(_needs_brace(s) for s in segments):
-        return f"{lead}{{{core}}}{tail}"
-    if len(segments) > 1:
-        core = "-".join(f"{{{s}}}" if len(s) == 1 and s.isupper() else s for s in segments)
-    return f"{lead}{core}{tail}"
+def _word(token: str) -> str:
+    m = _LETTERS.search(token)
+    return m[0] if m else ""
+
+
+def _protect_segment(segment: str, named: bool) -> str:
+    name = _word(segment) in PROPER_NOUNS or (named and segment[:1].isupper())
+    return f"{{{segment}}}" if name or (len(segment) == 1 and segment.isupper()) else segment
+
+
+def _protect_compound(compound: str, named: bool) -> str:
+    if compound == "A":
+        return compound
+    segments = compound.split("-")
+    acronyms = [n for n, s in enumerate(segments, 1) if _needs_brace(s)]
+    if not acronyms:
+        return "-".join(_protect_segment(s, named) for s in segments)
+    # the word that closes "AI-Driven" is no part of the name, unlike the one that closes "VeReMi-Extension"
+    n = len(segments)
+    while n > acronyms[-1] and _COMMON_ENDING.fullmatch(segments[n - 1]):
+        n -= 1
+    return "-".join(["{" + "-".join(segments[:n]) + "}", *segments[n:]])
+
+
+def _is_sentence_case(title: str) -> bool:
+    words = [w for w in map(_word, title.split()[1:]) if len(w) > 3]
+    return len(words) > 2 and sum(w[0].isupper() for w in words) * 3 < len(words)
 
 
 def protect(title: str) -> str:
-    return re.sub(r"\S+", lambda m: _protect_token(m.group(0)), title)
+    """Brace what a style that prints titles in sentence case must not lower-case: acronyms, single letters, names."""
+    sentence = _is_sentence_case(title)
+
+    def token(m: re.Match[str]) -> str:
+        parts = re.fullmatch(r"([^\w\\]*)(.*?)([^\w}]*)", m[0])
+        if not parts or not parts[2]:
+            return m[0]
+        lead, core, tail = parts.groups()
+        opens = lead or not m.start() or CLAUSE_END.search(title, 0, m.start())
+        # a capital inside a sentence-case title marks a name, and so does "North" before "Atlantic"
+        region = core in REGION_WORDS and _word(title[m.end() :].partition(" ")[2].partition(" ")[0]) in PROPER_NOUNS
+        named = region or (sentence and not opens)
+        first, *rest = re.split(r"([/\u2013\u2014])", core)
+        return lead + _protect_compound(first, named) + "".join(_protect_compound(c, False) for c in rest) + tail
+
+    return re.sub(r"\S+", token, title)
 
 
 def first_non_generic_container(values: Iterable[str]) -> str | None:
@@ -149,15 +196,22 @@ def _names(authors: Sequence[Author]) -> str | None:
     return " and ".join(n for a in authors if (n := _name(a))) or None
 
 
-def venue_case(venue: str) -> str:
-    return VENUE_CASE_CORRECTIONS.get(venue, recase_title(venue))
+def _venue(venue: str) -> str:
+    # one or two words in capitals are an acronym, as in ICLR, NIME 2021 or PLOS ONE
+    venue = VENUE_CORRECTIONS.get(venue, venue)
+    return space_brackets(recase_title(venue) if len(venue.split()) > 2 else venue)
+
+
+def _publisher_name(name: str) -> str:
+    name = clean(name)
+    return PUBLISHER_NAMES.get(name, space_brackets(name))
 
 
 def _publisher(r: Record, journal: str | None) -> str | None:
     if journal and (corrected := PUBLISHER_CORRECTIONS.get(journal.lower())):
         return corrected
     if r.publisher and (r.kind is Kind.PREPRINT or r.publisher.strip().lower() not in PREPRINT_ONLY_PUBLISHERS):
-        return clean(r.publisher)
+        return _publisher_name(r.publisher)
     return None
 
 
@@ -170,7 +224,13 @@ def preprint_server(r: Record) -> str | None:
             return "arXiv"
         if kind == "doi" and (server := preprint_server_of(value)):
             return server
-    return first_non_generic_container(r.container) or (clean(r.publisher) if r.publisher else None)
+    server = first_non_generic_container(r.container) or r.publisher
+    return _publisher_name(server) if server else None
+
+
+def _language(tag: str) -> str | None:
+    known = LANGUAGE_NAMES.get(tag.split("-")[0])
+    return known or (tag if len(tag) > 3 else None)
 
 
 def _value(work_id: str | None) -> str | None:
@@ -194,7 +254,7 @@ def fields(w: Work) -> dict[str, str]:
     arxiv = _value(first_id(w.eprint.ids if w.eprint else r.ids, "arxiv"))
     primary_class = (w.eprint or r).primary_class
     doi = _value(first_id(r.ids, "doi"))
-    language = LANGUAGE_CORRECTIONS.get(clean(r.language), clean(r.language)) if r.language else None
+    language = _language(clean(r.language).lower()) if r.language else None
     # the styles print no publisher of a thesis or a report, and warn when the school or institution is missing
     issuer = school = institution = None
     if w.kind in (Kind.PHDTHESIS, Kind.MASTERSTHESIS):
@@ -205,8 +265,8 @@ def fields(w: Work) -> dict[str, str]:
         "title": protect(escape(recase_title(tidy_title(clean(r.title), language)), "title")),
         "author": _names(r.authors),
         "year": str(w.year) if w.year is not None else None,
-        "journal": venue_case(journal) if journal else None,
-        "booktitle": venue_case(booktitle) if booktitle else None,
+        "journal": _venue(journal) if journal else None,
+        "booktitle": _venue(booktitle) if booktitle else None,
         "howpublished": howpublished,
         "publisher": None if w.kind is Kind.PREPRINT or issuer else _publisher(r, journal),
         "volume": clean(r.volume) if r.volume else None,

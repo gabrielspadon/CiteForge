@@ -54,6 +54,7 @@ JOURNALS_NAMED_PROCEEDINGS: frozenset[str] = frozenset(
     [
         "proceedings of the ieee",
         "proceedings of the national academy of sciences",
+        "proceedings of the nutrition society",
         "proceedings of the royal society",
         "proceedings of the vldb endowment",
     ]
@@ -80,6 +81,7 @@ ACM_JOURNAL_PROCEEDINGS: frozenset[str] = frozenset(
         "proceedings of the acm on human-computer interaction",
         "proceedings of the acm on interactive, mobile, wearable and ubiquitous technologies",
         "proceedings of the acm on management of data",
+        "proceedings of the acm on measurement and analysis of computing systems",
         "proceedings of the acm on networking",
         "proceedings of the acm on programming languages",
         "proceedings of the acm on software engineering",
@@ -89,14 +91,34 @@ ACM_JOURNAL_PROCEEDINGS: frozenset[str] = frozenset(
 PUBLISHER_CORRECTIONS: dict[str, str] = {
     "computational and structural biotechnology journal": "Elsevier",
     "journal of computational biology": "Mary Ann Liebert",
-    "veterinary sciences": "MDPI AG",
+    "veterinary sciences": "MDPI",
 }
 
-VENUE_CASE_CORRECTIONS: dict[str, str] = {
+# one publisher, one spelling
+PUBLISHER_NAMES: dict[str, str] = {
+    "Association for Computing Machinery (ACM)": "ACM",
+    "Cambridge University Press (CUP)": "Cambridge University Press",
+    "Elsevier BV": "Elsevier",
+    "Institute of Electrical and Electronics Engineers (IEEE)": "IEEE",
+    "International Committee for Computational Linguistics": "International Committee on Computational Linguistics",
+    "MDPI AG": "MDPI",
+    "MIT Press - Journals": "MIT Press",
+    "Oxford University Press (OUP)": "Oxford University Press",
+    "Oxford University PressOxford": "Oxford University Press",
+    "Sociedade Brasileira de Computação - SBC": "Sociedade Brasileira de Computação",
+    "Society for Imaging Science & Technology": "Society for Imaging Science and Technology",
+    "Walter de Gruyter GmbH": "De Gruyter",
+    "World Scientific Pub Co Pte Ltd": "World Scientific",
+    "Zenodo (CERN European Organization for Nuclear Research)": "Zenodo",
+}
+
+VENUE_CORRECTIONS: dict[str, str] = {
     "AI & SOCIETY": "AI & Society",
     "CEUR WORKSHOP PROCEEDINGS": "CEUR Workshop Proceedings",
     "DIGITAL HEALTH": "Digital Health",
     "Genome biology and evolution": "Genome Biology and Evolution",
+    "Int. J. Inf. Comput. Secur.": "International Journal of Information and Computer Security",
+    "J. Mach. Learn. Res.": "Journal of Machine Learning Research",
 }
 
 ACRONYM_CASE_CORRECTIONS: dict[str, str] = {
@@ -104,6 +126,7 @@ ACRONYM_CASE_CORRECTIONS: dict[str, str] = {
     "Ai": "AI",
     "Dna": "DNA",
     "Gwas": "GWAS",
+    "Icmi": "ICMI",
     "Iot": "IoT",
     "Nims": "NIMS",
     "Ocd": "OCD",
@@ -112,8 +135,20 @@ ACRONYM_CASE_CORRECTIONS: dict[str, str] = {
     "Rna": "RNA",
 }
 
-# IGI Global deposits English as "ng", and the EU Publications Office uses three letters
-LANGUAGE_CORRECTIONS: dict[str, str] = {"eng": "en", "ng": "en"}
+# The names babel, biblatex and IEEEtran know; a bare code is printed as text. IGI Global deposits English as "ng".
+LANGUAGE_NAMES: dict[str, str] = {
+    "de": "german",
+    "en": "english",
+    "eng": "english",
+    "es": "spanish",
+    "fr": "french",
+    "fre": "french",
+    "ja": "japanese",
+    "ko": "korean",
+    "ng": "english",
+    "nl": "dutch",
+    "pt": "portuguese",
+}
 
 GENERIC_SERIES_NAMES: frozenset[str] = frozenset(
     [
@@ -131,6 +166,27 @@ GENERIC_SERIES_NAMES: frozenset[str] = frozenset(
         "smart innovation, systems and technologies",
         "studies in health technology and informatics",
     ]
+)
+
+# the names a style must not lower-case, taken from the titles of the corpus
+PROPER_NOUNS: frozenset[str] = frozenset([
+    "Ableton", "Adriatic", "Afghanistan", "Africa", "African", "Africans", "Afrocentric", "Alzheimer", "America",
+    "American", "Android", "Arabia", "Arabic", "Araucaria", "Arctic", "Asian", "Atlantic", "Bayesian", "Beirut",
+    "Boolean", "Braitenberg", "Brasileiro", "Brazil", "Brazilian", "British", "Brunswick", "Burrows", "Canada",
+    "Canadian", "Cartesian", "China", "Chinese", "Columbia", "Copenhagen", "Dagstuhl", "Danish", "Dota", "English",
+    "Enterococcus", "Ethiopia", "Ethiopian", "Euler", "European", "Eurorack", "Facebook", "Flickr", "Fourier",
+    "Foursquare", "Frechet", "Friedreich", "Fundy", "Gaussian", "Gilead", "Gumbel", "Hanabi", "Hausa", "Hensel",
+    "Hessian", "Huntington", "Illumina", "India", "Indian", "Iranian", "Jacobian", "Kalman", "Kenya",
+    "Lachnoanaerobaculum", "Lagrangian", "Landsat", "Langdon", "Latin", "Latinos", "Lempel", "Linux", "Maple",
+    "Markov", "Markovian", "Mexico", "Microsoft", "Newton", "Nigeria", "Nigerian", "Nordic", "Nova", "Odocoileus",
+    "Omicron", "Ontario", "Oore", "Paramecium", "Pareto", "Parkinson", "Parler", "Peromyscus", "Portuguese",
+    "Pseudomonas", "Pyrus", "Python", "Raspberry", "Reddit", "Riemannian", "Rocketbox", "Saharan", "Sarand", "Saudi",
+    "Scotia", "Scotian", "Serbian", "Shanghai", "Shanxi", "Spanish", "Stackelberg", "Streptococcus", "Swedish",
+    "Thalassolituus", "Toronto", "Tourette", "Twitter", "Ubuntu", "Urdu", "Vuitton", "Wasserstein", "Weibo",
+    "Weierstrass", "Wheeler", "Wuhan", "Yale", "Zambia", "Ziv",
+])  # fmt: skip
+REGION_WORDS: frozenset[str] = frozenset(
+    ["East", "Eastern", "New", "North", "Northern", "South", "Southern", "Sub", "West", "Western"]
 )
 
 AUTHOR_NAME_SUFFIXES: frozenset[str] = frozenset(["ii", "iii", "iv", "jr", "sr", "v"])
