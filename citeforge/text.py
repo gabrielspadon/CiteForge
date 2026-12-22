@@ -53,6 +53,7 @@ _COMPOUND_AI = re.compile(r"\bAi(?=-)")
 _WORD = re.compile(r"\S+")
 CLAUSE_END = re.compile(r"(?:[:?!.]|\s[-\u2013\u2014])\s+$")
 _SPACED_MARK = re.compile(r"\s+([:;,?!])(?=\s|$)")
+_APOSTROPHE = re.compile(r"(?<=\w)['\u2019](?=\w)")
 _TITLE_SLIPS = (
     (re.compile(r"\s*[\u2013\u2014]+$"), ""),
     (re.compile(r"(?<=[:?!]) [\u2013\u2014]+(?=\w)"), " "),
@@ -349,7 +350,8 @@ def recase_title(s: str) -> str:
 
 
 def slug_words(title: str) -> list[str]:
-    return [w[0].upper() + w[1:] for w in title_key(title).split() if w not in STOPWORDS]
+    words = title_key(_APOSTROPHE.sub("", clean(title))).split()
+    return [w[0].upper() + w[1:] for w in words if w not in STOPWORDS]
 
 
 def ascii_family(family: str) -> str:

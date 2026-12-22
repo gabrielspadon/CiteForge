@@ -524,7 +524,7 @@ def test_registry_outage_holds_new_works_as_pending(workdir: Path, monkeypatch: 
     assert ["pending", SPADON, "doi:10.1234/late", "pending:registry"] in report["events"]["items"]
     world.crossref_down = False
     assert cli.main([]) == 0
-    assert (workdir / "output" / SPADON / "Spadon2024-LatePaper.bib").exists()
+    assert (workdir / "output" / SPADON / "Spadon2024-LatePaperSea.bib").exists()
 
 
 def test_unknown_or_failed_profiles_hold_removals_and_exit_3(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -560,7 +560,7 @@ def test_openalex_lookup_failure_keeps_openalex_only_works(workdir: Path, monkey
     world.openalex_claims.append(Claim(Source.OPENALEX, oa.ids, oa.title, 2023, record=oa))
     install(monkeypatch, world)
     assert cli.main([]) == 0
-    path = workdir / "output" / SPADON / "Spadon2023-SeaIce.bib"
+    path = workdir / "output" / SPADON / "Spadon2023-SeaIceDrift.bib"
     assert path.exists()
     monkeypatch.setattr(openalex, "authors_by_orcid", lambda http, o: Result(Fetch.FAILED, None, "down"))
     for _ in range(3):
@@ -750,7 +750,7 @@ def test_window_boundary_and_unpublishable_reviews(workdir: Path, monkeypatch: p
     )
     install(monkeypatch, world)
     assert cli.main([]) == 0
-    assert (workdir / "output" / SPADON / "Spadon2020-SeaIce.bib").exists()
+    assert (workdir / "output" / SPADON / "Spadon2020-SeaIceDrift.bib").exists()
     assert not any("2019" in f for f in tree(workdir / "output"))
     rows = {r["work"]["key"]: r for r in map(json.loads, (workdir / "state/works.jsonl").read_text().splitlines())}
     assert rows["doi:10.1234/y2019"]["members"][SPADON]["rule"] == "out_of_window"
