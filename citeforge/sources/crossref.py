@@ -24,6 +24,7 @@ MIN_ROWS = 100
 _CONFERENCE = re.compile(r"\b(proceedings|conference|workshop|symposium)\b", re.IGNORECASE)
 # Crossref indents the markup in a title; between a tag and a hyphen or bracket that line break is no space
 _INDENT = re.compile(r"(?<=[-\u2010(\[])\s*\n\s*(?=<)|(?<=>)\s*\n\s*(?=[-\u2010)\].,])")
+_PREPRINT_MARK = re.compile(r"\s*\(preprint\)$", re.IGNORECASE)
 SEARCH_ROWS = 5
 _STATUS = {Rel.RETRACTS: Status.RETRACTED, Rel.WITHDRAWS: Status.WITHDRAWN}
 # issued is Crossref's earliest publication date; approved and posted stand in when a deposit leaves it empty.
@@ -136,11 +137,15 @@ def parse_work(item: Mapping[str, Any]) -> Record:
     title = _title(item)
     if not title:
         raise ParseError(f"{doi} has no title")
+    institution = _first_name(item.get("institution"))
+    # JMIR registers the DOI of an accepted manuscript as an article, and only the title says it is a preprint
+    title, marked = _PREPRINT_MARK.subn("", title)
+    if marked and source_type == "journal-article":
+        source_type, institution = "posted-content", "JMIR Preprints"
     authors, editors = _people(item.get("author"), doi), _people(item.get("editor"), doi)
     container = tuple(dict.fromkeys(c for c in map(clean, _strs(item.get("container-title"))) if c))
     event = _first_name([item.get("event")])
     relations = {*_relations(item.get("relation"), doi), *_updates(item.get("update-to"), doi)}
-    institution = _first_name(item.get("institution"))
     year = next((y for path in _YEAR_FIELDS if (y := _year(_dig(item, path))) is not None), None)
     return Record(
         source=Source.CROSSREF,

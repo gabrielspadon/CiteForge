@@ -38,6 +38,7 @@ CROSSWALK_MIN = 0.90
 FUZZY_LINK = 0.92
 FUZZY_PROPOSAL = 0.80
 FUZZY_MARGIN = 0.02
+SUBTITLED_WORDS = 6
 SEARCH_ACCEPT = 0.95
 SEARCH_REVIEW = 0.85
 PREPRINT_YEARS = 3
@@ -46,6 +47,9 @@ SEARCH_REUSE_DAYS = 90
 # a part, volume or edition number, or a year; a longer number is a count that changes between versions
 _NUMERAL = re.compile(r"\d{1,2}|(?:19|20)\d\d|x{0,3}(?:ix|iv|v?i{0,3})")
 _GROUPED_NUMBER = re.compile(r"(?<!\d)\d{1,3}(?:[,\u2009\u202f ]\d{3})+(?!\d)")
+# one word in mixed case; a plain word or an acronym such as COVID-19 is a topic that papers share
+_COINED = re.compile(r"(?=.*[a-z])\w[\w+-]*[A-Z][\w+-]*")
+_PAGE_NUMBERS = re.compile(r"\d+(?!\d|:)")
 _SPRINGER_CHAPTER = re.compile(r"doi:10\.1007/(97[89][\d-]+)_(\d+)(?:-(\d+))?")
 
 type Pair = tuple[str, Claim]
@@ -241,12 +245,18 @@ def _variants(records: Mapping[RecordKey, Record]) -> dict[RecordKey, Record]:
     articles: dict[tuple[str, int | None], list[Record]] = defaultdict(list)
     revisions: dict[str, list[tuple[int, RecordKey, Record]]] = defaultdict(list)
     prints: dict[tuple[str, str, tuple[str, ...], str], Record] = {}
+    chapters: dict[tuple[str, tuple[str, ...], str, tuple[str, ...]], str] = {}
     for k, r in sorted(records.items(), key=lambda kv: sorted(kv[0][1])):
         doi = first_id(r.ids, "doi")
         if r.source is not Source.CROSSREF or doi is None:
             continue
         if r.kind is Kind.ARTICLE:
             articles[(title_key(r.title), r.year)].append(r)
+        # a publisher reprints a chapter in a collected volume under a new DOI and the pages it had
+        if r.kind is Kind.INCOLLECTION and r.pages and len(span := _PAGE_NUMBERS.findall(r.pages)) == 2:
+            first = chapters.setdefault((title_key(r.title), _families(r), fold(r.publisher or ""), tuple(span)), doi)
+            if first != doi:
+                out[k] = dataclasses.replace(r, relations=r.relations | {(Rel.VARIANT_OF, first)})
         if (m := _SPRINGER_CHAPTER.fullmatch(doi)) is None:
             continue
         if m[3] is not None:
@@ -468,17 +478,37 @@ def _distinct_titles(a: str, b: str) -> bool:
     return len(x) == len(y) and x[:4] != y[:4] and sorted(x) != sorted(y) and not x.isdigit()
 
 
+def _coined_name(title: str) -> str:
+    """The name a paper gives its system before the first colon, such as MLHOps or wildNeRF, folded."""
+    name, colon, _ = title.partition(":")
+    return fold(name) if colon and _COINED.fullmatch(name.strip()) else ""
+
+
+def _title_score(a: str, b: str) -> float:
+    short, long = sorted((title_key(a), title_key(b)), key=len)
+    # a version that only gained a subtitle, or lost it
+    if short.count(" ") >= SUBTITLED_WORDS - 1 and short in {
+        title_key(t.partition(":")[0]) for t in (a, b) if ":" in t
+    }:
+        return 1.0
+    return fuzz.ratio(short, long, score_cutoff=FUZZY_PROPOSAL * 100) / 100
+
+
 def _match(a: _Profile, b: _Profile) -> tuple[float, Literal["link", "propose"] | None]:
-    scored = [
-        (fuzz.ratio(title_key(x), title_key(y), score_cutoff=FUZZY_PROPOSAL * 100) / 100, x, y)
-        for x in a.titles
-        for y in b.titles
-    ]
+    scored = [(_title_score(x, y), x, y) for x in a.titles for y in b.titles]
     score = max(s for s, _, _ in scored)
     fit = _byline_fit(a, b) if score >= FUZZY_PROPOSAL else None
     if fit is None:
         return score, None
-    same = max((s for s, x, y in scored if s >= FUZZY_LINK and not _distinct_titles(x, y)), default=None)
+    same = max(
+        (
+            s
+            for s, x, y in scored
+            if s >= (FUZZY_PROPOSAL if _coined_name(x) and _coined_name(x) == _coined_name(y) else FUZZY_LINK)
+            and not _distinct_titles(x, y)
+        ),
+        default=None,
+    )
     return (same, "link") if fit == "link" and same is not None else (score, "propose")
 
 

@@ -56,6 +56,12 @@ _NOTICE = re.compile(r"^(corrections? to|correction:|erratum|corrigendum|express
 _RETRACTION = re.compile(r"^retraction\b", re.I)
 # LIPIcs numbers a paper's pages as 57:1-57:5
 _PAGE_RANGE = re.compile(r"(?:\w+:)?(\d+)\s*[-\u2013\u2014]+\s*(?:\w+:)?(\d+)")
+# an archive that says it accompanies a paper, whatever type its depositor chose
+_PACKAGE = re.compile(
+    r"^(an? |the )?(replication|reproduc\w+|artifact) (package|kit)\b.*\bpaper\b"
+    r"|\W(replication|reproduc\w+) package\W*$",
+    re.IGNORECASE,
+)
 _ABSTRACT = re.compile(r"^[A-Z]{0,2}\d{1,4}(?:\.\d{1,3}\.?|\.)\s+(?=[A-Z])")
 _ABSTRACT_PAGES = re.compile(r"^(S\d|e?\d+$)")
 _BOOK_DOI = re.compile(r"(?<!\d)97[89](?:-?\d){10}(?!\d)")
@@ -147,6 +153,8 @@ def classify(r: Record) -> Kind:
     # a study of retractions starts its title the same way; notices run a page or two and research runs longer
     if _RETRACTION.match(title) and not _research_paper(r, kind):
         return Kind.NOTICE
+    if r.source is Source.DATACITE and _PACKAGE.search(title):
+        return Kind.DATASET
     pages = _ELECTRONIC_PAGES.sub("", r.pages or "")
     span = page_span(pages)
     short = bool(r.pages and _ABSTRACT_PAGES.match(r.pages)) or (span is not None and span <= 2)
@@ -205,8 +213,9 @@ def _primary(records: Sequence[Record]) -> Record:
             r.source in REGISTRIES and not secondary,
             r.source is Source.CURATED,
             r.source is Source.DBLP and not secondary,
-            # an author's own deposit on ResearchGate or Zenodo is the weaker copy of an arXiv paper
-            r.source in REGISTRIES and not (r.source is Source.DATACITE and kind is Kind.PREPRINT),
+            # an author's own deposit on ResearchGate or Zenodo, or the code there, never leads the arXiv paper
+            r.source in REGISTRIES
+            and not (r.source is Source.DATACITE and (kind is Kind.PREPRINT or kind in EXCLUDED_KINDS)),
             r.source is Source.ARXIV,
             r.source in REGISTRIES,
             r.source is Source.DBLP,
