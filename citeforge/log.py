@@ -18,6 +18,7 @@ def note(outcome: Outcome, source: str, query: str, reason: str, **more: object)
     if not logger.isEnabledFor(level):
         return
     fields = {"source": source, "outcome": outcome, "reason": reason}
+    more = {k: str(v) if isinstance(v, Exception) else v for k, v in more.items()}
     fields |= {k: v for k, v in more.items() if v is not None and v != ""} | {"query": query}
     tail = " ".join(f"{k}={_plain(v)}" for k, v in fields.items() if k not in ("source", "outcome"))
     logger.log(level, "%s %s %s", source, outcome, tail, extra={"fields": fields})

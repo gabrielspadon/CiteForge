@@ -51,6 +51,16 @@ uv run citeforge                            # data/input.csv -> output/
 uv run citeforge --input authors.csv --output results
 ```
 
+When a citation is missing, `--verbose` logs every lookup that failed, was retried, was skipped or
+found nothing to stderr, with the source and the query or DOI. `--log-json` writes the same log as
+one JSON object a line. Without either option nothing is logged. A program that imports the package
+reads the same lines from the `citeforge` logger.
+
+```bash
+uv run citeforge --verbose 2> run.log
+grep 10.1000/example run.log
+```
+
 `CITEFORGE_MIN_YEAR` sets the first year kept (default 2020). An empty value keeps the last 7
 years.
 
