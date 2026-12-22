@@ -347,11 +347,14 @@ def _settle(
             kept[k] = row.members[name]
             if k not in corpus.works:
                 out.works[k] = row.work
-    if len(out.removals) >= SHRINK_MIN and len(out.removals) > SHRINK_SHARE * len(before):
-        out.shrink_held = len(out.removals)
-        kept |= {k: before[k].members[name] for k in out.removals}
-        out.works |= {k: before[k].work for k in out.removals if k not in corpus.works}
-        out.removals = {}
+    # a work that moved to another key keeps its file there, so only the others count as losses
+    moved = {f"merged_into:{k}" for k, d in out.decisions.items() if publish.publishable(d, corpus.works.get(k))}
+    lost_now = {k for k, reason in out.removals.items() if reason not in moved}
+    if len(lost_now) >= SHRINK_MIN and len(lost_now) > SHRINK_SHARE * len(before):
+        out.shrink_held = len(lost_now)
+        kept |= {k: before[k].members[name] for k in lost_now}
+        out.works |= {k: before[k].work for k in lost_now if k not in corpus.works}
+        out.removals = {k: reason for k, reason in out.removals.items() if k not in lost_now}
     out.decisions |= kept
     return out
 
