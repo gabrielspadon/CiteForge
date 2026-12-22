@@ -43,6 +43,8 @@ _ESCAPE_RE = re.compile(r"[\\~^&%$#_{}\u2010\u2011]")
 _LETTERS = re.compile(r"[^\W\d_]+")
 _COMMON_ENDING = re.compile(r"[A-Z][a-z]+(?:ed|en|ing)|Adaptive|Aware|Compliant|Like|Specific")
 _SYMBOL = re.compile(r"[\u0370-\u03ff\u2070-\u209c\u2190-\u22ff]")
+_SIGN = re.compile(r"[\u2070-\u209c\u2190-\u22ff]")
+_GREEK_TEXT = re.compile(r"[\u0370-\u03ff\u1f00-\u1fff]{4}")
 _ENSUREMATH = re.compile(r"\{\\ensuremath\{(.+)\}\}")
 # BibTeX takes the first byte of a curly quote for the initial of a nickname, and passes over a plain one
 _NAME_QUOTES = str.maketrans({"\u2018": "`", "\u2019": "'", "\u201c": "``", "\u201d": "''"})
@@ -71,7 +73,8 @@ def _symbol(m: re.Match[str]) -> str:
 
 def _symbols(value: str) -> str:
     """Set Greek letters and signs as math; the default text font of no TeX engine holds them."""
-    return _SYMBOL.sub(_symbol, value)
+    # four Greek letters in a row are Greek text, which wants a Greek font and not math
+    return (_SIGN if _GREEK_TEXT.search(value) else _SYMBOL).sub(_symbol, value)
 
 
 def _tex_initials(name: str) -> str:
