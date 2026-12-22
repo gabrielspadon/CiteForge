@@ -121,7 +121,7 @@ def test_render_article_shape_and_website_parse() -> None:
         ("Luis", "da Silva", "Luis", "da Silva"),
         ("Padmanabhan Jagannathan Prajesh,", "Prajesh", "Padmanabhan Jagannathan Prajesh", "Prajesh"),
         ("Ana, Maria", "Lima", "Ana, Maria", "Lima"),
-        ("Jan van", "Dijk", "Jan van", "Dijk"),
+        ("Jan van", "Dijk", "Jan", "van Dijk"),
         ("Mary", "Smith-Jones", "Mary", "Smith-Jones"),
         ("Gabriel", "Spadon", "Gabriel", "Spadon"),
     ],
@@ -371,7 +371,7 @@ def test_an_honorific_is_no_part_of_a_name_and_a_language_code_is_normalised() -
     r = record("doi:10.1234/a", language="ng", title="A framework for games.",
                authors=(Author("Dr. Marzia", "Zaman"), Author("Dr.Jaume", "Manero"), Author("MS", "Lee")))  # fmt: skip
     entry = read_entry(render(work(r), Names("A2023-X", "A2023:X")))
-    assert entry["author"] == "Marzia Zaman and Jaume Manero and MS Lee"
+    assert entry["author"] == "Marzia Zaman and Jaume Manero and M. S. Lee"
     assert (entry["language"], entry["title"]) == ("en", "A framework for games")
 
 
@@ -394,6 +394,8 @@ def test_greek_letters_and_signs_are_set_as_math() -> None:
         ("Ana", "Ávila Santos", r"Ana {{\'A}vila Santos}"),
         ("Juan Pablo", "Sandoval\u2010Alcocer", "Juan Pablo Sandoval-Alcocer"),
         ("Carole\u2010Anne", "Gillis", "Carole-Anne Gillis"),
+        ("Yuhao \u201cLeo\u201d", "Lin", "Yuhao ``Leo'' Lin"),
+        ("Paul F.", "O\u2019Reilly", "Paul F. O'Reilly"),
     ],
 )
 def test_bibtex_can_abbreviate_an_accented_or_hyphenated_name(given: str, family: str, expected: str) -> None:
@@ -406,3 +408,38 @@ def test_a_thesis_and_a_report_name_the_school_and_institution_that_issued_them(
     report = _entry(kind=Kind.TECHREPORT, publisher="Zenodo", institution="Dalhousie University")
     assert report["institution"] == "Dalhousie University" and report["publisher"] == "Zenodo"
     assert _entry(kind=Kind.TECHREPORT, publisher="Zenodo")["institution"] == "Zenodo"
+
+
+@pytest.mark.parametrize(
+    ("given", "family", "expected"),
+    [
+        # BibTeX abbreviates a word to one letter, so "A.B." lost its B and "{Marcelo de Almeida}" its A
+        ("A.B.", "Siddique", "A. B. Siddique"),
+        ("Andre C.P.L.", "Carvalho", "Andre C. P. L. Carvalho"),
+        ("Alberto RM", "Martinez", "Alberto R. M. Martinez"),
+        ("Beatriz SR.", "Oliveira", "Beatriz S. R. Oliveira"),
+        ("SR", "Marder", "S. R. Marder"),
+        ("JI", "Yingjie", "JI Yingjie"),
+        ("Olga YU", "Fedorenko", "Olga YU Fedorenko"),
+        ("John III", "Doe", "John III Doe"),
+        ("PGC", "ANX", "PGC ANX"),
+        ("Marcelo de Almeida", "Maia", "Marcelo {de} Almeida Maia"),
+        ("Carol-anne", "Moulton", "{Carol-anne} Moulton"),
+        # a particle or an initial on the wrong side of the split
+        ("Andre van der", "Hoek", "Andre {van der Hoek}"),
+        ("Ronnie de", "Souza Santos", "Ronnie {de Souza Santos}"),
+        ("Franceli", "L. Cibrian", "Franceli L. Cibrian"),
+        ("Ashfaq", "A. Zamil Adib", "Ashfaq A. {Zamil Adib}"),
+        ("Samuel Bruno", "da S. Sousa", "Samuel Bruno {da S. Sousa}"),
+        # capitals
+        ("CARLOS EDUARDO DE CARVALHO", "DANTAS", "Carlos Eduardo {de} Carvalho Dantas"),
+        ("Evangelos", "milios", "Evangelos Milios"),
+        ("X", "LI", "X LI"),
+        ("darren", "steeves", "{darren} {steeves}"),
+        # a group split into a given and a family name
+        ("Wellcome Trust", "Case-Control Consortium", "{Wellcome Trust Case-Control Consortium}"),
+        ("Eduard", "Study", "Eduard Study"),
+    ],
+)
+def test_a_name_is_split_where_a_style_can_abbreviate_it(given: str, family: str, expected: str) -> None:
+    assert _entry(authors=(Author(given, family),))["author"] == expected

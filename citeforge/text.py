@@ -52,6 +52,10 @@ _EMAIL = re.compile(
 )
 _EMPTY_PART = re.compile(r"\(\s*\)|\[\s*\]|(?<=[,;])\s*[,;]")
 _GIVEN_TOKEN = re.compile(r"[^\W\d_]+")
+_JOINED_INITIALS = re.compile(r"(?<![^\W\d_])[^\W\d_](?:\.[^\W\d_])+(?![^\W\d_])")
+_BARE_INITIALS = re.compile(r"(?<!\S)([^\W\d_a-z]{2,4})\.?(?!\S)")
+_NOT_INITIALS = frozenset({"ii", "iii", "iv", "yu"})  # generations, and one Cyrillic letter
+_LEAKED_INITIAL = re.compile(r"((?:[^\W\d_]\.\s*)+)(?=[^\W\d_]{2})")
 _LEADING_WORD = re.compile(r"\s*([^\W\d_]+)\.?(?![^\W\d_])\s*")
 _latex = LatexNodes2Text()
 
@@ -187,6 +191,48 @@ def first_given(given: str) -> str:
 def name_key(given: str, family: str) -> NameKey:
     whole, tokens = _family_parts(family)
     return NameKey(whole | tokens, initials(given), whole, first_given(given))
+
+
+def _bare_initials(m: re.Match[str]) -> str:
+    word, key = m[1], fold(m[1])
+    # "MA" and "JI" can be a whole given name; "DR", or "RM" after a name, cannot
+    if not word.isupper() or key in _NOT_INITIALS:
+        return m[0]
+    clear = m.start() > 0 or m[0].endswith(".") or not any(c in "aeiouy" for c in key)
+    return " ".join(f"{c}." for c in word) if clear else m[0]
+
+
+def _spaced_initials(given: str) -> str:
+    """Set initials apart ("A.B.", "John RM"), since BibTeX keeps the first letter of each word and drops the others."""
+    return _BARE_INITIALS.sub(_bare_initials, _JOINED_INITIALS.sub(lambda m: m[0].replace(".", ". "), given))
+
+
+def _recase_name(name: str) -> str:
+    return re.sub(r"[^\W\d_]+", lambda m: w if (w := m[0].lower()) in _PARTICLES else m[0].capitalize(), name)
+
+
+def name_parts(a: Author) -> tuple[str, str]:
+    """The given and family name to print, or the whole name and "" for a group or a name deposited in one piece."""
+    given, family = untitled(clean(a.given)).strip(",; "), clean(a.family).strip(",; ")
+    if not family:
+        return clean(a.literal or a.given), ""
+    if is_group(family) and len(f"{given} {family}".split()) > 2:
+        return f"{given} {family}".strip(), ""
+    whole = f"{given} {family}"
+    if given and whole.isupper() and max(map(len, _GIVEN_TOKEN.findall(whole))) > 3:
+        given, family = _recase_name(given), _recase_name(family)
+    elif family.islower() and family.isalpha() and family not in _PARTICLES and given[:1].isupper():
+        family = family.capitalize()
+    # a middle initial deposited with the family name, and a particle deposited with the given name
+    if given and (m := _LEAKED_INITIAL.match(family)):
+        given, family = f"{given} {m[1].strip()}", family[m.end() :]
+    words = given.split()
+    n = len(words)
+    while n > 1 and words[n - 1].lower() in _PARTICLES:
+        n -= 1
+    if n < len(words) and words[-1].islower():
+        given, family = " ".join(words[:n]), " ".join([*words[n:], family])
+    return given if family.isupper() else _spaced_initials(given), family
 
 
 def split_literal(name: str) -> tuple[str, str]:
