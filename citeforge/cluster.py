@@ -312,6 +312,11 @@ def cluster(
         if not agree or not forest.union(a, b):
             events.append(Event(EventKind.CROSSWALK_REJECTED, None, a, f"{b} via {source}"))
     groups = _groups(forest, records, claims)
+    if same := _listing_links(groups):
+        for a, b in same:
+            forest.union(a, b)
+            events.append(Event(EventKind.FUZZY_LINK, None, a, b))
+        groups = _groups(forest, records, claims)
     if search is not None:
         found, ev = search(groups)
         events += ev
@@ -382,6 +387,36 @@ def _published_group(g: Group) -> bool:
 def _copy_group(g: Group) -> bool:
     version = _version_ids(g.ids)
     return bool(version) and all(map(is_copy_id, version)) and not _published_group(g)
+
+
+def _listing_links(groups: Sequence[Group]) -> list[tuple[str, str]]:
+    """Pair each record without a DOI, arXiv id or DBLP key with the one publication that has its title and byline.
+
+    OpenAlex files a workshop or PMLR paper without an identifier, so nothing else ties it to the DBLP listing.
+    """
+    listed: dict[str, list[tuple[str, _Profile]]] = defaultdict(list)
+    loose = []
+    for g in groups:
+        p = _profile(g.records, g.claims)
+        if p is None or p.year is None or not p.families:
+            continue
+        if not ids_of(g.ids, "doi", "arxiv", "dblp", "manual"):
+            loose.append((g.key, p))
+        elif _published_group(g):
+            listed[title_key(p.title)].append((g.key, p))
+    links = []
+    for key, p in loose:
+        near = [
+            (abs((q.year or 0) - (p.year or 0)), target)
+            for target, q in listed.get(title_key(p.title), ())
+            if _shared_authors(p.families, q.families) >= 0.8
+        ]
+        # a paper and its extension can share a title a year apart, and then the year says which one this is
+        best = min((gap for gap, _ in near), default=None)
+        closest = [target for gap, target in near if gap == best]
+        if best is not None and best <= 1 and len(closest) == 1:
+            links.append((key, closest[0]))
+    return links
 
 
 def _distinct_titles(a: str, b: str) -> bool:
@@ -605,19 +640,20 @@ def search_unidentified(
         identity = identities.get(member)
         if profile is None or identity is None or not identity.names:
             continue
-        # a match must land within a year of the group, and anything before min_year is cut anyway
-        if profile.year is not None and profile.year < min_year - 1:
-            continue
         if (link := _earlier_link(g, profile, identity, linked, reg, listings)) is not None:
             events.append(Event(EventKind.SEARCH_LINKED, member, g.key, link[0]))
             found.append((g.key, link[1]))
             continue
-        if is_bare(g.ids):
+        if profile.record is None:
             same = [r for r in listed[member] if _search_ok(profile, r, identity)]
+            same = [r for r in same if r.year == profile.year] or same
             if len(same) == 1:
                 events.append(Event(EventKind.SEARCH_LINKED, member, g.key, f"listed {min(same[0].ids)}"))
                 found.append((g.key, same[0]))
                 continue
+        # a match must land within a year of the group, and anything before min_year is cut anyway
+        if profile.year is not None and profile.year < min_year - 1:
+            continue
         # Crossref requires every query.author word, so a hyphenated surname goes as its words, never joined
         query = (profile.title, fold(split_literal(identity.member.name)[1]), profile.year)
         before = next((searched[i] for i in sorted(g.ids) if i in searched), None)

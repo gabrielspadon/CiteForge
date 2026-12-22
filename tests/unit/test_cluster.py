@@ -612,7 +612,8 @@ def test_one_query_is_sent_once_per_run(monkeypatch: pytest.MonkeyPatch) -> None
     hit = record("doi:10.1234/found", year=2023)
     seen = _searches(monkeypatch, hit)
     dblp_rec = record("dblp:conf/x/S23", source=Source.DBLP, year=2023)
-    oa_rec = record("openalex:W9", source=Source.OPENALEX, year=2023)
+    crew = (author("Gabriel Spadon"), author("Stan Matwin"), author("Ana Lima"))
+    oa_rec = record("openalex:W9", source=Source.OPENALEX, year=2023, authors=crew)
     pairs = [(ME, claim(*r.ids, source=r.source, rec=r)) for r in (dblp_rec, oa_rec)]
     groups, _ = cl.cluster(pairs, reg(), Curated())
     assert len(groups) == 2
@@ -938,3 +939,43 @@ def test_a_surname_split_two_ways_still_names_one_lead_author(
     b = record("doi:10.1007/978-3-030-82196-8_60", authors=(paper_lead, *rest))
     found, _ = cl.cluster([], reg(a, b), Curated())
     assert len(found) == groups
+
+
+def test_an_openalex_record_without_an_identifier_joins_the_dblp_listing_of_its_paper() -> None:
+    title = "Local Anomaly Detection In Maritime Traffic Using Visual Analytics"
+    paper = record("dblp:conf/edbt/AbreuSPM21", source=Source.DBLP, title=title, year=2021)
+    copy = record("openalex:W3157896710", source=Source.OPENALEX, title=f"{title}.", year=2021)
+    # another year, another byline or a second publication of the same year: nothing says which paper the record is
+    late = record("openalex:W1", source=Source.OPENALEX, title=title, year=2023)
+    other = record("openalex:W2", source=Source.OPENALEX, title=title, year=2021, authors=(author("Ana Lima"),))
+    pairs = [(ME, claim(*r.ids, source=r.source, title=r.title, rec=r)) for r in (paper, copy, late, other)]
+    groups, events = cl.cluster(pairs, reg(), Curated())
+    assert sorted(sorted(g.ids) for g in groups) == [[*paper.ids, *copy.ids], ["openalex:W1"], ["openalex:W2"]]
+    assert [(e.id, e.detail) for e in events] == [("openalex:W3157896710", "dblp:conf/edbt/AbreuSPM21")]
+    (work,) = [build(g, Curated())[0] for g in groups if g.key == "dblp:conf/edbt/AbreuSPM21"]
+    assert work.primary == paper
+    journal = record("doi:10.3390/ijgi10060412", title=title, year=2022)
+    pairs.append((ME, claim(*journal.ids, title=title)))
+    assert _joined(pairs, reg(journal), "openalex:W3157896710") == paper.ids
+    twin = dataclasses.replace(journal, year=2021)
+    assert _joined(pairs, reg(twin), "openalex:W3157896710") == frozenset()
+
+
+def _joined(pairs, registries: Registries, work_id: str) -> frozenset[str]:
+    groups, _ = cl.cluster(pairs, registries, Curated())
+    return next(g.ids for g in groups if work_id in g.ids) - {work_id}
+
+
+def test_a_title_only_orcid_work_joins_the_listing_of_its_year_without_a_search(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(cl.crossref, "search", lambda *a: pytest.fail("searched"))
+    first = record("doi:10.1145/3209219.3209240", year=2017)
+    second = record("doi:10.1007/s41666-018-0026-9", year=2018)
+    bare = Claim(Source.ORCID, frozenset({"orcidwork:0000-0002-1825-0097/101"}), TITLE, 2018)
+    pairs = [(ME, claim(*first.ids)), (ME, claim(*second.ids)), (ME, bare)]
+    groups, _ = cl.cluster(pairs, reg(first, second), Curated(), lambda gs: _search(gs))
+    assert sorted(sorted(g.ids) for g in groups) == [
+        ["doi:10.1007/s41666-018-0026-9", "orcidwork:0000-0002-1825-0097/101"],
+        ["doi:10.1145/3209219.3209240"],
+    ]
