@@ -4,8 +4,9 @@ from collections.abc import Iterable, Mapping, Sequence
 from itertools import batched
 from typing import Any
 
-from citeforge.http import HOSTS, Batch, Http, ParseError, Result, parsed
+from citeforge.http import HOSTS, Batch, Http, ParseError, Result, parsed, unreadable
 from citeforge.ids import is_preprint_doi, norm_openalex, norm_orcid, norm_ror, split_id, to_id
+from citeforge.log import note
 from citeforge.model import Author, Claim, Fetch, Kind, Record, Source, Status
 from citeforge.tables import OPENALEX_KINDS
 from citeforge.text import affiliation, clean, is_affiliation, is_group, split_literal
@@ -165,6 +166,7 @@ def _pages(http: Http, path: str, params: Mapping[str, str]) -> Result[list[Mapp
     seen: set[str] = set()
     while cursor is not None:
         if cursor in seen:
+            note("failed", "openalex", f"{path}?{params.get('filter', '')}", "parse_error", detail="repeated cursor")
             return Result(Fetch.FAILED, None, "parse_error")
         seen.add(cursor)
         res = parsed(http.get(HOST, path, {**params, "per_page": PER_PAGE, "cursor": cursor}), parse_page)
@@ -191,7 +193,8 @@ def authors_by_orcid(http: Http, orcids: Sequence[str]) -> Result[dict[str, tupl
             return Result(res.fetch, None, res.reason)
         try:
             pairs = [_author_ids(item) for item in res.value]
-        except ParseError:
+        except ParseError as exc:
+            note("failed", "openalex", ",".join(chunk), "parse_error", detail=exc)
             return Result(Fetch.FAILED, None, "parse_error")
         for aid, orcid in pairs:
             if orcid in chunk:
@@ -210,10 +213,14 @@ def _claim(item: Mapping[str, Any]) -> Claim | None:
     except ParseError:
         try:
             ids, title = _ids(item), clean(_text(item.get("title")) or "")
-        except ParseError:
+        except ParseError as exc:
+            note("skipped", "openalex", str(item.get("doi") or item.get("id") or "/works"), "parse_error", detail=exc)
+            return None
+        if not title:
+            note("skipped", "openalex", str(item.get("doi") or item.get("id")), "no_title")
             return None
         year = item.get("publication_year")
-        return Claim(Source.OPENALEX, ids, title, year if type(year) is int else None) if title else None
+        return Claim(Source.OPENALEX, ids, title, year if type(year) is int else None)
     return Claim(Source.OPENALEX, record.ids, record.title, record.year, record=record)
 
 
@@ -238,14 +245,18 @@ def _full_byline(
     doi = to_id("doi", item["doi"]) if isinstance(item.get("doi"), str) else None
     if item.get("is_authors_truncated") is not True or wid is None or _lists_author(item, author_ids):
         return Result(Fetch.OK, item)
-    if doi in known or not http.can_spend():
+    if doi in known:
+        return Result(Fetch.OK, item)
+    if not http.can_spend():
+        note("skipped", "openalex", doi or wid, "member_request_cap", detail="the byline stays truncated")
         return Result(Fetch.OK, item)
     reply = http.get(HOST, f"/works/{wid}", {"select": WORK_FIELDS})
     if reply.fetch is not Fetch.OK:
         return Result(Fetch.FAILED, None, reply.reason)
     try:
         return Result(Fetch.OK, _load(reply.body))
-    except ParseError:
+    except ParseError as exc:
+        unreadable(reply, exc)
         return Result(Fetch.FAILED, None, "parse_error")
 
 
@@ -296,7 +307,8 @@ def works_by_doi(http: Http, ids: Sequence[str]) -> Batch:
                 continue
             try:
                 record = parse_work(item)
-            except ParseError:
+            except ParseError as exc:
+                note("failed", "openalex", doi, "parse_error", detail=exc)
                 bad.add(doi)
                 continue
             good.setdefault(doi, []).append(record)

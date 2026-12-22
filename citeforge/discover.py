@@ -1,4 +1,5 @@
 from citeforge.http import Http, Result
+from citeforge.log import note
 from citeforge.model import Claim, Fetch, Identity, Listing, Source
 from citeforge.sources import openalex
 from citeforge.sources.dblp import DblpPerson
@@ -39,6 +40,8 @@ def discover(
     for source, found in raw.items():
         # A parsed ORCID record with no works is the owner's own empty list, not a silent failure.
         if not found and source is not Source.ORCID and fetch[source] is not Fetch.FAILED and most >= SUSPECT_OTHER_MIN:
+            detail = f"another source lists {most} works"
+            note("failed", source.value, identity.member.dirname, "empty_listing", detail=detail)
             fetch[source] = Fetch.FAILED
     ordered = tuple(c for source in sorted(raw) for c in _since(raw[source], since_year))
     return Listing(identity.member.dirname, ordered, fetch)

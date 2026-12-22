@@ -8,8 +8,9 @@ from urllib.parse import quote
 
 import httpx
 
-from citeforge.http import HOSTS, Http, ParseError, Result
+from citeforge.http import HOSTS, Http, ParseError, Result, unreadable
 from citeforge.ids import norm_doi, norm_orcid, split_id, to_id
+from citeforge.log import note
 from citeforge.model import Author, Fetch, Kind, Record, Source
 from citeforge.tables import CSL_KINDS
 from citeforge.text import clean
@@ -59,10 +60,13 @@ def agency(http: Http, ids: Sequence[str]) -> Result[dict[str, str | None]]:
             continue
         try:
             parsed = parse_agencies(reply.body)
-        except ParseError:
+        except ParseError as exc:
+            unreadable(reply, exc)
             reason = "parse_error"
             continue
         found |= {i: parsed[i] for i in chunk if i in parsed}
+        if absent := [i for i in chunk if i not in parsed]:
+            note("failed", "doi.org", ",".join(absent), "left_out_of_reply")
     if reason == "ok":
         return Result(Fetch.OK, found)
     return Result(Fetch.FAILED, found or None, reason)
@@ -164,6 +168,7 @@ def csl(http: Http, work_id: str) -> Result[Record]:
         return Result(Fetch.FAILED, None, reply.reason)
     try:
         rec = parse_csl(reply.body)
-    except ParseError:
+    except ParseError as exc:
+        note("failed", "doi.org", work_id, "parse_error", detail=exc)
         return Result(Fetch.FAILED, None, "parse_error")
     return Result(Fetch.OK, dataclasses.replace(rec, ids=rec.ids | {work_id}))

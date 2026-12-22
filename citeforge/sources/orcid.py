@@ -2,7 +2,7 @@ import json
 import re
 from dataclasses import dataclass
 
-from citeforge.http import HOSTS, Http, ParseError, Reply, Result
+from citeforge.http import HOSTS, Http, ParseError, Reply, Result, unreadable
 from citeforge.ids import norm_orcid, norm_ror, to_id
 from citeforge.model import Claim, Fetch, Source
 from citeforge.text import clean
@@ -149,5 +149,6 @@ def record(http: Http, orcid: str) -> Result[OrcidRecord]:
         return Result(Fetch.FAILED, None, _status_reason(reply))
     try:
         return Result(Fetch.OK, parse_record(reply.body, oid))
-    except ParseError:
+    except ParseError as exc:
+        unreadable(reply, exc)
         return Result(Fetch.FAILED, None, "parse_error")

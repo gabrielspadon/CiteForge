@@ -3,8 +3,9 @@ import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 from itertools import batched
 
-from citeforge.http import HOSTS, Batch, Http, ParseError
+from citeforge.http import HOSTS, Batch, Http, ParseError, unreadable
 from citeforge.ids import norm_arxiv, split_id, to_id
+from citeforge.log import note
 from citeforge.model import Author, Fetch, Kind, Record, Rel, Source, Status
 from citeforge.sources import parse_xml
 from citeforge.text import affiliation, clean, is_affiliation, is_group, split_literal
@@ -133,6 +134,7 @@ def by_id(http: Http, ids: Sequence[str]) -> Batch:
         try:
             entries = parse_feed(reply.body) if reply.fetch is Fetch.OK else None
         except RejectedIdError as e:
+            note("failed", "arxiv", e.form, "rejected_id")
             if e.form not in chunk:
                 failed.update(asked)
                 continue
@@ -141,9 +143,12 @@ def by_id(http: Http, ids: Sequence[str]) -> Batch:
             if rest := [f for f in chunk if f != e.form]:
                 chunks.insert(0, rest)
             continue
-        except ParseError:
+        except ParseError as exc:
+            unreadable(reply, exc)
             entries = None
         if entries is None or (not entries and len(chunk) > 1):
+            if entries is not None:
+                note("failed", "arxiv", ",".join(asked), "empty_feed")
             failed.update(asked)
             continue
         seen: set[str] = set()
@@ -154,7 +159,8 @@ def by_id(http: Http, ids: Sequence[str]) -> Batch:
             seen.add(form)
             try:
                 record = parse_entry(node, frozenset(wanted[form]))
-            except ParseError:
+            except ParseError as exc:
+                note("failed", "arxiv", ",".join(wanted[form]), "parse_error", detail=exc)
                 failed.update(wanted[form])
                 continue
             for work_id in wanted[form]:
