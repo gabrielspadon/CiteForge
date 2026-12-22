@@ -55,6 +55,7 @@ class World:
     orcid_works: dict[str, list[Claim]]
     dblp_claims: dict[str, list[Claim]]
     openalex_claims: list[Claim]
+    openalex_holds: dict[str, Record] = dataclasses.field(default_factory=dict)
     crossref_down: bool = False
     dblp_challenge: bool = False
     calls: Counter = dataclasses.field(default_factory=Counter)
@@ -203,6 +204,7 @@ def install(monkeypatch: pytest.MonkeyPatch, world: World) -> None:
     monkeypatch.setattr(openalex, "author", author)
     monkeypatch.setattr(openalex, "list_works", list_works)
     monkeypatch.setattr(openalex, "works_by_doi", batch("openalex.works_by_doi", {}))
+    monkeypatch.setattr(openalex, "works_holding", batch("openalex.works_holding", world.openalex_holds))
     monkeypatch.setattr(crossref, "by_doi", batch("crossref.by_doi", world.crossref, lambda: world.crossref_down))
     monkeypatch.setattr(crossref, "search", lambda http, t, f, y: (count("crossref.search"), Result(Fetch.OK, ()))[1])
     monkeypatch.setattr(datacite, "by_doi", batch("datacite.by_doi", {}))

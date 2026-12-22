@@ -1605,3 +1605,39 @@ def test_the_wait_for_a_dropped_paper_costs_a_co_author_no_file(workdir: Path, m
     assert cli.main([]) == 0
     assert {k: v for k, v in bibs(workdir).items() if k.startswith((MATWIN, "a2i2"))} == before
     assert (removed(workdir, MATWIN), status(workdir, MATWIN)) == ({}, "complete")
+
+
+def test_a_preprint_openalex_merged_away_is_followed_to_its_chapter(
+    workdir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = default_world()
+    old, new = "doi:10.2139/ssrn.3607894", "doi:10.4324/9780429342677-16"
+    byline = (person("Lucie Guibault"), SP_OA)
+    paper = cr(old, "Copyright in the Public Interest: a disability framework", byline, kind=Kind.PREPRINT)
+    world.crossref[old] = paper
+    listed = record(old, "openalex:W31", title=paper.title, authors=byline, source=Source.OPENALEX, year=2024)
+    world.openalex_claims.append(Claim(Source.OPENALEX, listed.ids, paper.title, 2024, record=listed))
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    chapter = cr(new, "Copyright in the public interest", byline, kind=Kind.INCOLLECTION, container=("Disability",))
+    world.crossref[new] = chapter
+    world.openalex_claims.pop()
+    held = dataclasses.replace(listed, ids=frozenset({new, "openalex:W32"}), title=chapter.title)
+    world.openalex_holds |= {old: held, new: held}
+    for _ in range(4):
+        assert cli.main([]) == 0
+        assert any(b"9780429342677-16" in v for k, v in bibs(workdir).items() if k.startswith(SPADON))
+    assert not any(b"ssrn.3607894" in v for v in bibs(workdir).values())
+
+
+def test_a_failed_lookup_of_a_lost_work_holds_its_member(workdir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    world = default_world()
+    install(monkeypatch, world)
+    assert cli.main([]) == 0
+    before = bibs(workdir)
+    world.orcid_works[SPADON_ORCID] = [c for c in world.orcid_works[SPADON_ORCID] if "bulk0" not in min(c.ids)]
+    monkeypatch.setattr(openalex, "works_holding", lambda http, ids: Batch({}, frozenset(), frozenset(ids)))
+    for _ in range(3):
+        assert cli.main([]) == 3
+        assert bibs(workdir) == before
+    assert status(workdir, SPADON) == "partial:openalex"

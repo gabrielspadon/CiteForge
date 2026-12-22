@@ -99,7 +99,8 @@ a work, that work keeps its last decision and record, no preprint copy of it is 
 place, and every person it touches reads `partial:registry`. A person whose ORCID, DBLP pid or OpenAlex id is
 not found anywhere reads `no_profile` and is held the same way.
 
-A work the listings stop returning keeps its file for one more run. That also holds when only its
+A work the listings stop returning is looked up in OpenAlex, which may have merged it into its published
+version, and followed there. One found nowhere keeps its file for one more run. That also holds when only its
 preprint is still listed: the preprint takes over in the second run without the paper, and not
 while a listing or lookup of that person is failing.
 

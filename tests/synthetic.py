@@ -129,6 +129,7 @@ def serve(patch: pytest.MonkeyPatch, c: Corpus, outage: Outage = Outage()) -> No
     patch.setattr(dblp, "person", dblp_person)
     patch.setattr(openalex, "authors_by_orcid", lambda http, orcids: Result(Fetch.OK, {}))
     patch.setattr(openalex, "works_by_doi", batch({}))
+    patch.setattr(openalex, "works_holding", batch({}))
     patch.setattr(crossref, "by_doi", batch(c.crossref))
     patch.setattr(crossref, "search", search)
     patch.setattr(datacite, "by_doi", batch({}))

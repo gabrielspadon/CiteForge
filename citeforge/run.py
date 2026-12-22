@@ -11,7 +11,7 @@ from citeforge import authorship, cluster, discover, enrich, publish, report, re
 from citeforge.bibtex import assign_names
 from citeforge.curated import Curated
 from citeforge.http import HOSTS, Http, on_behalf_of
-from citeforge.ids import ids_of, is_copy_id
+from citeforge.ids import first_id, ids_of, is_copy_id
 from citeforge.model import (
     REGISTRIES,
     Claim,
@@ -30,6 +30,7 @@ from citeforge.model import (
     Verdict,
     Work,
 )
+from citeforge.sources import openalex
 from citeforge.state import Searched, State, StateRow
 from citeforge.text import title_key
 
@@ -126,6 +127,39 @@ def _collect(
     identities = {i.member.dirname: i for i, _, _ in resolved}
     listings = {listing.member: listing for _, listing, _ in resolved}
     return identities, listings, [e for _, _, events in resolved for e in events]
+
+
+def _recover(
+    listings: Mapping[str, Listing], identities: Mapping[str, Identity], previous: State, http: Http
+) -> dict[str, Listing]:
+    """Add the published works no listing returned this run that OpenAlex still files under the member.
+
+    Its author listing leaves some works out, above all after it merges a preprint into the published version.
+    """
+    claimed = {i for lst in listings.values() for c in lst.claims for i in c.ids}
+    lost: dict[str, list[str]] = {}
+    for row in previous.values():
+        names = [n for n in row.members if n in listings and publish.emitted(row, n) and identities[n].openalex]
+        if names and not row.work.aliases & claimed and (doi := first_id(row.work.primary.ids, "doi")):
+            lost[doi] = [n for n in names if _held_because(listings[n], False) is None]
+    now = openalex.works_holding(http, [doi for doi, names in lost.items() if names])
+    extra: dict[str, dict[str, Claim]] = defaultdict(dict)
+    unread: set[str] = set()
+    for doi, names in lost.items():
+        record = now.found.get(doi)
+        for name in names:
+            if doi in now.failed:
+                unread.add(name)
+            elif record is not None and any(a.openalex in identities[name].openalex for a in record.authors):
+                extra[name][min(record.ids)] = Claim(Source.OPENALEX, record.ids, record.title, record.year, record)
+    return {
+        name: dataclasses.replace(
+            lst,
+            claims=(*lst.claims, *(c for _, c in sorted(extra.get(name, {}).items()))),
+            fetch={**lst.fetch, Source.OPENALEX: Fetch.FAILED} if name in unread else lst.fetch,
+        )
+        for name, lst in listings.items()
+    }
 
 
 def _enrich(
@@ -507,6 +541,7 @@ def run(
     with ThreadPoolExecutor(max_workers=1) as pool:
         asked = pool.submit(enrich.ahead, known, http)
         identities, listings, events = _collect(s, members, curated, http)
+        listings = _recover(listings, identities, previous, http)
         ahead = asked.result()
     timer.mark("resolve_discover")
 

@@ -323,3 +323,28 @@ def works_by_doi(http: Http, ids: Sequence[str]) -> Batch:
         found |= {doi: min(records, key=lambda r: sorted(r.ids)) for doi, records in good.items()}
         failed |= bad - good.keys()
     return Batch(found, frozenset(wanted) - found.keys() - failed, frozenset(failed))
+
+
+def _held_dois(item: Mapping[str, Any]) -> set[str]:
+    """Every DOI a work answers to: its own, and those of the versions OpenAlex merged into it."""
+    places = item.get("locations")
+    urls = [p.get("landing_page_url") for p in places if isinstance(p, dict)] if isinstance(places, list) else []
+    return {i for u in (item.get("doi"), *urls) if isinstance(u, str) and "doi.org/" in u and (i := to_id("doi", u))}
+
+
+def works_holding(http: Http, ids: Sequence[str]) -> Batch:
+    """The work that holds each doi: id now, which after a merge may carry the published version's DOI instead."""
+    wanted = sorted({i for i in ids if split_id(i)[0] == "doi"})
+    found: dict[str, Record] = {}
+    failed: set[str] = set()
+    for chunk in batched(wanted, IDS_PER_CALL, strict=False):
+        res = _pages(http, "/works", {"filter": "doi:" + _or(split_id(i)[1] for i in chunk), "select": WORK_FIELDS})
+        if res.value is None:
+            failed |= set(chunk)
+            continue
+        for item in sorted(res.value, key=lambda i: str(i.get("id"))):
+            claim = _claim(item)
+            if claim is not None and claim.record is not None:
+                for doi in _held_dois(item) & set(chunk):
+                    found.setdefault(doi, claim.record)
+    return Batch(found, frozenset(wanted) - found.keys() - failed, frozenset(failed))

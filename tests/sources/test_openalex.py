@@ -475,3 +475,24 @@ def test_parse_page_only_raises_parse_error(body: bytes) -> None:
 def test_recorded_fixtures_hold_no_key() -> None:
     for path in Path(FIXTURES / "http" / "api.openalex.org").glob("*.json.gz"):
         assert b"api_key" not in gzip.decompress(path.read_bytes())
+
+
+def test_a_merged_work_is_found_by_the_doi_of_either_version() -> None:
+    merged = {
+        "id": "https://openalex.org/W3047486503",
+        "doi": "https://doi.org/10.4324/9780429342677-16",
+        "title": "Copyright in the public interest",
+        "type": "paratext",
+        "publication_year": 2020,
+        "locations": [
+            {"landing_page_url": "https://doi.org/10.4324/9780429342677-16"},
+            {"landing_page_url": "https://doi.org/10.2139/ssrn.3607894"},
+            {"landing_page_url": "https://example.org/copy"},
+            {"landing_page_url": None},
+        ],
+    }
+    http = make_http(lambda r: json_response({"results": [merged], "meta": {"next_cursor": None}}))
+    asked = ["doi:10.2139/ssrn.3607894", "doi:10.4324/9780429342677-16", "doi:10.1234/gone"]
+    batch = openalex.works_holding(http, asked)
+    assert {i: min(r.ids) for i, r in batch.found.items()} == dict.fromkeys(asked[:2], asked[1])
+    assert batch.missing == {"doi:10.1234/gone"} and not batch.failed
