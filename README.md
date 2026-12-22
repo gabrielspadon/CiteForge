@@ -6,8 +6,8 @@ CiteForge builds one BibTeX file per publication for every person on a roster. I
 person's works from ORCID, OpenAlex and DBLP, takes the metadata from the registry that
 issued the identifier (Crossref, DataCite, the doi.org content service for other agencies,
 and arXiv), finds the DOI of a work listed without one by a Crossref title search, joins
-preprints to their published versions, and decides authorship from ORCID, DBLP and
-affiliation evidence. Every decision and every request is recorded, each request with the
+preprints to their published versions, and decides authorship from ORCID, DBLP,
+affiliation and co-author evidence. Every decision and every request is recorded, each request with the
 member it was made for, and no member's lookups go past 25 requests in a run.
 
 ## Install

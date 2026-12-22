@@ -53,6 +53,12 @@ def _registry_slots(i: Identity, w: Work) -> list[Author]:
     ]
 
 
+def _known_coauthors(i: Identity, w: Work, claims: Iterable[Claim]) -> frozenset[str]:
+    """The co-authors of the member's certain works that this byline names by ORCID or OpenAlex id."""
+    others = (a for byline in bylines(w, claims) for a in byline if not is_own(i, a))
+    return frozenset(x for a in others for x in (a.orcid, a.openalex) if x) & i.coauthors
+
+
 def decide(
     i: Identity, w: Work, claims: Iterable[Claim], curated: Curated, versions: Iterable[Record] = ()
 ) -> Decision:
@@ -93,15 +99,19 @@ def decide(
         return Decision(Verdict.REJECT, "orcid_contra", frozenset(a.orcid for a in named if a.orcid))
     if Source.DBLP in sources:
         return Decision(Verdict.ACCEPT, "dblp_listed", frozenset({i.dblp or ""}))
-    if Source.ORCID in sources:
-        registry_slots = _registry_slots(i, w)
-        if _affil(i, registry_slots)[1]:
-            return Decision(Verdict.REVIEW, "orcid_affil_contra", _affil_evidence(registry_slots))
+    registry_slots = _registry_slots(i, w)
+    if Source.ORCID in sources and not _affil(i, registry_slots)[1]:
         return Decision(Verdict.ACCEPT, "orcid_claim", frozenset())
     slots = own_slots(i, w, claims)
-    if any(a.openalex in i.openalex for a in slots if a.openalex):
+    on_openalex = any(a.openalex in i.openalex for a in slots if a.openalex)
+    if on_openalex:
         if _affil(i, slots)[0]:
             return Decision(Verdict.ACCEPT, "openalex_affil", _affil_evidence(slots))
+        if known := _known_coauthors(i, w, claims):
+            return Decision(Verdict.ACCEPT, "openalex_coauthor", known)
+    if Source.ORCID in sources:
+        return Decision(Verdict.REVIEW, "orcid_affil_contra", _affil_evidence(registry_slots))
+    if on_openalex:
         return Decision(Verdict.REVIEW, "openalex_only", _affil_evidence(slots))
     return Decision(Verdict.REJECT, "no_evidence", frozenset())
 
