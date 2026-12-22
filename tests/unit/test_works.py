@@ -474,3 +474,11 @@ def test_a_letter_heading_of_an_encyclopedia_is_front_matter() -> None:
     title = record("doi:10.4337/9781839104596.00018", title="P", kind=Kind.INCOLLECTION)
     assert classify(title) is Kind.FRONT_MATTER
     assert classify(dataclasses.replace(title, title="Privacy")) is Kind.INCOLLECTION
+
+
+def test_a_first_page_becomes_the_range_another_source_gives() -> None:
+    deposit = record("doi:10.1001/jamapsychiatry.2021.2099", pages="1258")
+    openalex = record("openalex:W3202494027", *deposit.ids, source=Source.OPENALEX, pages="1258-1269")
+    assert build(_group(deposit, openalex), Curated())[0].primary.pages == "1258-1269"
+    for pages in ("1258-1258", "1259-1269", "1258"):
+        assert build(_group(deposit, dataclasses.replace(openalex, pages=pages)), Curated())[0].primary.pages == "1258"

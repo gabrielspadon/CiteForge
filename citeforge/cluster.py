@@ -110,8 +110,16 @@ def verify(
     return kept, held, events, dataclasses.replace(reg, openalex=openalex)
 
 
+def _is_copy(work_id: str, records: Iterable[Record]) -> bool:
+    """True for an id of a preprint or repository copy, by its form or because its registry says so."""
+    return is_copy_id(work_id) or any(
+        r.kind is Kind.PREPRINT and r.source in REGISTRIES and work_id in r.ids for r in records
+    )
+
+
 class _Forest:
-    def __init__(self) -> None:
+    def __init__(self, copies: frozenset[str] = frozenset()) -> None:
+        self.copies = copies
         self.parent: dict[str, str] = {}
         self.dois: dict[str, frozenset[str]] = {}
 
@@ -119,7 +127,7 @@ class _Forest:
         if x not in self.parent:
             self.parent[x] = x
             kind, value = split_id(x)
-            published = kind == "doi" and not is_copy_id(x)
+            published = kind == "doi" and not is_copy_id(x) and x not in self.copies
             self.dois[x] = frozenset({value}) if published else frozenset()
 
     def find(self, x: str) -> str:
@@ -154,6 +162,8 @@ class _Profile:
     families: tuple[str, ...]
     record: Record | None = None
     lead: frozenset[str] = frozenset()  # every word of the first author's name
+    # every title the work has gone by: DBLP keeps the first one of an arXiv paper, arXiv shows the latest
+    titles: tuple[str, ...] = ()
 
     @property
     def keys(self) -> frozenset[str]:
@@ -173,10 +183,11 @@ def _profile(records: Sequence[Record], claims: Sequence[Pair]) -> _Profile | No
     )
     for r in ranked:
         if r.title:
-            return _Profile(r.title, r.year, _families(r), r, _lead_words(r))
+            titles = tuple(sorted({title_key(o.title): o.title for o in ranked if o.title}.values()))
+            return _Profile(r.title, r.year, _families(r), r, _lead_words(r), titles)
     for _, c in sorted(claims, key=lambda p: (p[1].source.value, sorted(p[1].ids))):
         if c.title:
-            return _Profile(c.title, c.year, ())
+            return _Profile(c.title, c.year, (), titles=(c.title,))
     return None
 
 
@@ -251,7 +262,8 @@ def _variants(records: Mapping[RecordKey, Record]) -> dict[RecordKey, Record]:
             (
                 a
                 for a in articles.get((title_key(r.title), r.year), ())
-                if fold(a.publisher or "") != fold(r.publisher or "")
+                # a university deposit may name the journal's own publisher, but never the journal
+                if (fold(a.publisher or "") != fold(r.publisher or "") or not r.container)
                 and _shared_authors(_families(r), _families(a)) >= 0.8
             ),
             None,
@@ -271,10 +283,30 @@ def _variants(records: Mapping[RecordKey, Record]) -> dict[RecordKey, Record]:
     return out
 
 
+def _misfiled(records: Mapping[RecordKey, Record]) -> dict[RecordKey, Record]:
+    """Drop the DOI an arXiv paper names when it is another paper's and the paper has a published version of its own.
+
+    Authors type that DOI by hand, so it can be the one of a sibling paper.
+    """
+    out = dict(records)
+    by_id = {i: r for r in records.values() if r.source in REGISTRIES for i in r.ids}
+    papers: dict[str, list[Record]] = defaultdict(list)
+    for r in by_id.values():
+        if r.kind is not Kind.PREPRINT:
+            papers[title_key(r.title)].append(r)
+    for k, r in records.items():
+        for link in r.relations if r.source is Source.ARXIV else ():
+            named = by_id.get(link[1])
+            if link[0] is not Rel.PUBLISHED_AS or named is None or ratio(r.title, named.title) >= FUZZY_PROPOSAL:
+                continue
+            if any(_shared_authors(_families(r), _families(p)) >= 0.8 for p in papers.get(title_key(r.title), ())):
+                out[k] = dataclasses.replace(out[k], relations=out[k].relations - {link})
+    return out
+
+
 def cluster(
     claims: Sequence[Pair], reg: Registries, curated: Curated, search: Search | None = None
 ) -> tuple[list[Group], list[Event]]:
-    forest = _Forest()
     events: list[Event] = []
     records: dict[RecordKey, Record] = {}
     for r in (*reg.found.values(), *reg.openalex.values(), *curated.records):
@@ -282,7 +314,10 @@ def cluster(
     for _, c in claims:
         if c.record is not None:
             records.setdefault((c.record.source, c.record.ids), c.record)
-    records = _variants(records)
+    records = _misfiled(_variants(records))
+    forest = _Forest(
+        frozenset(i for r in records.values() if r.kind is Kind.PREPRINT and r.source in REGISTRIES for i in r.ids)
+    )
     strong: set[tuple[str, str]] = set()
     identical: set[tuple[str, str]] = set()
     crosswalk: set[tuple[str, str, str]] = set()
@@ -382,12 +417,12 @@ def _listed_version(g: Group) -> bool:
 
 def _published_group(g: Group) -> bool:
     # DBLP often files an SSRN or Zenodo DOI under the journal record it lists, which stays published
-    return _listed_version(g) or not all(map(is_copy_id, ids_of(g.ids, "doi")))
+    return _listed_version(g) or not all(_is_copy(i, g.records) for i in ids_of(g.ids, "doi"))
 
 
 def _copy_group(g: Group) -> bool:
     version = _version_ids(g.ids)
-    return bool(version) and all(map(is_copy_id, version)) and not _published_group(g)
+    return bool(version) and all(_is_copy(i, g.records) for i in version) and not _published_group(g)
 
 
 def _listing_links(groups: Sequence[Group]) -> list[tuple[str, str]]:
@@ -408,15 +443,14 @@ def _listing_links(groups: Sequence[Group]) -> list[tuple[str, str]]:
     links = []
     for key, p in loose:
         near = [
-            (abs((q.year or 0) - (p.year or 0)), target)
+            (abs((q.year or 0) - (p.year or 0)), -shared, target)
             for target, q in listed.get(title_key(p.title), ())
-            if _shared_authors(p.families, q.families) >= 0.8
+            if (shared := _shared_authors(p.families, q.families)) >= 0.5
         ]
-        # a paper and its extension can share a title a year apart, and then the year says which one this is
-        best = min((gap for gap, _ in near), default=None)
-        closest = [target for gap, target in near if gap == best]
-        if best is not None and best <= 1 and len(closest) == 1:
-            links.append((key, closest[0]))
+        # a paper and its extension can share a title, and then the year and the byline say which one this is
+        best = min(near, default=None)
+        if best is not None and best[0] <= 1 and sum(n[:2] == best[:2] for n in near) == 1:
+            links.append((key, best[2]))
     return links
 
 
@@ -435,13 +469,17 @@ def _distinct_titles(a: str, b: str) -> bool:
 
 
 def _match(a: _Profile, b: _Profile) -> tuple[float, Literal["link", "propose"] | None]:
-    score = fuzz.ratio(title_key(a.title), title_key(b.title), score_cutoff=FUZZY_PROPOSAL * 100) / 100
+    scored = [
+        (fuzz.ratio(title_key(x), title_key(y), score_cutoff=FUZZY_PROPOSAL * 100) / 100, x, y)
+        for x in a.titles
+        for y in b.titles
+    ]
+    score = max(s for s, _, _ in scored)
     fit = _byline_fit(a, b) if score >= FUZZY_PROPOSAL else None
     if fit is None:
         return score, None
-    if fit == "link" and score >= FUZZY_LINK and not _distinct_titles(a.title, b.title):
-        return score, "link"
-    return score, "propose"
+    same = max((s for s, x, y in scored if s >= FUZZY_LINK and not _distinct_titles(x, y)), default=None)
+    return (same, "link") if fit == "link" and same is not None else (score, "propose")
 
 
 class _Rivals:
@@ -525,12 +563,18 @@ def _fuzzy_links(groups: Sequence[Group], events: list[Event], curated: Curated)
 
 def _search_ok(profile: _Profile, found: Record, identity: Identity) -> bool:
     counts = [n for n in (len(profile.families), len(found.authors)) if n]
+    # a title-only ORCID work often carries the year a paper went online, years before the issue it is filed under
+    years = 1 if profile.record else PREPRINT_YEARS
     return (
-        (profile.year is None or found.year is None or abs(found.year - profile.year) <= 1)
+        (profile.year is None or found.year is None or -1 <= found.year - profile.year <= years)
         and (len(counts) < 2 or min(counts) / max(counts) >= 0.5)
         and ratio(profile.title, found.title) >= SEARCH_ACCEPT
         and not _distinct_titles(profile.title, found.title)
-        and any(name_matches(identity.names, a) for a in found.authors)
+        # a listed byline that is the same one names the member, however the registry splits the name
+        and (
+            any(name_matches(identity.names, a) for a in found.authors)
+            or bool(profile.families and _shared_authors(profile.families, _families(found)) >= 0.8)
+        )
     )
 
 
@@ -588,18 +632,21 @@ def _judge_hits(
     """The hit that is the searched work, or else what a person should review; neither when no title is close."""
     scored = sorted(
         ((ratio(p.profile.title, r.title), doi, r) for r in hits if (doi := first_id(r.ids, "doi"))),
-        key=lambda t: (-t[0], is_copy_id(t[1]), t[1]),
+        key=lambda t: (-t[0], _is_copy(t[1], hits), t[1]),
     )
-    close = [doi for score, doi, _ in scored if score >= SEARCH_REVIEW]
+    close = [(doi, r) for score, doi, r in scored if score >= SEARCH_REVIEW]
     if not close:
         return None, None
-    score, doi, best = scored[0]
-    review = f"{doi} ratio={score:.2f}"
-    if rivals := {d for d in close if not is_copy_id(d)} - {doi}:
+    papers = [(doi, r) for doi, r in close if not _is_copy(doi, hits)]
+    fits = [(doi, r) for doi, r in papers if _search_ok(p.profile, r, p.identity)]
+    # a published version leads its preprint, and a near title that fails the test is no rival to one that passes it
+    doi, best = fits[0] if fits else close[0]
+    review = f"{doi} ratio={ratio(p.profile.title, best.title):.2f}"
+    if rivals := {d for d, _ in fits or papers} - {doi}:
         return None, f"{review} rivals={' '.join(sorted(rivals))}"
     if (other := _other_listing(listings, _dblp_listings(p.group), doi)) is not None:
         return None, f"{review} listed={other}"
-    return (best, None) if _search_ok(p.profile, best, p.identity) else (None, review)
+    return (best, None) if fits or _search_ok(p.profile, best, p.identity) else (None, review)
 
 
 def search_unidentified(

@@ -612,7 +612,7 @@ def test_one_query_is_sent_once_per_run(monkeypatch: pytest.MonkeyPatch) -> None
     hit = record("doi:10.1234/found", year=2023)
     seen = _searches(monkeypatch, hit)
     dblp_rec = record("dblp:conf/x/S23", source=Source.DBLP, year=2023)
-    crew = (author("Gabriel Spadon"), author("Stan Matwin"), author("Ana Lima"))
+    crew = (author("Gabriel Spadon"), author("Ana Lima"), author("Bo Chen"))
     oa_rec = record("openalex:W9", source=Source.OPENALEX, year=2023, authors=crew)
     pairs = [(ME, claim(*r.ids, source=r.source, rec=r)) for r in (dblp_rec, oa_rec)]
     groups, _ = cl.cluster(pairs, reg(), Curated())
@@ -759,9 +759,11 @@ def test_repository_deposit_of_a_crossref_article_joins_it_and_never_leads() -> 
     for other in (
         dataclasses.replace(deposit, year=2021),
         dataclasses.replace(deposit, authors=by[:2]),
-        dataclasses.replace(deposit, publisher="Springer"),
+        dataclasses.replace(deposit, publisher="Springer", container=("Translational Psychiatry",)),
     ):
         assert len(cl.cluster(claims, reg(article, other), Curated())[0]) == 2
+    # UNC Libraries deposits under the name of the journal's publisher
+    assert len(cl.cluster(claims, reg(article, dataclasses.replace(deposit, publisher="Springer")), Curated())[0]) == 1
 
 
 def test_springer_living_reference_revisions_and_print_chapter_are_one_work() -> None:
@@ -944,10 +946,13 @@ def test_a_surname_split_two_ways_still_names_one_lead_author(
 def test_an_openalex_record_without_an_identifier_joins_the_dblp_listing_of_its_paper() -> None:
     title = "Local Anomaly Detection In Maritime Traffic Using Visual Analytics"
     paper = record("dblp:conf/edbt/AbreuSPM21", source=Source.DBLP, title=title, year=2021)
-    copy = record("openalex:W3157896710", source=Source.OPENALEX, title=f"{title}.", year=2021)
+    # OpenAlex takes one author's names the wrong way round
+    swapped = (author("Spadon Gabriel"), author("Stan Matwin"))
+    copy = record("openalex:W3157896710", source=Source.OPENALEX, title=f"{title}.", year=2021, authors=swapped)
     # another year, another byline or a second publication of the same year: nothing says which paper the record is
     late = record("openalex:W1", source=Source.OPENALEX, title=title, year=2023)
-    other = record("openalex:W2", source=Source.OPENALEX, title=title, year=2021, authors=(author("Ana Lima"),))
+    crew = (author("Gabriel Spadon"), author("Ana Lima"), author("Bo Chen"))
+    other = record("openalex:W2", source=Source.OPENALEX, title=title, year=2021, authors=crew)
     pairs = [(ME, claim(*r.ids, source=r.source, title=r.title, rec=r)) for r in (paper, copy, late, other)]
     groups, events = cl.cluster(pairs, reg(), Curated())
     assert sorted(sorted(g.ids) for g in groups) == [[*paper.ids, *copy.ids], ["openalex:W1"], ["openalex:W2"]]
@@ -979,3 +984,92 @@ def test_a_title_only_orcid_work_joins_the_listing_of_its_year_without_a_search(
         ["doi:10.1007/s41666-018-0026-9", "orcidwork:0000-0002-1825-0097/101"],
         ["doi:10.1145/3209219.3209240"],
     ]
+
+
+def test_a_preprint_links_by_the_title_dblp_keeps_from_its_first_version() -> None:
+    ax = record("arxiv:2503.08542", source=Source.ARXIV, kind=Kind.PREPRINT, year=2025,
+                title="CLEV: LLM-Based Evaluation Through Lightweight Efficient Voting")  # fmt: skip
+    first = "DAFE: LLM-Based Evaluation Through Dynamic Arbitration"
+    corr = record("dblp:journals/corr/abs-2503-08542", "arxiv:2503.08542", source=Source.DBLP, kind=Kind.PREPRINT,
+                  year=2025, title=first)  # fmt: skip
+    qeios = record("doi:10.32388/b69sky", kind=Kind.PREPRINT, year=2025, title=first)
+    pairs = [(ME, claim(*corr.ids, source=Source.DBLP, title=first, rec=corr)), (ME, claim(*qeios.ids, title=first))]
+    (g,), _ = cl.cluster(pairs, reg(ax, qeios), Curated())
+    assert g.ids == corr.ids | qeios.ids
+    (_, _), events = cl.cluster([], reg(ax, qeios), Curated())
+    assert events == []
+
+
+def test_the_doi_of_a_sibling_paper_typed_on_arxiv_is_dropped() -> None:
+    title = "Smart Contracts for SMEs and Large Companies"
+    sibling = record("doi:10.1145/3654802", title="Transforming Automatically BPMN Models with Nested Trades (TABS+)")
+    own = record("doi:10.1109/vcc63113.2024.10914418", title=title)
+    ax = record("arxiv:2505.22619", source=Source.ARXIV, kind=Kind.PREPRINT, title=title,
+                relations=frozenset({(Rel.PUBLISHED_AS, "doi:10.1145/3654802")}))  # fmt: skip
+    assert _joined([], reg(sibling, own, ax), "arxiv:2505.22619") == own.ids
+    # a retitled paper with no other published version keeps the DOI its authors gave
+    assert _joined([], reg(sibling, ax), "arxiv:2505.22619") == sibling.ids
+    other = dataclasses.replace(own, authors=(author("Ana Lima"),))
+    assert _joined([], reg(sibling, other, ax), "arxiv:2505.22619") == sibling.ids
+
+
+def test_a_doi_its_registry_calls_a_preprint_is_a_copy() -> None:
+    first, second = "doi:10.35542/osf.io/xfcek_v1", "doi:10.35542/osf.io/xfcek_v2"
+    v1 = record(first, kind=Kind.PREPRINT)
+    v2 = record(second, kind=Kind.PREPRINT, relations=frozenset({(Rel.VERSION_OF, first)}))
+    paper = record("doi:10.1145/3654803", year=2024)
+    (g,), events = cl.cluster([], reg(v1, v2, paper), Curated())
+    assert g.ids == {first, second, *paper.ids} and [e.kind for e in events] == ["fuzzy_link"]
+
+
+def test_search_takes_the_published_version_over_its_preprint_and_a_sibling(monkeypatch: pytest.MonkeyPatch) -> None:
+    _, groups = _dblp_group()
+    preprint = record("doi:10.1101/2022.11.20.22282552", kind=Kind.PREPRINT)
+    paper = record("doi:10.1111/irv.13179", title=f"The {TITLE}")
+    sibling = record("doi:10.1111/irv.13180", title=f"{TITLE} in 2024")
+    _searches(monkeypatch, preprint, paper, sibling)
+    found, _ = _search(groups)
+    assert found == [("dblp:conf/x/S23", paper)]
+    # with no acceptable paper a close one still sends the preprint to review
+    _searches(monkeypatch, preprint, sibling)
+    found, events = _search(groups)
+    assert found == [] and "rivals=doi:10.1111/irv.13180" in events[0].detail
+
+
+def test_a_copy_goes_to_the_full_paper_when_the_abstract_ties_with_it() -> None:
+    ax = record("arxiv:2109.02997", source=Source.ARXIV, kind=Kind.PREPRINT)
+    abstract = record("doi:10.1109/dcc52660.2022.00064", kind=Kind.INPROCEEDINGS, pages="453-453")
+    paper = record("doi:10.4230/lipics.esa.2022.57", source=Source.DATACITE, kind=Kind.INPROCEEDINGS,
+                   pages="57:1-57:5")  # fmt: skip
+    assert _joined([], reg(ax, abstract, paper), "arxiv:2109.02997") == paper.ids
+
+
+def test_an_arxiv_paper_leads_the_deposit_of_it_on_researchgate() -> None:
+    ax = record("arxiv:2309.10930", source=Source.ARXIV, kind=Kind.PREPRINT)
+    deposit = record("doi:10.13140/rg.2.2.14141.64483", source=Source.DATACITE, kind=Kind.PREPRINT)
+    (g,), _ = cl.cluster([], reg(ax, deposit), Curated())
+    assert build(g, Curated())[0].primary == ax
+    nime = record("doi:10.5281/zenodo.16946459", source=Source.DATACITE, kind=Kind.INPROCEEDINGS)
+    (g,), _ = cl.cluster([], reg(ax, nime), Curated())
+    assert build(g, Curated())[0].primary == nime
+
+
+def test_a_title_only_orcid_work_takes_a_paper_filed_under_a_later_issue(monkeypatch: pytest.MonkeyPatch) -> None:
+    preprint = record("doi:10.31235/osf.io/t9p2c", kind=Kind.PREPRINT, year=2022)
+    paper = record("doi:10.1177/14614448231176777", year=2025)
+    _searches(monkeypatch, preprint, paper)
+    groups, _ = cl.cluster([(ME, claim("orcidwork:0000-0002-1825-0097/7"))], reg(), Curated())
+    assert _search(groups)[0] == [("orcidwork:0000-0002-1825-0097/7", paper)]
+    _searches(monkeypatch, dataclasses.replace(paper, year=2027))
+    assert _search(groups)[0] == []
+
+
+def test_search_takes_a_listed_byline_for_the_members_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Inderscience files a compound surname under its last word, and IOS Press puts the whole name in the family name
+    byline = (author("Stan Matwin"), Author("", "Spadon Gabriel"))
+    hit = record("doi:10.1504/ijics.2021.117401", authors=byline)
+    _searches(monkeypatch, hit)
+    _, groups = _dblp_group()
+    assert _search(groups)[0] == [("dblp:conf/x/S23", hit)]
+    _searches(monkeypatch, dataclasses.replace(hit, authors=(author("Stan Matwin"), author("Ana Lima"))))
+    assert _search(groups)[0] == []
