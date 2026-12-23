@@ -19813,12 +19813,7 @@
         "openalex_affil": 15,
         "orcid_claim": 7
       },
-      "added": [
-        [
-          "doi:10.1109/oceans55160.2024.10753699",
-          "Sonnichsen2024-TowardsAutomated"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -19884,16 +19879,7 @@
         "dblp_listed": 4,
         "orcid_claim": 1
       },
-      "added": [
-        [
-          "doi:10.1080/09537287.2019.1631458",
-          "Bordeleau2020-BusinessIntelligence"
-        ],
-        [
-          "doi:10.2139/ssrn.4705701",
-          "Bordeleau2024-NavigatingSupply"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -19924,12 +19910,7 @@
         "openalex": 18,
         "orcid": 24
       },
-      "removed": [
-        [
-          "arxiv:2203.08966",
-          "merged_into:doi:10.3390/math14091403"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -19964,16 +19945,7 @@
         "dblp": 17,
         "openalex": 15
       },
-      "removed": [
-        [
-          "arxiv:2307.03820",
-          "curated"
-        ],
-        [
-          "doi:10.1016/j.robot.2020.103536",
-          "curated"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20035,16 +20007,7 @@
         "openalex_affil": 40,
         "openalex_coauthor": 2
       },
-      "added": [
-        [
-          "doi:10.1016/j.pec.2025.108700",
-          "Zhang2025-ImpactPatient"
-        ],
-        [
-          "doi:10.3389/fped.2022.739296",
-          "Liu2022-DevelopmentEvaluation"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20214,16 +20177,7 @@
         "openalex_affil": 9,
         "orcid_claim": 1
       },
-      "added": [
-        [
-          "doi:10.5753/eniac.2026.31064",
-          "Assaoka2026-UnitedExperts"
-        ],
-        [
-          "openalex:W3119082754",
-          "Taylor2020-ExtractiveLexicon"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20340,12 +20294,7 @@
         "openalex": 28,
         "orcid": 29
       },
-      "removed": [
-        [
-          "arxiv:2208.14842",
-          "merged_into:doi:10.1007/978-3-031-20212-4_9"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20374,12 +20323,7 @@
         "openalex_coauthor": 3,
         "orcid_claim": 67
       },
-      "added": [
-        [
-          "doi:10.1177/02698811211003477",
-          "Hommers2021-AntipsychoticsRoutine"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20402,16 +20346,7 @@
         "openalex_affil": 8,
         "orcid_claim": 13
       },
-      "added": [
-        [
-          "openalex:W3194783257",
-          "Eljabu2021-DestinationPort"
-        ],
-        [
-          "openalex:W7238606275",
-          "Naderi2026-TokenImbalance"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20444,12 +20379,7 @@
         "dblp_listed": 44,
         "openalex_affil": 9
       },
-      "added": [
-        [
-          "doi:10.5753/eniac.2026.31064",
-          "Assaoka2026-UnitedExperts"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20472,16 +20402,7 @@
         "openalex_affil": 11,
         "orcid_claim": 22
       },
-      "added": [
-        [
-          "doi:10.19080/aaps.2024.02.555595",
-          "Neethirajan2024-TwinFarmsNexus"
-        ],
-        [
-          "doi:10.2139/ssrn.7557261",
-          "Neethirajan2026-ProductivityIs"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20492,20 +20413,7 @@
         "openalex": 158,
         "orcid": 187
       },
-      "removed": [
-        [
-          "doi:10.20944/preprints202608.1751.v1",
-          "merged_into:doi:10.1016/j.psj.2026.107957"
-        ],
-        [
-          "doi:10.2139/ssrn.4939071",
-          "merged_into:doi:10.3390/su162310400"
-        ],
-        [
-          "doi:10.36227/techrxiv.176799453.31084391/v1",
-          "merged_into:doi:10.1109/access.2026.3688544"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20527,12 +20435,7 @@
         "openalex": 61,
         "orcid": 51
       },
-      "removed": [
-        [
-          "arxiv:2404.05071",
-          "merged_into:doi:10.21437/interspeech.2025-2378"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20590,12 +20493,7 @@
         "openalex_coauthor": 2,
         "orcid_claim": 1
       },
-      "added": [
-        [
-          "doi:10.58680/vm202231779",
-          "Nelson2022-InsightsMaking"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20635,20 +20533,7 @@
         "dblp_listed": 23,
         "openalex_affil": 2
       },
-      "added": [
-        [
-          "arxiv:2612.00694",
-          "Jayakody2026-InstabilityMeta"
-        ],
-        [
-          "doi:10.18653/v1/2021.nlp4convai-1.16",
-          "Rajendran2021-LearningLearn"
-        ],
-        [
-          "doi:10.7302/2797",
-          "Rajendran2021-EndEndLearning"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20658,12 +20543,7 @@
         "dblp": 43,
         "openalex": 33
       },
-      "removed": [
-        [
-          "arxiv:2110.15724",
-          "merged_into:doi:10.18653/v1/2021.nlp4convai-1.16"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20685,12 +20565,7 @@
         "openalex": 70,
         "orcid": 24
       },
-      "removed": [
-        [
-          "arxiv:2406.01966",
-          "merged_into:doi:10.1145/3708523"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20730,12 +20605,7 @@
         "openalex": 39,
         "orcid": 21
       },
-      "removed": [
-        [
-          "arxiv:2208.14842",
-          "merged_into:doi:10.1007/978-3-031-20212-4_9"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20746,12 +20616,7 @@
         "openalex_affil": 7,
         "orcid_claim": 2
       },
-      "added": [
-        [
-          "openalex:W3170355996",
-          "Rosborough2021-IfMachineCould"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "openalex": "ok",
         "orcid": "ok"
@@ -20773,12 +20638,7 @@
         "openalex_coauthor": 2,
         "orcid_claim": 12
       },
-      "added": [
-        [
-          "openalex:W3035260089",
-          "Rudzicz2020-NaturalLanguage"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20799,28 +20659,7 @@
         "dblp_listed": 55,
         "openalex_affil": 7
       },
-      "added": [
-        [
-          "doi:10.18653/v1/2025.winlp-main.37",
-          "Badshah2025-ReferenceGuided"
-        ],
-        [
-          "doi:10.18653/v1/2026.abjadnlp-1.68",
-          "Ezzini2026-AbjadgenevalAbjad"
-        ],
-        [
-          "doi:10.18653/v1/2026.abjadnlp-1.69",
-          "Abudalfa2026-AbjadauthoridAuthorship"
-        ],
-        [
-          "doi:10.18653/v1/2026.abjadnlp-1.70",
-          "Abudalfa2026-AbjadstyletransferAuthorship"
-        ],
-        [
-          "doi:10.18653/v1/2026.starsem-conference.30",
-          "Sadr2026-ZipQuantifying"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20831,12 +20670,7 @@
         "openalex": 90,
         "orcid": 67
       },
-      "removed": [
-        [
-          "arxiv:2408.09235",
-          "merged_into:doi:10.18653/v1/2025.winlp-main.37"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20921,12 +20755,7 @@
         "openalex": 79,
         "orcid": 41
       },
-      "removed": [
-        [
-          "arxiv:2401.17967",
-          "merged_into:doi:10.1109/saner67736.2026.00067"
-        ]
-      ],
+      "removed": [],
       "renamed": [],
       "status": "complete"
     },
@@ -20980,12 +20809,7 @@
         "dblp_listed": 18,
         "openalex_affil": 3
       },
-      "added": [
-        [
-          "arxiv:2612.29946",
-          "Nubah2026-MachineLearning"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21113,12 +20937,7 @@
         "dblp_listed": 5,
         "openalex_affil": 1
       },
-      "added": [
-        [
-          "arxiv:2612.25613",
-          "Kalavadia2026-SampleEfficient"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21200,12 +21019,7 @@
         "dblp_listed": 57,
         "openalex_affil": 14
       },
-      "added": [
-        [
-          "doi:10.26108/5r8b-js35",
-          "ONeill2026-HardwareAccelerated"
-        ]
-      ],
+      "added": [],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -22285,7 +22099,7 @@
     }
   ],
   "run": {
-    "commit": "8e62abbab96ea758eb619b128f5be84c187c7920",
+    "commit": "eace719465afaff36e1db75dee35eb29b30b9a7a",
     "exit_code": 0,
     "min_year": 2020,
     "python": "3.14.4",
@@ -22300,8 +22114,8 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 38,
-      "requests": 38,
+      "ok": 39,
+      "requests": 39,
       "retries": 0,
       "timeouts": 0
     },
@@ -22360,8 +22174,8 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 8,
-      "requests": 8,
+      "ok": 7,
+      "requests": 7,
       "retries": 0,
       "timeouts": 0
     },
