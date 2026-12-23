@@ -162,7 +162,16 @@ def _check(before: State, result: RunResult) -> None:
         assert gone.keys() == _emitted(before, name).keys() - after.keys(), (name, member)
 
 
-def chain(seed: int, monkeypatch: pytest.MonkeyPatch) -> None:
+def _lost(result: RunResult, twin: RunResult) -> list[tuple[str, str]]:
+    """The works in a folder of the run that never failed that no file in the same folder stands for."""
+    lost = []
+    for name in twin.report["members"]:
+        kept = {a for aliases in _emitted(result.state, name).values() for a in aliases}
+        lost += [(name, k) for k, aliases in _emitted(twin.state, name).items() if not aliases & kept]
+    return lost
+
+
+def chain(seed: int, monkeypatch: pytest.MonkeyPatch, same_files: bool = True) -> None:
     w = _world(seed)
     trouble = random.Random(seed)
     serve(monkeypatch, w.c)
@@ -181,7 +190,9 @@ def chain(seed: int, monkeypatch: pytest.MonkeyPatch) -> None:
     serve(monkeypatch, w.c)
     for _ in range(3):  # a work its member no longer has moves to its new key, then waits out two runs
         twin, result = build(w.c, twin.state, w.curated), build(w.c, result.state, w.curated)
-    assert _entries(result).keys() == _entries(twin).keys()
+    assert _lost(result, twin) == []
+    if same_files:
+        assert _entries(result).keys() == _entries(twin).keys()
     again = build(w.c, result.state, w.curated)
     once_more = build(w.c, again.state, w.curated)
     assert not again.stale and again.files == result.files and digest(once_more) == digest(again)
@@ -193,3 +204,10 @@ def test_a_chain_of_failing_runs_ends_where_one_that_never_failed_does(
     monkeypatch: pytest.MonkeyPatch, seed: int
 ) -> None:
     chain(seed, monkeypatch)
+
+
+# A paper with two DOIs, or a preprint two papers named in turn, keeps the version the last run to see the link chose.
+# When that link was up only during an outage, the two chains choose different versions of one paper and lose none.
+@pytest.mark.parametrize("seed", [255, 271, 475, 610, 731])
+def test_a_link_seen_only_during_an_outage_costs_no_paper(monkeypatch: pytest.MonkeyPatch, seed: int) -> None:
+    chain(seed, monkeypatch, same_files=False)

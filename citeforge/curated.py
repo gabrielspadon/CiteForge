@@ -6,7 +6,7 @@ from typing import Any
 
 from citeforge.ids import norm_ror, split_id, to_id
 from citeforge.model import Author, Decision, Kind, Member, Record, Source, Verdict
-from citeforge.text import clean, split_literal
+from citeforge.text import clean, fold, split_literal
 
 OVERRIDE_FIELDS = frozenset({
     "title", "year", "journal", "booktitle", "howpublished", "publisher", "volume", "number", "pages", "school",
@@ -22,6 +22,7 @@ _REQUIRED = {
     "reject": {"member", "id"},
     "link": {"preprint", "published"},
     "override": {"id", "field", "value"},
+    "author": {"id", "name", "names"},
     "record": {"id", "kind", "title", "authors", "year", "members"},
 }
 _SECTIONS = {**_REQUIRED, "lab": {"ror"}, "reject": {"member", "id", "reason"}}
@@ -42,6 +43,7 @@ class Curated:
     reject: Mapping[tuple[str, str], str] = field(default_factory=dict)
     links: tuple[tuple[str, str], ...] = ()
     overrides: Mapping[str, tuple[tuple[str, str], ...]] = field(default_factory=dict)
+    authors: Mapping[str, Mapping[str, tuple[str, ...]]] = field(default_factory=dict)  # id -> byline name -> names
     records: tuple[Record, ...] = ()
     record_members: Mapping[str, frozenset[str]] = field(default_factory=dict)
 
@@ -172,6 +174,15 @@ def load(path: Path) -> Curated:
         if name == "year" and not (value.isdecimal() and FIRST_YEAR <= int(value) <= LAST_YEAR):
             raise CuratedError(f"{w}: year {value!r} must be between {FIRST_YEAR} and {LAST_YEAR}")
         overrides.setdefault(_id(e["id"], w), []).append((name, value))
+    corrected: dict[str, dict[str, tuple[str, ...]]] = {}
+    for w, e in _entries(data, "author"):
+        names = e["names"]
+        if not isinstance(names, list) or not all(isinstance(n, str) and n.strip() for n in names):
+            raise CuratedError(f"{w}: names must be a list of names, empty to drop the author")
+        byline = corrected.setdefault(_id(e["id"], w), {})
+        if (name := fold(_str(e, "name", w))) in byline:
+            raise CuratedError(f"{w}: {e['name']!r} is corrected twice")
+        byline[name] = tuple(clean(n) for n in names)
     records, record_members = [], {}
     for w, e in _entries(data, "record"):
         record, members = _record(w, e)
@@ -186,6 +197,7 @@ def load(path: Path) -> Curated:
         reject=reject,
         links=links,
         overrides={k: tuple(v) for k, v in overrides.items()},
+        authors=corrected,
         records=tuple(records),
         record_members=record_members,
     )

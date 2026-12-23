@@ -95,28 +95,29 @@ their two abstracts are the same. From 30% to 50% the pair is listed for review 
 
 `state/works.jsonl` is the memory between runs. When a source fails, the person is marked
 partial: works can be added but none are removed. When a registry or OpenAlex lookup fails for
-a work, that work keeps its last decision and record, no preprint copy of it is published in its
-place, and every person it touches reads `partial:registry`. A person whose ORCID, DBLP pid or OpenAlex id is
-not found anywhere reads `no_profile` and is held the same way.
+a work, that work keeps its last decision and record, no preprint copy of it is published in
+its place, and every person it touches reads `partial:registry`. A person whose ORCID, DBLP pid
+or OpenAlex id is not found anywhere reads `no_profile` and is held the same way.
 
-A work the listings stop returning is looked up in OpenAlex, which may have merged it into its published
-version, and followed there. One found nowhere keeps its file for one more run. That also holds when only its
-preprint is still listed: the preprint takes over in the second run without the paper, and not
-while a listing or lookup of that person is failing.
+A work the listings stop returning is looked up in OpenAlex, which may have merged it into its
+published version, and followed there. One found nowhere keeps its file for one more run. That
+also holds when only its preprint is still listed: the preprint takes over in the second run
+without the paper, and not while a listing or lookup of that person is failing.
 
-A new work waits, and is reported as `pending:same_title`, while a person has a file of the same
-title that may be the same work: the title search that joins the two did not run, or no source
-confirmed the file in this run.
+A new work waits, and is reported as `pending:same_title`, while a person has a file of the
+same title that may be the same work: the title search that joins the two did not run, or no
+source confirmed the file in this run.
 
-A run that is killed while it writes leaves `state/begun.json`, which names the files it was adding,
-so the next run still owns them. A `state/works.jsonl` that holds fewer works than `report.json` says
-stops the run with exit 1 before any request.
+A run that is killed while it writes leaves `state/begun.json`, which names the files it was
+adding, so the next run still owns them. A `state/works.jsonl` that holds fewer works than
+`report.json` says stops the run with exit 1 before any request.
 
 A file is removed only with complete listings and a named reason, and never when a person would
-lose at least 5 entries that are also more than 20% of their entries at once. A curated rejection
-is the exception and applies at once. Only a file an earlier run wrote is ever removed. A `.bib` file no state row accounts for (a first run, a lost
-`state/`, a file placed by hand, the folder of a person who left the roster) stays where it is, is
-listed under `untracked` in the report, and makes the run exit 3.
+lose at least 5 entries that are also more than 20% of their entries at once. A curated
+rejection is the exception and applies at once. Only a file an earlier run wrote is ever
+removed. A `.bib` file no state row accounts for (a first run, a lost `state/`, a file placed
+by hand, the folder of a person who left the roster) stays where it is, is listed under
+`untracked` in the report, and makes the run exit 3.
 
 ## Capacity
 
@@ -156,6 +157,11 @@ published = "doi:10.1016/j.oceaneng.2024.117234"
 id = "doi:10.1234/example"
 field = "booktitle"
 value = "Proceedings of the Example Conference"
+
+[[author]]                 # a byline entry the registry has wrong; an empty list drops it
+id = "arxiv:2301.01141"
+name = "Xuemin"
+names = ["Xuemin Shen"]
 
 [[record]]                 # a work no registry holds
 id = "manual:spadon-2021-thesis"

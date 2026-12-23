@@ -95,6 +95,8 @@ def test_load_sample(tmp_path: Path) -> None:
         ("[accept]\nmember = 'x'\n", "must be an array of tables"),
         ("accept = ['x']\n", "must be a table"),
         ("lab = 3\n", "must hold only ror"),
+        ("[[author]]\nid = 'doi:10.1234/x'\nname = 'A B'\nnames = 'C D'\n", "names must be a list"),
+        ("[[author]]\nid = 'doi:10.1234/x'\nname = 'A B'\nnames = ['C D']\n" * 2, "corrected twice"),
         ("[[override]]\nid = 'doi:10.1234/x'\nfield = 'year'\nvalue = '20x4'\n", "year '20x4' must be between"),
         ("[[override]]\nid = 'doi:10.1234/x'\nfield = 'year'\nvalue = '20240'\n", "year '20240' must be between"),
         (RECORD.replace("'article'", "'poem'"), "kind 'poem' is not supported"),

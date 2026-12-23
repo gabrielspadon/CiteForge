@@ -514,3 +514,23 @@ def test_a_lone_page_marks_an_abstract_only_in_a_journal_of_abstract_supplements
     title: str, pages: str, journal: str, kind: Kind
 ) -> None:
     assert classify(record("doi:10.1234/a", title=title, pages=pages, container=(journal,))) is kind
+
+
+def test_a_corrected_byline_splits_renames_and_drops_names() -> None:
+    byline = (author("Ana Lima"), Author("Nelson B.", "Freimer Carolin Fremer", orcid="0000-0002-1825-0097"),
+              Author("", "", literal="Xuemin"), Author("", "", literal="Shen"),
+              Author("darren", "steeves", orcid="0000-0001-5109-3700"))  # fmt: skip
+    r = record("doi:10.1234/a", authors=byline)
+    fixes = {
+        "nelson b freimer carolin fremer": ("Nelson B. Freimer", "Carolin Fremer"),
+        "xuemin": ("Xuemin Shen",),
+        "shen": (),
+        "darren steeves": ("Darren Steeves",),
+        "no longer listed": ("Someone Else",),
+    }
+    curated = Curated(authors={"doi:10.1234/a": fixes, "doi:10.1234/other": {"ana lima": ()}})
+    work, _ = build(Group("doi:10.1234/a", r.ids, (r,), ()), curated)
+    assert [(a.given, a.family, a.orcid) for a in work.primary.authors] == [
+        ("Ana", "Lima", None), ("Nelson B.", "Freimer", None), ("Carolin", "Fremer", None), ("Xuemin", "Shen", None),
+        ("Darren", "Steeves", "0000-0001-5109-3700"),
+    ]  # fmt: skip

@@ -1,6 +1,6 @@
 import dataclasses
 import re
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, Literal
 
 from citeforge.authorship import is_own
@@ -37,6 +37,7 @@ from citeforge.text import (
     is_group,
     name_matches,
     ratio,
+    split_literal,
     title_key,
     token_set,
     word_prefix,
@@ -297,8 +298,24 @@ def _apply_override(r: Record, name: str, value: str) -> Record:
     return dataclasses.replace(r, **change)
 
 
+def _correct_byline(r: Record, names: Mapping[str, tuple[str, ...]]) -> Record:
+    """Replace each byline entry a person corrected; one replaced by a single name keeps its ORCID and affiliations."""
+    out: list[Author] = []
+    for a in r.authors:
+        right = names.get(fold(f"{a.given} {a.family}" if a.family else a.literal or ""))
+        if right is None:
+            out.append(a)
+            continue
+        base = a if len(right) == 1 else Author("", "")
+        for given, family in map(split_literal, right):
+            out.append(dataclasses.replace(base, given=given, family=family, literal=None))
+    return dataclasses.replace(r, authors=tuple(out))
+
+
 def build(g: Group, curated: Curated) -> tuple[Work, tuple[Event, ...]]:
     records = sorted(g.records, key=_record_order)
+    if names := {n: right for i in sorted(g.ids & curated.authors.keys()) for n, right in curated.authors[i].items()}:
+        records = [_correct_byline(r, names) for r in records]
     if not records:
         claim = min((c for _, c in g.claims), key=lambda c: (c.source.value, sorted(c.ids)))
         records = [Record(claim.source, claim.ids, Kind.OTHER, "claim", claim.title, year=claim.year)]

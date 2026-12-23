@@ -18,3 +18,166 @@ id = "doi:10.1109/temsconglobal64363.2025.11238339"
 [[link]]
 preprint = "arxiv:2112.07041"
 published = "doi:10.1007/978-3-031-33617-1"
+
+# two other people called Stephen Brooks, whom DBLP files under pid 42/3005: one at Brookhaven National Laboratory,
+# one in the robotics laboratory of the University of Texas at Dallas
+[[reject]]
+member = "Brooks (42-3005)"
+id = "arxiv:2307.03820"
+reason = "namesake"
+[[reject]]
+member = "Brooks (42-3005)"
+id = "doi:10.1016/j.robot.2020.103536"
+reason = "namesake"
+
+# a Richard Evans of NewYork-Presbyterian Hospital, whom OpenAlex files under the member
+[[reject]]
+member = "Evans (NqlOPkMAAAAJ)"
+id = "doi:10.1056/cat.23.0313"
+reason = "namesake"
+[[reject]]
+member = "Evans (NqlOPkMAAAAJ)"
+id = "doi:10.1001/jamahealthforum.2025.1223"
+reason = "namesake"
+[[reject]]
+member = "Evans (NqlOPkMAAAAJ)"
+id = "doi:10.1111/1475-6773.14245"
+reason = "namesake"
+
+# OpenAlex files these two under a second profile that also holds a logician's papers; the bylines say Dalhousie
+# and Brunel, where the member worked before
+[[accept]]
+member = "Evans (NqlOPkMAAAAJ)"
+id = "doi:10.1016/j.pec.2025.108700"
+[[accept]]
+member = "Evans (NqlOPkMAAAAJ)"
+id = "doi:10.3389/fped.2022.739296"
+
+# works whose byline names the member beside an earlier employer, a known co-author or nothing at all
+[[accept]]
+member = "Spadon (bfdGsGUAAAAJ)"
+id = "arxiv:2612.29946"
+[[accept]]
+member = "Bordeleau (8Bug6mIAAAAJ)"
+id = "doi:10.1080/09537287.2019.1631458"
+[[accept]]
+member = "Bordeleau (8Bug6mIAAAAJ)"
+id = "doi:10.2139/ssrn.4705701"
+[[accept]]
+member = "Mattheisen (uhlDFm4AAAAJ)"
+id = "doi:10.1177/02698811211003477"
+[[accept]]
+member = "Beiko (OmUy3vUAAAAJ)"
+id = "doi:10.1109/oceans55160.2024.10753699"
+[[accept]]
+member = "Neethirajan (8VZwF0sAAAAJ)"
+id = "doi:10.19080/aaps.2024.02.555595"
+[[accept]]
+member = "Neethirajan (8VZwF0sAAAAJ)"
+id = "doi:10.2139/ssrn.7557261"
+[[accept]]
+member = "Wilde (lkAmFEEAAAAJ)"
+id = "arxiv:2612.25613"
+[[accept]]
+member = "Zincir-Heywood (F9nG0F4AAAAJ)"
+id = "doi:10.26108/5r8b-js35"
+[[accept]]
+member = "Keselj (uDKsmuIAAAAJ)"
+id = "doi:10.5753/eniac.2026.31064"
+[[accept]]
+member = "Milios (ME8aQywAAAAJ)"
+id = "doi:10.5753/eniac.2026.31064"
+[[accept]]
+member = "Poitras (TNaVSQwAAAAJ)"
+id = "doi:10.58680/vm202231779"
+
+# works no registry holds
+[[accept]]
+member = "Matwin (rCoJeuYAAAAJ)"
+id = "openalex:W7238606275"
+[[accept]]
+member = "Matwin (rCoJeuYAAAAJ)"
+id = "openalex:W3194783257"
+[[accept]]
+member = "Keselj (uDKsmuIAAAAJ)"
+id = "openalex:W3119082754"
+[[accept]]
+member = "Rudzicz (elXOB1sAAAAJ)"
+id = "openalex:W3035260089"
+[[accept]]
+member = "Rosborough (kG4oQmsAAAAJ)"
+id = "openalex:W3170355996"
+
+# versions of one paper under a changed title; OpenAlex holds the first four pairs as one work each
+[[link]]
+preprint = "doi:10.20944/preprints202608.1751.v1"
+published = "doi:10.1016/j.psj.2026.107957"
+[[link]]
+preprint = "doi:10.36227/techrxiv.176799453.31084391/v1"
+published = "doi:10.1109/access.2026.3688544"
+[[link]]
+preprint = "arxiv:2208.14842"
+published = "doi:10.1007/978-3-031-20212-4_9"
+[[link]]
+preprint = "arxiv:2406.01966"
+published = "doi:10.1145/3708523"
+[[link]]
+preprint = "arxiv:2203.08966"
+published = "doi:10.3390/math14091403"
+[[link]]
+preprint = "doi:10.2139/ssrn.4939071"
+published = "doi:10.3390/su162310400"
+[[link]]
+preprint = "arxiv:2404.05071"
+published = "doi:10.21437/interspeech.2025-2378"
+[[link]]
+preprint = "arxiv:2401.17967"
+published = "doi:10.1109/saner67736.2026.00067"
+
+# deposits with the page, the chapter number, a lost question mark or the whole issue in the wrong field
+[[override]]
+id = "doi:10.1515/9783112222249-011"
+field = "title"
+value = "Systematic Review of the State-of-the-Art Fuzzy Logic Applications in Agriculture: Implications for Smart Agriculture"
+[[override]]
+id = "doi:10.1515/9780776645483-016"
+field = "title"
+value = "International Source Code Secrecy and the Characterization of Intellectual Property as National Security"
+[[override]]
+id = "doi:10.1109/msr59073.2023.00060"
+field = "title"
+value = "Do Subjectivity and Objectivity Always Agree? A Case Study with Stack Overflow Questions"
+[[override]]
+id = "doi:10.46298/dmtcs.16446"
+field = "volume"
+value = "28"
+[[override]]
+id = "doi:10.46298/dmtcs.16446"
+field = "number"
+value = "2"
+
+# bylines that run two people together, cut one in two, or lost their capitals
+[[author]]
+id = "doi:10.1038/s41398-023-02341-5"
+name = "Nelson B. Freimer Carolin Fremer"
+names = ["Nelson B. Freimer", "Carolin Fremer"]
+[[author]]
+id = "doi:10.1038/s41398-023-02341-5"
+name = "Markus M. Nöthen Merete Nordentoft"
+names = ["Markus M. Nöthen", "Merete Nordentoft"]
+[[author]]
+id = "doi:10.1038/s41398-023-02341-5"
+name = "Carlos N. Pato Michele T. Pato"
+names = ["Carlos N. Pato", "Michele T. Pato"]
+[[author]]
+id = "arxiv:2301.01141"
+name = "Xuemin"
+names = ["Xuemin Shen"]
+[[author]]
+id = "arxiv:2301.01141"
+name = "Shen"
+names = []
+[[author]]
+id = "doi:10.1145/3534525"
+name = "darren steeves"
+names = ["Darren Steeves"]

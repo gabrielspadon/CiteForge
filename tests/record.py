@@ -67,7 +67,7 @@ class Recorder(httpx.BaseTransport):
 def main() -> int:
     options = argparse.ArgumentParser(description=__doc__)
     options.add_argument("--roster", type=Path, required=True)
-    options.add_argument("--curated", type=Path, default=Path("data/curated.toml"))
+    options.add_argument("--curated", type=Path, default=Path("tests/golden/curated.toml"))
     options.add_argument("--group", type=Path, default=Path("tests/golden/a2i2.csv"))
     options.add_argument("--fixtures", type=Path, default=FIXTURES / "golden")
     options.add_argument("--work", type=Path, required=True, help="output/, state/ and run/; a fresh one is a cold run")
