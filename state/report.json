@@ -600,6 +600,7 @@
       "group_author": 14,
       "link_proposal": 34,
       "link_refused": 2,
+      "openalex_id_deleted": 1,
       "openalex_id_merged": 1,
       "search_linked": 455,
       "search_missed": 220,
@@ -12919,6 +12920,12 @@
         "doi:10.60692/spkyy-jzb28"
       ],
       [
+        "openalex_id_deleted",
+        "He (4yj_9skAAAAJ)",
+        "A5130012456",
+        ""
+      ],
+      [
         "openalex_id_merged",
         "Rahman (9SrqOewAAAAJ)",
         "A5123477138",
@@ -20414,7 +20421,13 @@
         "orcid": 187
       },
       "removed": [],
-      "renamed": [],
+      "renamed": [
+        [
+          "doi:10.1016/j.atech.2026.102857",
+          "Neethirajan2026-FlocktwinFederation",
+          "Neethirajan2027-FlocktwinFederation"
+        ]
+      ],
       "status": "complete"
     },
     "Oore (cI0dYX4AAAAJ)": {
@@ -20817,7 +20830,7 @@
       },
       "listings": {
         "dblp": 56,
-        "openalex": 50,
+        "openalex": 51,
         "orcid": 24
       },
       "removed": [],
@@ -20986,7 +20999,7 @@
       },
       "listings": {
         "dblp": 61,
-        "openalex": 28,
+        "openalex": 23,
         "orcid": 25
       },
       "removed": [],
@@ -22099,7 +22112,7 @@
     }
   ],
   "run": {
-    "commit": "eace719465afaff36e1db75dee35eb29b30b9a7a",
+    "commit": "95ff7a7d2fecb340eb502a495d206fc00d174cb9",
     "exit_code": 0,
     "min_year": 2020,
     "python": "3.14.4",
@@ -22114,8 +22127,8 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 39,
-      "requests": 39,
+      "ok": 38,
+      "requests": 38,
       "retries": 0,
       "timeouts": 0
     },
@@ -22137,8 +22150,8 @@
       "challenges": 0,
       "down": null,
       "max_retry_after": 0.0,
-      "not_found": 0,
-      "ok": 145,
+      "not_found": 1,
+      "ok": 144,
       "requests": 145,
       "retries": 0,
       "timeouts": 0
