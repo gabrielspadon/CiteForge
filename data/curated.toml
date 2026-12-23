@@ -162,6 +162,16 @@ id = "doi:10.46298/dmtcs.16446"
 field = "number"
 value = "2"
 
+# OpenAlex holds these two without a journal and with two words run together
+[[override]]
+id = "openalex:W3194783257"
+field = "journal"
+value = "World Academy of Science, Engineering and Technology"
+[[override]]
+id = "openalex:W3119082754"
+field = "title"
+value = "Using Extractive Lexicon-based Sentiment Analysis to Enhance Understanding of the Impact of Non-GAAP Measures in Financial Reporting"
+
 # bylines that run two people together, cut one in two, or lost their capitals
 [[author]]
 id = "doi:10.1038/s41398-023-02341-5"
