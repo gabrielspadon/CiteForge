@@ -179,7 +179,10 @@ Each run's `run/report.md` lists the cases held for review with a ready `[[accep
 ## Monthly refresh
 
 `.github/workflows/refresh.yml` runs on the 2nd of each month and opens a
-`data: monthly refresh YYYY-MM` pull request with `run/report.md` as its body. It pushes and opens
+`data: monthly refresh YYYY-MM` pull request with `run/report.md` as its body. When the run was
+complete and the tests pass on that pull request, the workflow merges it. The pull request of a
+partial run stays open and the workflow fails. The runs on the 3rd and 4th repeat the refresh, so a
+complete one replaces the partial data and is merged. It pushes, opens and merges
 the pull request with the `CITEFORGE_BOT_TOKEN` secret, a fine-grained token for this repository
 with contents and pull-request write access, because GitHub runs no workflow on a pull request
 made with `GITHUB_TOKEN`.

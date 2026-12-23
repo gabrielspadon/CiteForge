@@ -2,7 +2,8 @@ name: Monthly refresh
 
 on:
   schedule:
-    - cron: "17 6 2 * *"
+    # the 3rd and 4th repeat it, so a source down on the 2nd does not cost the month; with nothing new they open nothing
+    - cron: "17 6 2-4 * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -12,6 +13,8 @@ on:
 
 permissions:
   contents: read
+  # to read the result of the tests on the data pull request
+  actions: read
 
 concurrency: refresh
 
@@ -57,6 +60,7 @@ jobs:
           retention-days: 90
 
       - name: Open the data pull request
+        id: data
         # an upload that failed above does not cost the month its data
         if: ${{ !cancelled() && steps.build.outcome == 'success' && !inputs.dry_run }}
         env:
@@ -94,6 +98,33 @@ jobs:
           else
             gh pr edit "$branch" --title "$title" --body-file run/report.md
           fi
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # a partial run's pull request stays open: a later complete run replaces its data, or a person merges it
+      - name: Merge a complete refresh once its tests pass
+        if: ${{ !cancelled() && steps.build.outputs.code == '0' && steps.data.outputs.head }}
+        timeout-minutes: 30
+        env:
+          # merged with the bot token, because a merge by GITHUB_TOKEN would not start the tests on main
+          BOT_TOKEN: ${{ secrets.CITEFORGE_BOT_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.data.outputs.branch }}
+          HEAD: ${{ steps.data.outputs.head }}
+        run: |
+          set -euo pipefail
+          result=""
+          for _ in $(seq 80); do
+            result="$(gh run list --workflow tests.yml --event pull_request --commit "$HEAD" --limit 1 \
+              --json status,conclusion --jq '.[] | select(.status == "completed") | .conclusion')" || result=""
+            [ -z "$result" ] || break
+            sleep 20
+          done
+          if [ "$result" != success ]; then
+            echo "::error::the tests on $BRANCH ended as '${result:-not finished}', so its pull request stays open"
+            exit 1
+          fi
+          GH_TOKEN="$BOT_TOKEN" gh pr merge "$BRANCH" --squash --match-head-commit "$HEAD"
 
       # a partial run still opens its pull request above, but a green run hid a whole source being down for a month
       - name: Fail a partial run
