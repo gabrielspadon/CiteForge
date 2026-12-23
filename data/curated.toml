@@ -53,6 +53,12 @@ id = "doi:10.1016/j.pec.2025.108700"
 member = "Evans (NqlOPkMAAAAJ)"
 id = "doi:10.3389/fped.2022.739296"
 
+# the congress abstract of doi:10.1177/02698811211003477, which Crossref files as a proceedings article
+[[reject]]
+member = "*"
+id = "doi:10.1055/s-0039-3403007"
+reason = "conference abstract"
+
 # works whose byline names the member beside an earlier employer, a known co-author or nothing at all
 [[accept]]
 member = "Spadon (bfdGsGUAAAAJ)"

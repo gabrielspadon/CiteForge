@@ -23,6 +23,8 @@ from citeforge.tables import CSL_HOSTS
 
 USER_AGENT = "CiteForge/2.0 (+https://github.com/gabrielspadon/CiteForge)"
 MAX_ATTEMPTS = 4
+# DataCite and arXiv stall for minutes at a time and still answer, only later than 30 s
+READ_TIMEOUT_S = 90.0
 BACKOFF_S = (1.0, 2.0, 4.0)
 MAX_RETRY_AFTER_S = 120.0
 MAX_RETRY_WAIT_S = 300.0
@@ -218,7 +220,7 @@ class Http:
         self._client = httpx.Client(
             transport=transport,
             follow_redirects=False,
-            timeout=httpx.Timeout(30.0, connect=10.0),
+            timeout=httpx.Timeout(READ_TIMEOUT_S, connect=10.0),
             headers={"User-Agent": USER_AGENT},
         )
 

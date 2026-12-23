@@ -14,6 +14,7 @@ from citeforge.http import (
     CIRCUIT_FAILURES,
     HOSTS,
     MAX_RETRY_WAIT_S,
+    READ_TIMEOUT_S,
     USER_AGENT,
     Http,
     _parse_retry_after,
@@ -350,3 +351,10 @@ def test_failure_counters_and_a_challenge_without_an_html_type(clock: FakeClock)
     assert http.get(CROSSREF, "/works").reason == "challenge"
     stats = http.stats()["api.crossref.org"]
     assert (stats["5xx"], stats["429"], stats["challenges"], stats["requests"], stats["ok"]) == (1, 1, 1, 3, 0)
+
+
+def test_a_slow_reply_is_waited_for_and_a_dead_connection_is_not(clock: FakeClock) -> None:
+    handle, seen = sequence(json_response({}))
+    make_http(handle, clock).get(CROSSREF, "/works")
+    timeout = seen[0].extensions["timeout"]
+    assert (timeout["read"], timeout["connect"]) == (READ_TIMEOUT_S, 10.0)
