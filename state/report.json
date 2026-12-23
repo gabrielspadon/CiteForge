@@ -1,7 +1,7 @@
 {
   "coverage": {
     "claimed": 1518,
-    "emitted": 1416,
+    "emitted": 1421,
     "items": [
       {
         "id": "doi:10.1093/nar/gkz935",
@@ -26,12 +26,6 @@
         "member": "Blustein (7g6iU9QAAAAJ)",
         "reason": "reject:out_of_window",
         "title": "Automatically generated hypertext versions of scholarly articles and their evaluation"
-      },
-      {
-        "id": "doi:10.1080/09537287.2019.1631458",
-        "member": "Bordeleau (8Bug6mIAAAAJ)",
-        "reason": "review:orcid_affil_contra",
-        "title": "Business intelligence and analytics value creation in Industry 4.0: a multiple case study in manufacturing medium enterprises"
       },
       {
         "id": "",
@@ -226,12 +220,6 @@
         "title": "Statistical and functional convergence of common and rare variant risk for autism spectrum disorders at chromosome 16p"
       },
       {
-        "id": "doi:10.1177/02698811211003477",
-        "member": "Mattheisen (uhlDFm4AAAAJ)",
-        "reason": "review:orcid_affil_contra",
-        "title": "Antipsychotics in routine treatment are minor contributors to QT prolongation compared to genetics and age"
-      },
-      {
         "id": "",
         "member": "Matwin (rCoJeuYAAAAJ)",
         "reason": "no_identifier",
@@ -248,12 +236,6 @@
         "member": "Matwin (rCoJeuYAAAAJ)",
         "reason": "no_identifier",
         "title": "Implicit Class-Conditioned Domain Alignment for Unsupervised Domain Adaptation"
-      },
-      {
-        "id": "",
-        "member": "Matwin (rCoJeuYAAAAJ)",
-        "reason": "review:no_registry",
-        "title": "From Token Imbalance to Balanced Routing: An ELBO-Regularized Probabilistic Framework for Contrastive Multimodal Learning"
       },
       {
         "id": "",
@@ -419,12 +401,6 @@
       },
       {
         "id": "",
-        "member": "Rosborough (kG4oQmsAAAAJ)",
-        "reason": "review:no_registry",
-        "title": "If a machine could talk, we would not understand it : Canadian innovation and the copyright act’s TPM interoperability framework"
-      },
-      {
-        "id": "",
         "member": "Rudzicz (elXOB1sAAAAJ)",
         "reason": "search_missed",
         "title": "Multimedia Information Retrieval of Broadcast News"
@@ -563,12 +539,6 @@
       },
       {
         "id": "",
-        "member": "Rudzicz (elXOB1sAAAAJ)",
-        "reason": "review:no_registry",
-        "title": "Natural Language Processing, Wearables, and Their Combination in Healthcare: Opportunities, Challenges, and Considerations"
-      },
-      {
-        "id": "",
         "member": "Sajjad (t3BH6NkAAAAJ)",
         "reason": "no_identifier",
         "title": "DISCOVERING LATENT CONCEPTS LEARNED IN BERT"
@@ -621,14 +591,14 @@
   "events": {
     "counts": {
       "author_affiliation_dropped": 32,
-      "author_repeat_dropped": 1462,
+      "author_repeat_dropped": 1463,
       "crosswalk_rejected": 2,
       "doi_dead": 3,
-      "doi_detached": 52,
+      "doi_detached": 53,
       "doi_review": 9,
-      "fuzzy_link": 434,
+      "fuzzy_link": 440,
       "group_author": 14,
-      "link_proposal": 39,
+      "link_proposal": 34,
       "link_refused": 2,
       "openalex_id_merged": 1,
       "search_linked": 455,
@@ -8860,6 +8830,12 @@
         "author_repeat_dropped",
         null,
         "doi:10.1038/s41398-023-02341-5",
+        "Carolin Fremer"
+      ],
+      [
+        "author_repeat_dropped",
+        null,
+        "doi:10.1038/s41398-023-02341-5",
         "Cesare Porcelli"
       ],
       [
@@ -9860,6 +9836,12 @@
       ],
       [
         "doi_detached",
+        "Rajendran (-novlhIAAAAJ)",
+        "doi:10.1039/d4dd00024b/v2/response1",
+        "Author response for \"Learning conditional policies for crystal design using offline reinforcement learning\" | Author response for \"Learning conditional policies for crystal design using offline reinforcement learning\""
+      ],
+      [
+        "doi_detached",
         "Rau-Chaplin (-PvfVhgAAAAJ)",
         "doi:10.20906/cps/cba2018-1099",
         "Reinsurance Analytics Using Serial and Parallel Computation on the Multiobjective Evolutionary Algorithm SPEA2 | Reinsurance Analytics Using Serial and Parallel Computation on the Multiobjective Evolutionary Algorithm SPEA2"
@@ -10647,6 +10629,12 @@
       [
         "fuzzy_link",
         null,
+        "arxiv:2110.15724",
+        "doi:10.18653/v1/2021.nlp4convai-1.16"
+      ],
+      [
+        "fuzzy_link",
+        null,
         "arxiv:2111.12204",
         "doi:10.1007/s10664-021-10113-2"
       ],
@@ -11403,6 +11391,12 @@
       [
         "fuzzy_link",
         null,
+        "arxiv:2408.09235",
+        "doi:10.18653/v1/2025.winlp-main.37"
+      ],
+      [
+        "fuzzy_link",
+        null,
         "arxiv:2408.10411",
         "dblp:conf/icml/RizwanRW025"
       ],
@@ -11513,6 +11507,12 @@
         null,
         "arxiv:2503.08542",
         "doi:10.32388/b69sky"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "arxiv:2503.14555",
+        "dblp:conf/iclr/SudhakarNRLRC25"
       ],
       [
         "fuzzy_link",
@@ -12009,8 +12009,8 @@
       [
         "fuzzy_link",
         null,
-        "doi:10.2139/ssrn.4939071",
-        "doi:10.2139/ssrn.4942608"
+        "doi:10.2139/ssrn.4942608",
+        "doi:10.3390/su162310400"
       ],
       [
         "fuzzy_link",
@@ -12297,6 +12297,12 @@
       [
         "fuzzy_link",
         null,
+        "openalex:W2996972019",
+        "doi:10.1609/aaai.v34i04.5995"
+      ],
+      [
+        "fuzzy_link",
+        null,
         "openalex:W2998624814",
         "dblp:conf/graphicsinterface/Reilly18"
       ],
@@ -12417,6 +12423,12 @@
       [
         "fuzzy_link",
         null,
+        "openalex:W4402935026",
+        "doi:10.1039/d4dd00024b/v2/response1"
+      ],
+      [
+        "fuzzy_link",
+        null,
         "openalex:W4403546804",
         "doi:10.9734/arjass/2024/v22i11586"
       ],
@@ -12479,6 +12491,12 @@
         null,
         "openalex:W7235823694",
         "dblp:conf/iclr/SaqurKKLHR25"
+      ],
+      [
+        "fuzzy_link",
+        null,
+        "openalex:W7235824802",
+        "dblp:conf/uai/ZhaoPXCR23"
       ],
       [
         "fuzzy_link",
@@ -12789,20 +12807,8 @@
       [
         "link_proposal",
         null,
-        "arxiv:2404.05071",
-        "doi:10.21437/interspeech.2025-2378 ratio=0.87"
-      ],
-      [
-        "link_proposal",
-        null,
         "arxiv:2404.15667",
         "doi:10.5281/zenodo.10468316 ratio=0.92"
-      ],
-      [
-        "link_proposal",
-        null,
-        "arxiv:2406.01966",
-        "doi:10.1145/3708523 abstract=0.44"
       ],
       [
         "link_proposal",
@@ -12825,12 +12831,6 @@
       [
         "link_proposal",
         null,
-        "doi:10.20944/preprints202608.1751.v1",
-        "doi:10.1016/j.psj.2026.107957 ratio=0.92"
-      ],
-      [
-        "link_proposal",
-        null,
         "doi:10.21203/rs.3.rs-130813/v1",
         "doi:10.21203/rs.3.rs-1332173/v1 ratio=0.85"
       ],
@@ -12839,18 +12839,6 @@
         null,
         "doi:10.21203/rs.3.rs-1891162/v1",
         "doi:10.3390/electronics11234007 abstract=0.45"
-      ],
-      [
-        "link_proposal",
-        null,
-        "doi:10.2139/ssrn.4939071",
-        "doi:10.3390/su162310400 ratio=0.89"
-      ],
-      [
-        "link_proposal",
-        null,
-        "doi:10.2139/ssrn.4942608",
-        "doi:10.3390/su162310400 ratio=0.89"
       ],
       [
         "link_proposal",
@@ -12982,7 +12970,7 @@
         "search_linked",
         "Brandt (OMA_KjcAAAAJ)",
         "orcidwork:0000-0002-1294-9710/141842834",
-        "listed arxiv:2203.08966"
+        "listed doi:10.3390/math14091403"
       ],
       [
         "search_linked",
@@ -17089,13 +17077,14 @@
     "chapter_of:doi:10.1093/oso/9780192869364.001.0001": 12,
     "chapter_of:doi:10.1093/oso/9780198828044.001.0001": 11,
     "chapter_of:doi:10.1201/9781003598039": 12,
+    "curated:conference abstract": 1,
     "kind:abstract": 42,
     "kind:dataset": 49,
     "kind:editorial": 22,
     "kind:front_matter": 35,
     "kind:notice": 17,
     "kind:other": 119,
-    "kind:peer_review": 2,
+    "kind:peer_review": 3,
     "kind:proceedings": 15,
     "kind:software": 10
   },
@@ -17307,6 +17296,11 @@
         "detail": "Parenting Styles as Predictors of Adolescents’ Susceptibility to Peer Pressure in Secondary Schools in Anambra State, Nigeria | Parenting Styles as Predictors of Adolescents’ Susceptibility to Peer Pressure in Secondary Schools in Anambra State, Nigeria",
         "id": "doi:10.9734/arjass/2024/v22i11586",
         "member": "Orji (-1cHtBQAAAAJ)"
+      },
+      {
+        "detail": "Author response for \"Learning conditional policies for crystal design using offline reinforcement learning\" | Author response for \"Learning conditional policies for crystal design using offline reinforcement learning\"",
+        "id": "doi:10.1039/d4dd00024b/v2/response1",
+        "member": "Rajendran (-novlhIAAAAJ)"
       },
       {
         "detail": "Reinsurance Analytics Using Serial and Parallel Computation on the Multiobjective Evolutionary Algorithm SPEA2 | Reinsurance Analytics Using Serial and Parallel Computation on the Multiobjective Evolutionary Algorithm SPEA2",
@@ -17918,6 +17912,11 @@
       {
         "detail": "dblp:conf/iclr/SharmaCKTF22",
         "id": "arxiv:2110.12301",
+        "member": null
+      },
+      {
+        "detail": "doi:10.18653/v1/2021.nlp4convai-1.16",
+        "id": "arxiv:2110.15724",
         "member": null
       },
       {
@@ -18551,6 +18550,11 @@
         "member": null
       },
       {
+        "detail": "doi:10.18653/v1/2025.winlp-main.37",
+        "id": "arxiv:2408.09235",
+        "member": null
+      },
+      {
         "detail": "dblp:conf/icml/RizwanRW025",
         "id": "arxiv:2408.10411",
         "member": null
@@ -18643,6 +18647,11 @@
       {
         "detail": "doi:10.32388/b69sky",
         "id": "arxiv:2503.08542",
+        "member": null
+      },
+      {
+        "detail": "dblp:conf/iclr/SudhakarNRLRC25",
+        "id": "arxiv:2503.14555",
         "member": null
       },
       {
@@ -19056,8 +19065,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.2139/ssrn.4942608",
-        "id": "doi:10.2139/ssrn.4939071",
+        "detail": "doi:10.3390/su162310400",
+        "id": "doi:10.2139/ssrn.4942608",
         "member": null
       },
       {
@@ -19296,6 +19305,11 @@
         "member": null
       },
       {
+        "detail": "doi:10.1609/aaai.v34i04.5995",
+        "id": "openalex:W2996972019",
+        "member": null
+      },
+      {
         "detail": "dblp:conf/graphicsinterface/Reilly18",
         "id": "openalex:W2998624814",
         "member": null
@@ -19396,6 +19410,11 @@
         "member": null
       },
       {
+        "detail": "doi:10.1039/d4dd00024b/v2/response1",
+        "id": "openalex:W4402935026",
+        "member": null
+      },
+      {
         "detail": "doi:10.9734/arjass/2024/v22i11586",
         "id": "openalex:W4403546804",
         "member": null
@@ -19448,6 +19467,11 @@
       {
         "detail": "dblp:conf/iclr/SaqurKKLHR25",
         "id": "openalex:W7235823694",
+        "member": null
+      },
+      {
+        "detail": "dblp:conf/uai/ZhaoPXCR23",
+        "id": "openalex:W7235824802",
         "member": null
       },
       {
@@ -19638,18 +19662,8 @@
         "member": null
       },
       {
-        "detail": "doi:10.21437/interspeech.2025-2378 ratio=0.87",
-        "id": "arxiv:2404.05071",
-        "member": null
-      },
-      {
         "detail": "doi:10.5281/zenodo.10468316 ratio=0.92",
         "id": "arxiv:2404.15667",
-        "member": null
-      },
-      {
-        "detail": "doi:10.1145/3708523 abstract=0.44",
-        "id": "arxiv:2406.01966",
         "member": null
       },
       {
@@ -19668,11 +19682,6 @@
         "member": null
       },
       {
-        "detail": "doi:10.1016/j.psj.2026.107957 ratio=0.92",
-        "id": "doi:10.20944/preprints202608.1751.v1",
-        "member": null
-      },
-      {
         "detail": "doi:10.21203/rs.3.rs-1332173/v1 ratio=0.85",
         "id": "doi:10.21203/rs.3.rs-130813/v1",
         "member": null
@@ -19680,16 +19689,6 @@
       {
         "detail": "doi:10.3390/electronics11234007 abstract=0.45",
         "id": "doi:10.21203/rs.3.rs-1891162/v1",
-        "member": null
-      },
-      {
-        "detail": "doi:10.3390/su162310400 ratio=0.89",
-        "id": "doi:10.2139/ssrn.4939071",
-        "member": null
-      },
-      {
-        "detail": "doi:10.3390/su162310400 ratio=0.89",
-        "id": "doi:10.2139/ssrn.4942608",
         "member": null
       },
       {
@@ -19810,10 +19809,16 @@
     "Beiko (OmUy3vUAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 18,
+        "curated": 1,
         "openalex_affil": 15,
         "orcid_claim": 7
       },
-      "added": [],
+      "added": [
+        [
+          "doi:10.1109/oceans55160.2024.10753699",
+          "Sonnichsen2024-TowardsAutomated"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -19875,10 +19880,20 @@
     "Bordeleau (8Bug6mIAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 2,
+        "curated": 2,
         "dblp_listed": 4,
         "orcid_claim": 1
       },
-      "added": [],
+      "added": [
+        [
+          "doi:10.1080/09537287.2019.1631458",
+          "Bordeleau2020-BusinessIntelligence"
+        ],
+        [
+          "doi:10.2139/ssrn.4705701",
+          "Bordeleau2024-NavigatingSupply"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -19896,7 +19911,7 @@
     "Brandt (OMA_KjcAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 13,
-        "dblp_listed": 2
+        "dblp_listed": 1
       },
       "added": [],
       "fetch": {
@@ -19909,7 +19924,12 @@
         "openalex": 18,
         "orcid": 24
       },
-      "removed": [],
+      "removed": [
+        [
+          "arxiv:2203.08966",
+          "merged_into:doi:10.3390/math14091403"
+        ]
+      ],
       "renamed": [],
       "status": "complete"
     },
@@ -19932,7 +19952,7 @@
     "Brooks (42-3005)": {
       "accepted_by_rule": {
         "authorship_orcid": 2,
-        "dblp_listed": 9
+        "dblp_listed": 7
       },
       "added": [],
       "fetch": {
@@ -19944,7 +19964,16 @@
         "dblp": 17,
         "openalex": 15
       },
-      "removed": [],
+      "removed": [
+        [
+          "arxiv:2307.03820",
+          "curated"
+        ],
+        [
+          "doi:10.1016/j.robot.2020.103536",
+          "curated"
+        ]
+      ],
       "renamed": [],
       "status": "complete"
     },
@@ -20001,12 +20030,21 @@
     "Evans (NqlOPkMAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 63,
-        "curated": 1,
+        "curated": 3,
         "dblp_listed": 14,
         "openalex_affil": 40,
         "openalex_coauthor": 2
       },
-      "added": [],
+      "added": [
+        [
+          "doi:10.1016/j.pec.2025.108700",
+          "Zhang2025-ImpactPatient"
+        ],
+        [
+          "doi:10.3389/fped.2022.739296",
+          "Liu2022-DevelopmentEvaluation"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20171,11 +20209,21 @@
     "Keselj (uDKsmuIAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 4,
+        "curated": 2,
         "dblp_listed": 7,
         "openalex_affil": 9,
         "orcid_claim": 1
       },
-      "added": [],
+      "added": [
+        [
+          "doi:10.5753/eniac.2026.31064",
+          "Assaoka2026-UnitedExperts"
+        ],
+        [
+          "openalex:W3119082754",
+          "Taylor2020-ExtractiveLexicon"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20278,7 +20326,7 @@
     "Malloch (iQa0leoAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 11,
-        "dblp_listed": 11,
+        "dblp_listed": 10,
         "openalex_affil": 1
       },
       "added": [],
@@ -20292,7 +20340,12 @@
         "openalex": 28,
         "orcid": 29
       },
-      "removed": [],
+      "removed": [
+        [
+          "arxiv:2208.14842",
+          "merged_into:doi:10.1007/978-3-031-20212-4_9"
+        ]
+      ],
       "renamed": [],
       "status": "complete"
     },
@@ -20316,11 +20369,17 @@
     "Mattheisen (uhlDFm4AAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 19,
+        "curated": 1,
         "openalex_affil": 17,
         "openalex_coauthor": 3,
         "orcid_claim": 67
       },
-      "added": [],
+      "added": [
+        [
+          "doi:10.1177/02698811211003477",
+          "Hommers2021-AntipsychoticsRoutine"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20338,11 +20397,21 @@
     "Matwin (rCoJeuYAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 47,
+        "curated": 2,
         "dblp_listed": 28,
         "openalex_affil": 8,
         "orcid_claim": 13
       },
-      "added": [],
+      "added": [
+        [
+          "openalex:W3194783257",
+          "Eljabu2021-DestinationPort"
+        ],
+        [
+          "openalex:W7238606275",
+          "Naderi2026-TokenImbalance"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20371,10 +20440,16 @@
     "Milios (ME8aQywAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 11,
+        "curated": 1,
         "dblp_listed": 44,
         "openalex_affil": 9
       },
-      "added": [],
+      "added": [
+        [
+          "doi:10.5753/eniac.2026.31064",
+          "Assaoka2026-UnitedExperts"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20391,12 +20466,22 @@
     },
     "Neethirajan (8VZwF0sAAAAJ)": {
       "accepted_by_rule": {
-        "authorship_orcid": 81,
+        "authorship_orcid": 79,
+        "curated": 2,
         "dblp_listed": 7,
-        "openalex_affil": 12,
+        "openalex_affil": 11,
         "orcid_claim": 22
       },
-      "added": [],
+      "added": [
+        [
+          "doi:10.19080/aaps.2024.02.555595",
+          "Neethirajan2024-TwinFarmsNexus"
+        ],
+        [
+          "doi:10.2139/ssrn.7557261",
+          "Neethirajan2026-ProductivityIs"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20407,14 +20492,27 @@
         "openalex": 158,
         "orcid": 187
       },
-      "removed": [],
+      "removed": [
+        [
+          "doi:10.20944/preprints202608.1751.v1",
+          "merged_into:doi:10.1016/j.psj.2026.107957"
+        ],
+        [
+          "doi:10.2139/ssrn.4939071",
+          "merged_into:doi:10.3390/su162310400"
+        ],
+        [
+          "doi:10.36227/techrxiv.176799453.31084391/v1",
+          "merged_into:doi:10.1109/access.2026.3688544"
+        ]
+      ],
       "renamed": [],
       "status": "complete"
     },
     "Oore (cI0dYX4AAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 16,
-        "dblp_listed": 25,
+        "dblp_listed": 24,
         "openalex_affil": 1,
         "orcid_claim": 4
       },
@@ -20429,7 +20527,12 @@
         "openalex": 61,
         "orcid": 51
       },
-      "removed": [],
+      "removed": [
+        [
+          "arxiv:2404.05071",
+          "merged_into:doi:10.21437/interspeech.2025-2378"
+        ]
+      ],
       "renamed": [],
       "status": "complete"
     },
@@ -20481,12 +20584,18 @@
     "Poitras (TNaVSQwAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 11,
+        "curated": 1,
         "dblp_listed": 4,
         "openalex_affil": 20,
         "openalex_coauthor": 2,
         "orcid_claim": 1
       },
-      "added": [],
+      "added": [
+        [
+          "doi:10.58680/vm202231779",
+          "Nelson2022-InsightsMaking"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20523,24 +20632,45 @@
     },
     "Rajendran (-novlhIAAAAJ)": {
       "accepted_by_rule": {
-        "dblp_listed": 23
+        "dblp_listed": 23,
+        "openalex_affil": 2
       },
-      "added": [],
+      "added": [
+        [
+          "arxiv:2612.00694",
+          "Jayakody2026-InstabilityMeta"
+        ],
+        [
+          "doi:10.18653/v1/2021.nlp4convai-1.16",
+          "Rajendran2021-LearningLearn"
+        ],
+        [
+          "doi:10.7302/2797",
+          "Rajendran2021-EndEndLearning"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
+        "openalex": "ok",
         "orcid": "ok"
       },
       "listings": {
-        "dblp": 43
+        "dblp": 43,
+        "openalex": 33
       },
-      "removed": [],
+      "removed": [
+        [
+          "arxiv:2110.15724",
+          "merged_into:doi:10.18653/v1/2021.nlp4convai-1.16"
+        ]
+      ],
       "renamed": [],
       "status": "complete"
     },
     "Ralph (oRBuFa0AAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 16,
-        "dblp_listed": 23,
+        "dblp_listed": 22,
         "openalex_affil": 2,
         "openalex_coauthor": 1
       },
@@ -20555,7 +20685,12 @@
         "openalex": 70,
         "orcid": 24
       },
-      "removed": [],
+      "removed": [
+        [
+          "arxiv:2406.01966",
+          "merged_into:doi:10.1145/3708523"
+        ]
+      ],
       "renamed": [],
       "status": "complete"
     },
@@ -20581,7 +20716,7 @@
     "Reilly (fZ56s2EAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 15,
-        "dblp_listed": 13,
+        "dblp_listed": 12,
         "openalex_affil": 2
       },
       "added": [],
@@ -20595,17 +20730,28 @@
         "openalex": 39,
         "orcid": 21
       },
-      "removed": [],
+      "removed": [
+        [
+          "arxiv:2208.14842",
+          "merged_into:doi:10.1007/978-3-031-20212-4_9"
+        ]
+      ],
       "renamed": [],
       "status": "complete"
     },
     "Rosborough (kG4oQmsAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 5,
+        "curated": 1,
         "openalex_affil": 7,
         "orcid_claim": 2
       },
-      "added": [],
+      "added": [
+        [
+          "openalex:W3170355996",
+          "Rosborough2021-IfMachineCould"
+        ]
+      ],
       "fetch": {
         "openalex": "ok",
         "orcid": "ok"
@@ -20621,12 +20767,18 @@
     "Rudzicz (elXOB1sAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 18,
+        "curated": 1,
         "dblp_listed": 107,
         "openalex_affil": 35,
         "openalex_coauthor": 2,
         "orcid_claim": 12
       },
-      "added": [],
+      "added": [
+        [
+          "openalex:W3035260089",
+          "Rudzicz2020-NaturalLanguage"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20645,9 +20797,30 @@
       "accepted_by_rule": {
         "authorship_orcid": 18,
         "dblp_listed": 55,
-        "openalex_affil": 3
+        "openalex_affil": 7
       },
-      "added": [],
+      "added": [
+        [
+          "doi:10.18653/v1/2025.winlp-main.37",
+          "Badshah2025-ReferenceGuided"
+        ],
+        [
+          "doi:10.18653/v1/2026.abjadnlp-1.68",
+          "Ezzini2026-AbjadgenevalAbjad"
+        ],
+        [
+          "doi:10.18653/v1/2026.abjadnlp-1.69",
+          "Abudalfa2026-AbjadauthoridAuthorship"
+        ],
+        [
+          "doi:10.18653/v1/2026.abjadnlp-1.70",
+          "Abudalfa2026-AbjadstyletransferAuthorship"
+        ],
+        [
+          "doi:10.18653/v1/2026.starsem-conference.30",
+          "Sadr2026-ZipQuantifying"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20655,10 +20828,15 @@
       },
       "listings": {
         "dblp": 133,
-        "openalex": 81,
+        "openalex": 90,
         "orcid": 67
       },
-      "removed": [],
+      "removed": [
+        [
+          "arxiv:2408.09235",
+          "merged_into:doi:10.18653/v1/2025.winlp-main.37"
+        ]
+      ],
       "renamed": [],
       "status": "complete"
     },
@@ -20728,7 +20906,7 @@
     "Sharma (VHjAIe8AAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 31,
-        "dblp_listed": 25,
+        "dblp_listed": 24,
         "openalex_affil": 4,
         "orcid_claim": 1
       },
@@ -20743,7 +20921,12 @@
         "openalex": 79,
         "orcid": 41
       },
-      "removed": [],
+      "removed": [
+        [
+          "arxiv:2401.17967",
+          "merged_into:doi:10.1109/saner67736.2026.00067"
+        ]
+      ],
       "renamed": [],
       "status": "complete"
     },
@@ -20793,10 +20976,16 @@
     "Spadon (bfdGsGUAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 16,
+        "curated": 1,
         "dblp_listed": 18,
         "openalex_affil": 3
       },
-      "added": [],
+      "added": [
+        [
+          "arxiv:2612.29946",
+          "Nubah2026-MachineLearning"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -20920,10 +21109,16 @@
     "Wilde (lkAmFEEAAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 19,
+        "curated": 1,
         "dblp_listed": 5,
         "openalex_affil": 1
       },
-      "added": [],
+      "added": [
+        [
+          "arxiv:2612.25613",
+          "Kalavadia2026-SampleEfficient"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21001,10 +21196,16 @@
     "Zincir-Heywood (F9nG0F4AAAAJ)": {
       "accepted_by_rule": {
         "authorship_orcid": 11,
+        "curated": 1,
         "dblp_listed": 57,
         "openalex_affil": 14
       },
-      "added": [],
+      "added": [
+        [
+          "doi:10.26108/5r8b-js35",
+          "ONeill2026-HardwareAccelerated"
+        ]
+      ],
       "fetch": {
         "dblp": "ok",
         "openalex": "ok",
@@ -21033,17 +21234,6 @@
       "title": "A First-Order Variable Metric Method Invariant to Strictly Increasing Function Value Transformations"
     },
     {
-      "accept": "[[accept]]\nmember = \"Beiko (OmUy3vUAAAAJ)\"\nid = \"doi:10.1109/oceans55160.2024.10753699\"",
-      "evidence": [
-        "Dartmouth Ocean Technologies,Dartmouth,Canada"
-      ],
-      "id": "doi:10.1109/oceans55160.2024.10753699",
-      "member": "Beiko (OmUy3vUAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Beiko (OmUy3vUAAAAJ)\"\nid = \"doi:10.1109/oceans55160.2024.10753699\"",
-      "rule": "openalex_only",
-      "title": "Towards an Automated, In-Situ Environmental DNA Sensor for Detection of Marine Species"
-    },
-    {
       "accept": "[[accept]]\nmember = \"Beiko (OmUy3vUAAAAJ)\"\nid = \"openalex:W3031400240\"",
       "evidence": [
         "openalex"
@@ -21055,30 +21245,6 @@
       "title": "Microbiome analysis: methods and protocols"
     },
     {
-      "accept": "[[accept]]\nmember = \"Bordeleau (8Bug6mIAAAAJ)\"\nid = \"doi:10.1080/09537287.2019.1631458\"",
-      "evidence": [
-        "Business School, Université de Sherbrooke, Sherbrooke, Canada"
-      ],
-      "id": "doi:10.1080/09537287.2019.1631458",
-      "member": "Bordeleau (8Bug6mIAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Bordeleau (8Bug6mIAAAAJ)\"\nid = \"doi:10.1080/09537287.2019.1631458\"",
-      "rule": "orcid_affil_contra",
-      "title": "Business intelligence and analytics value creation in Industry 4.0: a multiple case study in manufacturing medium enterprises"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Bordeleau (8Bug6mIAAAAJ)\"\nid = \"doi:10.2139/ssrn.4705701\"",
-      "evidence": [
-        "TU Bergakademie Freiberg",
-        "Technical University of Bergakademie Freiberg",
-        "https://ror.org/031vc2293"
-      ],
-      "id": "doi:10.2139/ssrn.4705701",
-      "member": "Bordeleau (8Bug6mIAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Bordeleau (8Bug6mIAAAAJ)\"\nid = \"doi:10.2139/ssrn.4705701\"",
-      "rule": "openalex_only",
-      "title": "Navigating Supply Chain Disruptions in a Pandemic Context: The Role of Exploitation and Exploration Organizational Learning in Data Value Creation"
-    },
-    {
       "accept": "[[accept]]\nmember = \"DeGagne (245-3040)\"\nid = \"openalex:W3015000389\"",
       "evidence": [
         "openalex"
@@ -21088,46 +21254,6 @@
       "reject": "[[reject]]\nmember = \"DeGagne (245-3040)\"\nid = \"openalex:W3015000389\"",
       "rule": "no_registry",
       "title": "Network Reliability, Simplicial Complexes, and Polynomial Roots"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Evans (NqlOPkMAAAAJ)\"\nid = \"doi:10.1001/jamahealthforum.2025.1223\"",
-      "evidence": [
-        "New York–Presbyterian Hospital, New York",
-        "NewYork–Presbyterian Hospital",
-        "https://ror.org/03gzbrs57"
-      ],
-      "id": "doi:10.1001/jamahealthforum.2025.1223",
-      "member": "Evans (NqlOPkMAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Evans (NqlOPkMAAAAJ)\"\nid = \"doi:10.1001/jamahealthforum.2025.1223\"",
-      "rule": "openalex_only",
-      "title": "Strengthening Patient Experience Measurement and Improvement"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Evans (NqlOPkMAAAAJ)\"\nid = \"doi:10.1056/cat.23.0313\"",
-      "evidence": [
-        "NewYork–Presbyterian Hospital",
-        "Senior Vice President and Chief Experience Officer, NewYork-Presbyterian Hospital, New York, New York , USA",
-        "https://ror.org/03gzbrs57"
-      ],
-      "id": "doi:10.1056/cat.23.0313",
-      "member": "Evans (NqlOPkMAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Evans (NqlOPkMAAAAJ)\"\nid = \"doi:10.1056/cat.23.0313\"",
-      "rule": "openalex_only",
-      "title": "Virtual Nursing to Improve Patient and Team Member Experiences at NewYork-Presbyterian Hospital"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Evans (NqlOPkMAAAAJ)\"\nid = \"doi:10.1111/1475-6773.14245\"",
-      "evidence": [
-        "New York-Presbyterian Hospital, New York, New York, USA",
-        "New York‐Presbyterian Hospital New York New York USA",
-        "NewYork–Presbyterian Hospital",
-        "https://ror.org/03gzbrs57"
-      ],
-      "id": "doi:10.1111/1475-6773.14245",
-      "member": "Evans (NqlOPkMAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Evans (NqlOPkMAAAAJ)\"\nid = \"doi:10.1111/1475-6773.14245\"",
-      "rule": "openalex_only",
-      "title": "Assessing an innovative method to promote learning from patient narratives: Findings from a field experiment in ambulatory care"
     },
     {
       "accept": "[[accept]]\nmember = \"Evans (NqlOPkMAAAAJ)\"\nid = \"doi:10.1201/9780429351693-13\"",
@@ -21187,30 +21313,6 @@
       "reject": "[[reject]]\nmember = \"He (4yj_9skAAAAJ)\"\nid = \"doi:10.2991/978-94-6463-368-9_14\"",
       "rule": "openalex_only",
       "title": "Optimal Allocation of Human Resources in Gerontological Educational Institutions Based on Temporal Data Model and Its Algorithm Implementation"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Keselj (uDKsmuIAAAAJ)\"\nid = \"doi:10.5753/eniac.2026.31064\"",
-      "evidence": [
-        "UNIFESP",
-        "Universidade Federal de São Paulo",
-        "https://ror.org/02k5swt12"
-      ],
-      "id": "doi:10.5753/eniac.2026.31064",
-      "member": "Keselj (uDKsmuIAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Keselj (uDKsmuIAAAAJ)\"\nid = \"doi:10.5753/eniac.2026.31064\"",
-      "rule": "openalex_only",
-      "title": "United Experts: Efficient Multi-Task Sentiment Analysis in Portuguese via Model Merging"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Keselj (uDKsmuIAAAAJ)\"\nid = \"openalex:W3119082754\"",
-      "evidence": [
-        "openalex"
-      ],
-      "id": "openalex:W3119082754",
-      "member": "Keselj (uDKsmuIAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Keselj (uDKsmuIAAAAJ)\"\nid = \"openalex:W3119082754\"",
-      "rule": "no_registry",
-      "title": "Using Extractive Lexicon-based Sentiment Analysis to Enhance Understanding ofthe Impact of Non-GAAP Measures in Financial Reporting"
     },
     {
       "accept": "[[accept]]\nmember = \"Keselj (uDKsmuIAAAAJ)\"\nid = \"openalex:W7130484108\"",
@@ -21283,30 +21385,6 @@
       "title": "A COMPARISON OF LETTER-TO-SOUND CONVERSION TECHNIQUES FOR ENGLISH TEXT-TO-SPEECH SYNTHESIS"
     },
     {
-      "accept": "[[accept]]\nmember = \"Mattheisen (uhlDFm4AAAAJ)\"\nid = \"doi:10.1055/s-0039-3403007\"",
-      "evidence": [
-        "Universitätsklinikum Würzburg",
-        "Universitätsklinikum Würzburg, Zentrum für Psychische Gesundheit, Germany",
-        "https://ror.org/03pvr2g57"
-      ],
-      "id": "doi:10.1055/s-0039-3403007",
-      "member": "Mattheisen (uhlDFm4AAAAJ)",
-      "reject": "[[reject]]\nmember = \"Mattheisen (uhlDFm4AAAAJ)\"\nid = \"doi:10.1055/s-0039-3403007\"",
-      "rule": "openalex_only",
-      "title": "Antipsychotics in routine treatment are minor contributors to QTc prolongation compared to genetics and age"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Mattheisen (uhlDFm4AAAAJ)\"\nid = \"doi:10.1177/02698811211003477\"",
-      "evidence": [
-        "Center for Mental Health, University Hospital of Würzburg, Würzburg, Germany"
-      ],
-      "id": "doi:10.1177/02698811211003477",
-      "member": "Mattheisen (uhlDFm4AAAAJ)",
-      "reject": "[[reject]]\nmember = \"Mattheisen (uhlDFm4AAAAJ)\"\nid = \"doi:10.1177/02698811211003477\"",
-      "rule": "orcid_affil_contra",
-      "title": "Antipsychotics in routine treatment are minor contributors to QT prolongation compared to genetics and age"
-    },
-    {
       "accept": "[[accept]]\nmember = \"Mattheisen (uhlDFm4AAAAJ)\"\nid = \"doi:10.1530/ey.17.15.18\"",
       "evidence": [],
       "id": "doi:10.1530/ey.17.15.18",
@@ -21314,28 +21392,6 @@
       "reject": "[[reject]]\nmember = \"Mattheisen (uhlDFm4AAAAJ)\"\nid = \"doi:10.1530/ey.17.15.18\"",
       "rule": "openalex_only",
       "title": "Genome-wide association study identifies eight risk loci and implicates metabo-psychiatric origins for anorexia nervosa"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Matwin (rCoJeuYAAAAJ)\"\nid = \"openalex:W3194783257\"",
-      "evidence": [
-        "openalex"
-      ],
-      "id": "openalex:W3194783257",
-      "member": "Matwin (rCoJeuYAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Matwin (rCoJeuYAAAAJ)\"\nid = \"openalex:W3194783257\"",
-      "rule": "no_registry",
-      "title": "Destination Port Detection for Vessels: An Analytic Tool for Optimizing Port Authorities Resources"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Matwin (rCoJeuYAAAAJ)\"\nid = \"openalex:W7238606275\"",
-      "evidence": [
-        "openalex"
-      ],
-      "id": "openalex:W7238606275",
-      "member": "Matwin (rCoJeuYAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Matwin (rCoJeuYAAAAJ)\"\nid = \"openalex:W7238606275\"",
-      "rule": "no_registry",
-      "title": "From Token Imbalance to Balanced Routing: An ELBO-Regularized Probabilistic Framework for Contrastive Multimodal Learning"
     },
     {
       "accept": "[[accept]]\nmember = \"Milios (ME8aQywAAAAJ)\"\nid = \"doi:10.13052/rp-9788770040723.181\"",
@@ -21349,26 +21405,6 @@
       "reject": "[[reject]]\nmember = \"Milios (ME8aQywAAAAJ)\"\nid = \"doi:10.13052/rp-9788770040723.181\"",
       "rule": "openalex_only",
       "title": "Brain Tumour Classification Using Deep Learning and a comparative study of Efficientnet"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Neethirajan (8VZwF0sAAAAJ)\"\nid = \"doi:10.19080/aaps.2024.02.555595\"",
-      "evidence": [
-        "Associate Professor, Faculty of Agriculture & Computer Science, University Avenue, Halifax, Canada"
-      ],
-      "id": "doi:10.19080/aaps.2024.02.555595",
-      "member": "Neethirajan (8VZwF0sAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Neethirajan (8VZwF0sAAAAJ)\"\nid = \"doi:10.19080/aaps.2024.02.555595\"",
-      "rule": "openalex_only",
-      "title": "Twin farms Nexus - Digital Twins for Sustainable Animal Farming"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Neethirajan (8VZwF0sAAAAJ)\"\nid = \"doi:10.2139/ssrn.7557261\"",
-      "evidence": [],
-      "id": "doi:10.2139/ssrn.7557261",
-      "member": "Neethirajan (8VZwF0sAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Neethirajan (8VZwF0sAAAAJ)\"\nid = \"doi:10.2139/ssrn.7557261\"",
-      "rule": "openalex_only",
-      "title": "Productivity is not preparedness: Biological digital twins for food-security stress testing"
     },
     {
       "accept": "[[accept]]\nmember = \"Neethirajan (8VZwF0sAAAAJ)\"\nid = \"doi:10.31220/agrirxiv.2022.00152\"",
@@ -21457,15 +21493,6 @@
       "reject": "[[reject]]\nmember = \"Oyebode (-6DsTnMAAAAJ)\"\nid = \"openalex:W7251536834\"",
       "rule": "no_registry",
       "title": "Towards an AI-enabled and Emotion-Adaptive Persuasive Technology for Improving Mental Health and Well-being"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Poitras (TNaVSQwAAAAJ)\"\nid = \"doi:10.58680/vm202231779\"",
-      "evidence": [],
-      "id": "doi:10.58680/vm202231779",
-      "member": "Poitras (TNaVSQwAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Poitras (TNaVSQwAAAAJ)\"\nid = \"doi:10.58680/vm202231779\"",
-      "rule": "openalex_only",
-      "title": "Insights: Making Meaning and Creativity through LitMakerSpaces"
     },
     {
       "accept": "[[accept]]\nmember = \"Rahman (9SrqOewAAAAJ)\"\nid = \"arxiv:2108.06862\"",
@@ -21763,6 +21790,24 @@
       "title": "EFFECT OF WORK ETHICS AND COMMUNICATION CLIMATE ON JOB SATISFACTION OF READYMADE GARMENT’S MUSLIM WORKERS IN BANGLADESH"
     },
     {
+      "accept": "[[accept]]\nmember = \"Rajendran (-novlhIAAAAJ)\"\nid = \"doi:10.1039/d4dd00024b\"",
+      "evidence": [
+        "Intel (United States)",
+        "Intel Labs",
+        "Mila - Quebec Artificial Intelligence Institute",
+        "Mila-Quebec AI Institute, Université de Montréal, Canada",
+        "Université de Montréal",
+        "https://ror.org/0161xgx34",
+        "https://ror.org/01ek73717",
+        "https://ror.org/05c22rx21"
+      ],
+      "id": "doi:10.1039/d4dd00024b",
+      "member": "Rajendran (-novlhIAAAAJ)",
+      "reject": "[[reject]]\nmember = \"Rajendran (-novlhIAAAAJ)\"\nid = \"doi:10.1039/d4dd00024b\"",
+      "rule": "openalex_only",
+      "title": "Learning conditional policies for crystal design using offline reinforcement learning"
+    },
+    {
       "accept": "[[accept]]\nmember = \"Rosborough (kG4oQmsAAAAJ)\"\nid = \"openalex:W3037803009\"",
       "evidence": [
         "openalex"
@@ -21772,17 +21817,6 @@
       "reject": "[[reject]]\nmember = \"Rosborough (kG4oQmsAAAAJ)\"\nid = \"openalex:W3037803009\"",
       "rule": "no_registry",
       "title": "Unscrewing the Future: The Right to Repair and the Circumvention of Software TPMs in the EU"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Rosborough (kG4oQmsAAAAJ)\"\nid = \"openalex:W3170355996\"",
-      "evidence": [
-        "openalex"
-      ],
-      "id": "openalex:W3170355996",
-      "member": "Rosborough (kG4oQmsAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Rosborough (kG4oQmsAAAAJ)\"\nid = \"openalex:W3170355996\"",
-      "rule": "no_registry",
-      "title": "If a Machine Could Talk, We Would Not Understand It: Canadian Innovation and the Copyright Act’s TPM Interoperability Framework"
     },
     {
       "accept": "[[accept]]\nmember = \"Rosborough (kG4oQmsAAAAJ)\"\nid = \"openalex:W7124358831\"",
@@ -21816,17 +21850,6 @@
       "reject": "[[reject]]\nmember = \"Rosborough (kG4oQmsAAAAJ)\"\nid = \"openalex:W7205458469\"",
       "rule": "no_registry",
       "title": "A Modern Copyright Framework for the Internet of Things (IoT): Intellectual Property Scholars' Joint Submission to the Canadian Government Consultation"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Rudzicz (elXOB1sAAAAJ)\"\nid = \"openalex:W3035260089\"",
-      "evidence": [
-        "openalex"
-      ],
-      "id": "openalex:W3035260089",
-      "member": "Rudzicz (elXOB1sAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Rudzicz (elXOB1sAAAAJ)\"\nid = \"openalex:W3035260089\"",
-      "rule": "no_registry",
-      "title": "Natural Language Processing, Wearables, and Their Combination in Healthcare: Opportunities, Challenges, and Considerations"
     },
     {
       "accept": "[[accept]]\nmember = \"Rudzicz (elXOB1sAAAAJ)\"\nid = \"openalex:W3130862810\"",
@@ -21961,15 +21984,6 @@
       "reject": "[[reject]]\nmember = \"Sharma (VHjAIe8AAAAJ)\"\nid = \"openalex:W7219584825\"",
       "rule": "no_registry",
       "title": "JOB CAMPUS – YOUR JOB NAVIGATOR"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Spadon (bfdGsGUAAAAJ)\"\nid = \"arxiv:2612.29946\"",
-      "evidence": [],
-      "id": "arxiv:2612.29946",
-      "member": "Spadon (bfdGsGUAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Spadon (bfdGsGUAAAAJ)\"\nid = \"arxiv:2612.29946\"",
-      "rule": "openalex_only",
-      "title": "Machine Learning-Based Physics-Guided Spectral Fusion for Glacier Detection Using Landsat-8 Imagery"
     },
     {
       "accept": "[[accept]]\nmember = \"Tang (VhWYfm8AAAAJ)\"\nid = \"arxiv:2510.19165\"",
@@ -22248,15 +22262,6 @@
       "title": "Designing Persuasively using Playful Elements"
     },
     {
-      "accept": "[[accept]]\nmember = \"Wilde (lkAmFEEAAAAJ)\"\nid = \"arxiv:2612.25613\"",
-      "evidence": [],
-      "id": "arxiv:2612.25613",
-      "member": "Wilde (lkAmFEEAAAAJ)",
-      "reject": "[[reject]]\nmember = \"Wilde (lkAmFEEAAAAJ)\"\nid = \"arxiv:2612.25613\"",
-      "rule": "openalex_only",
-      "title": "Sample-Efficient Coverage of Pareto Fronts for Multi-Objective Robot Planning"
-    },
-    {
       "accept": "[[accept]]\nmember = \"Wilde (lkAmFEEAAAAJ)\"\nid = \"openalex:W3135582059\"",
       "evidence": [
         "openalex"
@@ -22277,24 +22282,15 @@
       "reject": "[[reject]]\nmember = \"Wu (IdBlVPUAAAAJ)\"\nid = \"openalex:W3144872323\"",
       "rule": "no_registry",
       "title": "One-class Collaborative Filtering with Latent Embeddings: Improvements and Interactive Extensions"
-    },
-    {
-      "accept": "[[accept]]\nmember = \"Zincir-Heywood (F9nG0F4AAAAJ)\"\nid = \"doi:10.26108/5r8b-js35\"",
-      "evidence": [],
-      "id": "doi:10.26108/5r8b-js35",
-      "member": "Zincir-Heywood (F9nG0F4AAAAJ)",
-      "reject": "[[reject]]\nmember = \"Zincir-Heywood (F9nG0F4AAAAJ)\"\nid = \"doi:10.26108/5r8b-js35\"",
-      "rule": "openalex_only",
-      "title": "Hardware Accelerated Privacy-Preserving Ensemble Learning for X-Ray Image Diagnostics"
     }
   ],
   "run": {
-    "commit": "63a049f614af928f016c8b72355bb1b370445c36",
+    "commit": "8e62abbab96ea758eb619b128f5be84c187c7920",
     "exit_code": 0,
     "min_year": 2020,
     "python": "3.14.4",
     "registry_failed": [],
-    "works": 3438
+    "works": 3441
   },
   "sources": {
     "api.crossref.org": {
@@ -22304,8 +22300,8 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 37,
-      "requests": 37,
+      "ok": 38,
+      "requests": 38,
       "retries": 0,
       "timeouts": 0
     },
@@ -22328,8 +22324,8 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 142,
-      "requests": 142,
+      "ok": 145,
+      "requests": 145,
       "retries": 0,
       "timeouts": 0
     },
@@ -22364,8 +22360,8 @@
       "down": null,
       "max_retry_after": 0.0,
       "not_found": 0,
-      "ok": 7,
-      "requests": 7,
+      "ok": 8,
+      "requests": 8,
       "retries": 0,
       "timeouts": 0
     },
