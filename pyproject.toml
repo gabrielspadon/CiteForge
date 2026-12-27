@@ -13,7 +13,7 @@ citeforge = "citeforge.cli:main"
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
-    "hypothesis==6.177.1",
+    "hypothesis==6.178.0",
     "pytest-cov==7.1.0",
     "bibtexparser==2.1.0",
     "ruff==0.17.8",
